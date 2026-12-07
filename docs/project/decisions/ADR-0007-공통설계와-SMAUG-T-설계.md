@@ -8,7 +8,7 @@
 
 SMAUG-T 2단계. 세부 내용은 `docs/project/공통설계서.md`와 `docs/smaug-t/2-변환설계서.md`에 있다. 여기에는 판단이 필요한 결정만 모은다.
 
-## 결정 (제안)
+## 결정
 
 1. **공개 API는 RustCrypto `kem` 0.3 트레이트**를 구현한다. 파라미터 세트는 타입(`SmaugT1`, `SmaugT3`, `SmaugT5`, `SmaugTiMER`)으로, 크기는 `hybrid-array`로 표현한다. 이 방식은 `ml-kem` 0.3과 같다.
 2. **비밀키는 64 B 시드(d ‖ seed)로 내보내고 불러온다.** `FromSeed`가 자동으로 붙는다. C와 KAT의 확장 형식(832~1,728 B)은 별도 메서드로 지원한다.
