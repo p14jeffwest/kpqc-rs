@@ -1,0 +1,11 @@
+/target/
+**/target/
+# 업스트림 C 참조 코드: 라이선스 확인 전까지 커밋하지 않는다
+/reference/
+*.o
+*.a
+*.so
+*.dll
+*.exe
+.vscode/
+.idea/
