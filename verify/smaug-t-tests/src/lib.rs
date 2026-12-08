@@ -7,6 +7,7 @@
 pub mod baseline;
 pub mod catalog;
 pub mod codec;
+pub mod exceptions;
 pub mod inputs;
 pub mod kat;
 pub mod rng;

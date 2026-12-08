@@ -36,6 +36,9 @@ impl Target for CRef {
     fn name(&self) -> &str {
         "c-ref v1.2.1"
     }
+    fn follows_decisions(&self) -> bool {
+        false
+    }
 
     fn call(&self, mode: Mode, func: &str, input: &[u8]) -> Result<Vec<u8>, CallError> {
         let r = m(mode);

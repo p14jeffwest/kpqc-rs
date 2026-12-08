@@ -18,6 +18,7 @@
 //! 한 파일의 입력과 출력을 hex로 적은 크기가 [`FULL_LIMIT`] 이하면 full, 넘으면 digest 형식이다.
 //! digest 형식의 입력은 생성기가 같은 시드로 다시 만든다 (`inputs-sha256`으로 고정).
 
+use crate::exceptions::{self, Expect};
 use crate::inputs::Case;
 use crate::target::{call_guarded, CallError, Target};
 use crate::{hex, sha256, unhex, Mode};
@@ -129,6 +130,8 @@ pub struct Report {
     pub fail: usize,
     pub unsupported: usize,
     pub panics: usize,
+    /// 예외 표(exceptions.rs)로 기대 결과를 바꾼 사례 수 (pass·fail에도 들어감)
+    pub excepted: usize,
     /// 생성기가 만든 입력이 baseline과 다름 (생성기나 빌더가 바뀜)
     pub input_mismatch: bool,
     pub first_failures: Vec<String>,
@@ -163,7 +166,34 @@ pub fn check(t: &dyn Target, mode: Mode, file: &File, cases: &[Case]) -> Report 
             Some(i) => i,
             None => &cases[idx].1,
         };
+        let exc = if t.follows_decisions() { exceptions::lookup(&file.suite, &file.func, label) } else { None };
+        if let Some(e) = exc {
+            r.excepted += 1;
+            match (e.expect, call_guarded(t, mode, &file.func, input)) {
+                (Expect::Reject, Err(CallError::Rejected)) => r.pass += 1,
+                (_, Err(CallError::Unsupported)) => r.unsupported += 1,
+                (_, Err(CallError::Panic(m))) => {
+                    r.panics += 1;
+                    if r.first_failures.len() < 5 {
+                        r.first_failures.push(format!("{label}: panic: {m}"));
+                    }
+                }
+                (Expect::Reject, _) => {
+                    r.fail += 1;
+                    if r.first_failures.len() < 5 {
+                        r.first_failures.push(format!("{label}: 거부해야 함 ({})", e.why));
+                    }
+                }
+            }
+            continue;
+        }
         match call_guarded(t, mode, &file.func, input) {
+            Err(CallError::Rejected) => {
+                r.fail += 1;
+                if r.first_failures.len() < 5 {
+                    r.first_failures.push(format!("{label}: 거부함 (기대: C 출력, 예외 표에 없음)"));
+                }
+            }
             Ok(out) => {
                 let got = if file.full { out.clone() } else { out_digest(&out) };
                 if &got == want {
@@ -191,7 +221,8 @@ pub fn check(t: &dyn Target, mode: Mode, file: &File, cases: &[Case]) -> Report 
             }
         }
     }
-    if r.fail == 0 && r.panics == 0 && r.unsupported == 0 {
+    // 예외 사례가 있으면 출력 목록이 baseline과 다르므로 목록 요약은 비교하지 않는다
+    if r.fail == 0 && r.panics == 0 && r.unsupported == 0 && r.excepted == 0 {
         let out_d = list_digest(outs.iter().map(|o| o.as_slice()));
         if out_d != file.outputs_sha256 {
             r.fail += 1;

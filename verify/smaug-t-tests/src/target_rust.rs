@@ -54,9 +54,9 @@ fn call_p<P: smaug_t::ParameterSet>(func: &str, input: &[u8]) -> Result<Vec<u8>,
         "kem_dec" => {
             let sk = i.bytes(P::SK_BYTES).ok_or_else(bad)?;
             let ct = i.bytes(P::CT_BYTES).ok_or_else(bad)?;
-            // 확장 형식 검사에서 거부되면 C와 다르다. 기대 결과는 메인 창 결정(설계서 10절 U-1)을 따른다.
+            // ADR-0008 D-1: s의 패턴 11은 거부한다. 기대 결과는 예외 표(exceptions.rs)가 정한다
             let dk = smaug_t::DecapsulationKey::<P>::from_expanded_bytes(sk.try_into().map_err(|_| bad())?)
-                .map_err(|_| CallError::Unsupported)?;
+                .map_err(|_| CallError::Rejected)?;
             o.bytes(&hazmat::decapsulate(&dk, ct.try_into().map_err(|_| bad())?));
         }
         // 함수 단위 비교: hazmat 노출 목록이 확정되면 여기에 더한다 (catalog.rs의 이름 그대로)

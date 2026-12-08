@@ -61,3 +61,64 @@ fn t4_malformed() {
 fn t5_exceptional() {
     suite("T5");
 }
+
+// ---- 예외 표 (ADR-0008 D-1) ----
+
+/// 예외 표의 라벨과 입력 판단(`by_input`)이 모든 baseline `kem_dec` 사례에서 같은지.
+/// 표에 빠진 사례(패턴 11이 있는데 C 출력을 기대)나 잘못 넣은 사례가 없음을 보인다.
+#[cfg(feature = "c-ref")]
+#[test]
+fn d1_exceptions_match_inputs() {
+    use smaug_t_tests::exceptions;
+    let b = smaug_t_tests::target_c::CRef;
+    let mut n_exc = 0;
+    for name in ["T2", "T3", "T4", "T5"] {
+        for mode in Mode::ALL {
+            for g in suites::groups(name, mode, &b).into_iter().filter(|g| g.func == "kem_dec") {
+                for (label, input) in &g.cases {
+                    let by_label = exceptions::lookup(name, "kem_dec", label).is_some();
+                    let by_input = exceptions::by_input(mode, "kem_dec", input).is_some();
+                    assert_eq!(by_label, by_input, "{name} {} {} {label}", mode.name(), g.id);
+                    n_exc += by_label as usize;
+                }
+            }
+        }
+    }
+    assert_eq!(n_exc, 13 * 4, "T4 kem_dec-bad-sk의 13개 사례 x 4개 모드");
+}
+
+/// 결정을 따르는 대상: 패턴 11이면 거부, 아니면 C와 같다 (Rust가 할 동작의 모형)
+#[cfg(feature = "c-ref")]
+struct Decided {
+    reject: bool,
+}
+
+#[cfg(feature = "c-ref")]
+impl Target for Decided {
+    fn name(&self) -> &str {
+        "c-ref + D-1"
+    }
+    fn call(&self, mode: Mode, func: &str, input: &[u8]) -> Result<Vec<u8>, smaug_t_tests::target::CallError> {
+        if self.reject && smaug_t_tests::exceptions::by_input(mode, func, input).is_some() {
+            return Err(smaug_t_tests::target::CallError::Rejected);
+        }
+        smaug_t_tests::target_c::CRef.call(mode, func, input)
+    }
+}
+
+/// 예외 표가 실행기에 적용되는지: 거부하는 대상은 통과, C처럼 받아들이는 대상은 13건 실패
+#[cfg(feature = "c-ref")]
+#[test]
+fn d1_table_applied() {
+    let b = smaug_t_tests::target_c::CRef;
+    for mode in Mode::ALL {
+        let g = suites::groups("T4", mode, &b).into_iter().find(|g| g.id == "kem_dec-bad-sk").unwrap();
+        let f = baseline::read(&dir().join("T4").join(mode.name()).join("kem_dec-bad-sk.txt")).unwrap();
+        let ok = baseline::check(&Decided { reject: true }, mode, &f, &g.cases);
+        assert!(ok.ok() && ok.excepted == 13 && ok.pass == f.cases.len(), "{mode:?}: {ok:?}");
+        let naive = baseline::check(&Decided { reject: false }, mode, &f, &g.cases);
+        assert_eq!(naive.fail, 13, "{mode:?}: {naive:?}");
+        // C 참조 코드 자체는 예외 표를 쓰지 않는다
+        assert!(baseline::check(&b, mode, &f, &g.cases).ok());
+    }
+}

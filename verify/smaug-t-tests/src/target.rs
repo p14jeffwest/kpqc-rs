@@ -10,12 +10,18 @@ pub enum CallError {
     BadInput,
     /// 구현이 panic했다 (T6: 실패)
     Panic(String),
+    /// 구현이 입력을 거부했다 (Rust `Err`). 예외 표([`crate::exceptions`])에 있을 때만 통과
+    Rejected,
 }
 
 /// 함수 이름(카탈로그의 `name`)과 정규 형식 입력으로 함수를 부른다.
 pub trait Target: Sync {
     fn name(&self) -> &str;
     fn call(&self, mode: Mode, func: &str, input: &[u8]) -> Result<Vec<u8>, CallError>;
+    /// 메인 창 결정(예외 표)을 따르는 구현인가. C 참조 코드는 기준 자체이므로 `false`
+    fn follows_decisions(&self) -> bool {
+        true
+    }
 }
 
 /// panic을 잡아 `CallError::Panic`으로 바꾼다 (T6).
