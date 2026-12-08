@@ -12,7 +12,8 @@ use smaug_t_tests::catalog::FUNCS;
 use smaug_t_tests::inputs::Gen;
 use smaug_t_tests::rng::Rng;
 use smaug_t_tests::suites::{self, ACC_CHECKPOINTS, SUITES};
-use smaug_t_tests::target::{call_guarded, Target};
+use smaug_t_tests::exceptions::{self, Expect};
+use smaug_t_tests::target::{call_guarded, CallError, Target};
 use smaug_t_tests::{hex, kat, Mode};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -322,10 +323,24 @@ fn diff(a: &Args) -> bool {
             n += 1;
             let ra = call_guarded(ta.as_ref(), mode, f.name, &input);
             let rb = call_guarded(tb.as_ref(), mode, f.name, &input);
+            // 예외 표(ADR-0008 D-1 등): 결정을 따르는 쪽은 거부해야 하고, 출력끼리는 비교하지 않는다
+            if let Some(Expect::Reject) = exceptions::by_input(mode, f.name, &input) {
+                let ok = |t: &dyn Target, r: &Result<Vec<u8>, CallError>| {
+                    if t.follows_decisions() { matches!(r, Err(CallError::Rejected)) } else { r.is_ok() }
+                };
+                if !(ok(ta.as_ref(), &ra) && ok(tb.as_ref(), &rb)) {
+                    bad += 1;
+                    if bad <= 5 {
+                        println!("차이(예외 표): {} {} 입력 {}", mode.name(), f.name, hex(&input));
+                        save_crash(mode, f.name, &input);
+                    }
+                }
+                continue;
+            }
             match (&ra, &rb) {
                 (Ok(x), Ok(y)) if x == y => {}
-                (Err(smaug_t_tests::target::CallError::Unsupported), _)
-                | (_, Err(smaug_t_tests::target::CallError::Unsupported)) => unsup += 1,
+                (Err(CallError::Unsupported), _)
+                | (_, Err(CallError::Unsupported)) => unsup += 1,
                 _ => {
                     bad += 1;
                     if bad <= 5 {
