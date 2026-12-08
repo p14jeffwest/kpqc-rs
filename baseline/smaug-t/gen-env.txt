@@ -1,0 +1,5 @@
+date: 2026-12-07T16:07:10Z
+cc: cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+profile: release (cc 크레이트 기본 플래그, opt-level 3)
+verify: 10f7374 + 작업 트리

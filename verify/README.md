@@ -1,0 +1,21 @@
+# verify (검증 전용, 공개하지 않음)
+
+검증 창(ADR-0006)이 쓴다. 설계와 판정 기준은 `docs/smaug-t/3-테스트설계서.md`에 있다.
+
+| 경로 | 내용 |
+|---|---|
+| `smaug-t-ref/` | SMAUG-T v1.2.1 C 참조 코드를 `cc`로 4개 모드 빌드해 FFI로 부르는 크레이트. `unsafe`는 여기에만 있다 |
+| `smaug-t-tests/` | 시험 실행기 `smaugt-verify`와 `cargo test`. baseline 생성(C), 비교, 차등 시험 |
+| `scripts/c-check.sh` | C를 여러 컴파일러, ASan·UBSan, gcov로 다시 빌드해 baseline과 비교 |
+
+WSL(Ubuntu)에서 실행한다. Windows와 target 폴더가 섞이지 않게 `CARGO_TARGET_DIR`을 WSL 홈에 둔다.
+
+```bash
+cd verify
+export CARGO_TARGET_DIR=$HOME/kpqc-target/verify
+cargo test --release                                    # T1, T3~T5를 C로 재현
+cargo run --release --bin smaugt-verify -- check --baseline ../baseline/smaug-t --target c
+scripts/c-check.sh matrix | sanitize | coverage
+```
+
+C 참조 코드는 `reference/smaug-t/v1.2.1/`(커밋하지 않음, `docs/project/참조자료.md`)에서 읽는다.

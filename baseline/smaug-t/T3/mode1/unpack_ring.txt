@@ -1,0 +1,36 @@
+# SMAUG-T v1.2.1 baseline. C 참조 코드를 실행해 얻은 값. 손으로 고치지 않는다.
+# 만든 도구: verify/smaug-t-tests (smaugt-verify gen). 형식: src/baseline.rs
+suite T3
+mode mode1
+func unpack_ring
+form digest
+cases 27
+inputs-sha256 b90ad7ba36b4792dc73690020c8e04c04ce5e879d84dd96261ac91b2ffbe6f0b
+outputs-sha256 89b78e63e2d14696d542befc0383a7be2b57fcddac25e39e4d0d269ed9a7026c
+a0:00 076a27c79e5ace2a
+a0:ff 60c8c52ed1b1ba66
+a0:00ff bf67fb344c518169
+a0:ff00 ddabed44f3d97238
+a0:last01 29b312a8b771421a
+a0:lastfe c02d33cbcc971094
+a0:one@0 47d976b3c828a2f6
+a0:one@1 9adf40066f027612
+a0:one@2 bf38e5b2d75e7db4
+a0:one@3 9fb2b198be17180f
+a0:one@4 22027ddcdc0d5e0f
+a0:one@5 ce0d1107a796423b
+a0:one@6 05d070afbc040be8
+a0:one@7 dd703f8a3c10cc89
+a0:one@8 de2bc3b946781415
+a0:one@69 64e0d8078a98c31d
+a0:one@130 0f33a255d0cf831c
+a0:one@191 f1bf7603d2ada733
+a0:one@252 37616587c96f595e
+a0:one@312 ceb0c18b637c9588
+a0:one@313 a8f8782c29d1751b
+a0:one@314 f239cb8284badec8
+a0:one@315 78e0b5204e388994
+a0:one@316 e7be36922908b96f
+a0:one@317 497629a3d1b45358
+a0:one@318 ceb7d270a44b3c1e
+a0:one@319 29b312a8b771421a

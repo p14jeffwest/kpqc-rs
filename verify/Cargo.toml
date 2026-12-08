@@ -1,0 +1,17 @@
+# 검증 전용 워크스페이스 (ADR-0006: 검증 창이 씀). 공개하지 않는다.
+# 저장소 최상위 워크스페이스가 생기면 그 members로 옮길지 메인 창이 정한다
+# (3-테스트설계서.md 10절).
+[workspace]
+resolver = "3"
+members = ["smaug-t-ref", "smaug-t-tests"]
+
+[workspace.package]
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+debug = true

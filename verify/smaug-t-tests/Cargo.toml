@@ -1,0 +1,26 @@
+[package]
+name = "smaug-t-tests"
+version = "0.0.0"
+description = "SMAUG-T verification runner: KAT, function-level vectors, differential tests against the C reference"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = ["c-ref"]
+# C 참조 코드(smaug-t-ref)를 링크한다. baseline 생성, C 자체 검사, 차등 시험에 필요하다.
+# 구현 창은 이 기능 없이(--no-default-features --features rust-impl) baseline만으로 시험할 수 있다.
+c-ref = ["dep:smaug-t-ref"]
+# 구현 크레이트(crates/smaug-t)의 hazmat 기능을 시험한다.
+# 구현 전에는 아래 의존성 줄을 주석으로 두므로, 이 기능을 켜면 컴파일되지 않는다
+# (3-테스트설계서.md 9절: 연결 방법).
+rust-impl = []
+
+[dependencies]
+smaug-t-ref = { path = "../smaug-t-ref", optional = true }
+sha2 = "0.10"
+# smaug-t = { path = "../../crates/smaug-t", features = ["hazmat"], optional = true }
+
+[[bin]]
+name = "smaugt-verify"
+path = "src/bin/smaugt-verify.rs"
