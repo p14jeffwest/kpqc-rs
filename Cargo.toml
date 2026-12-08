@@ -1,0 +1,5 @@
+# kpqc-rs workspace. verify/ is a separate workspace (ADR-0008 D-3).
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["verify"]

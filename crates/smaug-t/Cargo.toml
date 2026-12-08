@@ -1,0 +1,46 @@
+[package]
+name = "smaug-t"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+license = "MIT OR Apache-2.0"
+description = "Pure Rust implementation of the SMAUG-T post-quantum key encapsulation mechanism (KpqC)"
+keywords = ["crypto", "kem", "post-quantum", "smaug-t", "kpqc"]
+categories = ["cryptography", "no-std"]
+
+[dependencies]
+kem = "0.3"
+hybrid-array = { version = "0.4.8", features = ["extra-sizes", "zeroize", "ctutils"] }
+rand_core = "0.10"
+sha3 = { version = "0.12", default-features = false, features = ["zeroize"] }
+shake = { version = "0.1", default-features = false, features = ["zeroize"] }
+zeroize = { version = "1.9", default-features = false }
+ctutils = "0.4"
+
+[features]
+# Deterministic and internal functions for known-answer and function-level tests.
+# No semver guarantees.
+hazmat = []
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unused_qualifications = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_sign_loss = "allow"
+cast_lossless = "allow"
+many_single_char_names = "allow"
+similar_names = "allow"
+module_name_repetitions = "allow"
+needless_range_loop = "allow"
+unwrap_used = "warn"
+panic = "warn"
+# project names (SMAUG-T, TiMER, KpqC) in prose
+doc_markdown = "allow"
+# value barriers and small helpers must inline into the masking code
+inline_always = "allow"
