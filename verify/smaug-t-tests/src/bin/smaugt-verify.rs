@@ -1,0 +1,351 @@
+//! SMAUG-T 검증 실행기.
+//!
+//! ```text
+//! smaugt-verify gen     --baseline DIR [--kat-src DIR]          C로 기대 결과를 만든다 (c-ref 필요)
+//! smaugt-verify check   --baseline DIR --target c|rust [--suite T1|T2|..|ACC] [--mode m] [--acc-max N]
+//! smaugt-verify diff    --a c --b rust [--seconds S] [--seed X] [--mode m] [--func f]   차등 시험 (T7)
+//! smaugt-verify catalog                                          함수 목록 (설계서용 표)
+//! ```
+
+use smaug_t_tests::baseline::{self, Report};
+use smaug_t_tests::catalog::FUNCS;
+use smaug_t_tests::inputs::Gen;
+use smaug_t_tests::rng::Rng;
+use smaug_t_tests::suites::{self, ACC_CHECKPOINTS, SUITES};
+use smaug_t_tests::target::{call_guarded, Target};
+use smaug_t_tests::{hex, kat, Mode};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::time::{Duration, Instant};
+
+fn target(name: &str) -> Box<dyn Target> {
+    match name {
+        #[cfg(feature = "c-ref")]
+        "c" => Box::new(smaug_t_tests::target_c::CRef),
+        #[cfg(feature = "rust-impl")]
+        "rust" => Box::new(smaug_t_tests::target_rust::RustImpl),
+        _ => {
+            eprintln!("대상 '{name}'을 쓸 수 없다 (기능 c-ref / rust-impl 확인)");
+            std::process::exit(2)
+        }
+    }
+}
+
+/// 올바른 키·암호문을 만들 구현: C가 있으면 C, 없으면 시험 대상
+fn builder(t: &str) -> Box<dyn Target> {
+    if cfg!(feature = "c-ref") { target("c") } else { target(t) }
+}
+
+struct Args(HashMap<String, String>);
+impl Args {
+    fn get(&self, k: &str) -> Option<&str> {
+        self.0.get(k).map(|s| s.as_str())
+    }
+    fn modes(&self) -> Vec<Mode> {
+        match self.get("mode") {
+            Some(m) => vec![Mode::from_name(m).expect("모드: mode1|mode3|mode5|modet")],
+            None => Mode::ALL.to_vec(),
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let Some(cmd) = argv.first().cloned() else {
+        eprintln!("사용법: smaugt-verify gen|check|diff|catalog ...");
+        return ExitCode::from(2);
+    };
+    let mut kv = HashMap::new();
+    let mut it = argv[1..].iter();
+    while let Some(k) = it.next() {
+        let k = k.trim_start_matches("--").to_string();
+        kv.insert(k, it.next().cloned().unwrap_or_default());
+    }
+    let a = Args(kv);
+    let ok = match cmd.as_str() {
+        "gen" => cmd_gen(&a),
+        "check" => check(&a),
+        "diff" => diff(&a),
+        "catalog" => {
+            catalog();
+            true
+        }
+        _ => {
+            eprintln!("모르는 명령 {cmd}");
+            false
+        }
+    };
+    if ok { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+}
+
+fn catalog() {
+    println!("| 함수 | C 파일 | 등급 | 모드 | 입력 | 출력 | T2 수 |");
+    println!("|---|---|---|---|---|---|---|");
+    for f in FUNCS {
+        let modes: Vec<&str> = Mode::ALL.iter().filter(|m| f.applies(**m)).map(|m| m.name()).collect();
+        let modes = if modes.len() == 4 { "전부".to_string() } else { modes.join(", ") };
+        let args: Vec<String> = f.args.iter().map(|a| format!("{a:?}")).collect();
+        println!("| `{}` | {} | {} | {} | {} | {} | {} |", f.name, f.c_file, f.grade, modes, args.join(", "), f.out, f.t2);
+    }
+}
+
+fn dir_of(a: &Args) -> PathBuf {
+    PathBuf::from(a.get("baseline").unwrap_or("baseline/smaug-t"))
+}
+
+#[cfg(not(feature = "c-ref"))]
+fn cmd_gen(_: &Args) -> bool {
+    eprintln!("gen은 C 참조 코드가 필요하다 (기능 c-ref)");
+    false
+}
+
+#[cfg(feature = "c-ref")]
+fn cmd_gen(a: &Args) -> bool {
+    use smaug_t_tests::target_c::CRef;
+    let dir = dir_of(a);
+    let c = CRef;
+    let mut ok = true;
+    // T1 입력: KAT DRBG로 d, seed, mu
+    for mode in a.modes() {
+        let rsp_path = dir.join(format!("kat/PQCkemKAT_smaugt_{}.rsp", mode.name()));
+        let Ok(text) = std::fs::read_to_string(&rsp_path) else {
+            eprintln!("{} 없음 (gen.sh가 먼저 복사한다)", rsp_path.display());
+            return false;
+        };
+        let msg = mode.params().msg_bytes;
+        let mut s = String::from("# count d seed mu  (KAT seed로 KpqClean rng.c DRBG를 초기화해 d(32), seed(32), mu 순서로 뽑음)\n");
+        for e in kat::parse_rsp(&text) {
+            let seed48: [u8; 48] = e.seed.as_slice().try_into().unwrap();
+            let v = smaug_t_ref::kat_drbg(&seed48, &[32, 32, msg]);
+            s += &format!("{} {} {} {}\n", e.count, hex(&v[..32]), hex(&v[32..64]), hex(&v[64..]));
+        }
+        std::fs::write(dir.join(format!("kat/kat-inputs-{}.txt", mode.name())), s).unwrap();
+        let r = kat::check(&c, mode, &dir.join("kat")).unwrap();
+        println!("T1 {} KAT {}/{}", mode.name(), r.pass, r.entries);
+        ok &= r.pass == r.entries;
+    }
+    // T2~T5
+    for suite in SUITES {
+        if a.get("suite").is_some_and(|s| s != suite) {
+            continue;
+        }
+        for mode in a.modes() {
+            let t0 = Instant::now();
+            let groups = suites::groups(suite, mode, &c);
+            let sub = dir.join(suite).join(mode.name());
+            std::fs::create_dir_all(&sub).unwrap();
+            let mut n = 0;
+            for g in &groups {
+                let outs: Vec<Vec<u8>> = g
+                    .cases
+                    .iter()
+                    .map(|(l, i)| {
+                        call_guarded(&c, mode, g.func, i).unwrap_or_else(|e| panic!("C {} {l}: {e:?}", g.func))
+                    })
+                    .collect();
+                if g.id == "kem_dec-bitflip" {
+                    let (same, all) = suites::check_rejection(&c, mode, &g.cases, &outs);
+                    println!("  {} 암묵적 거부 값과 같음: {same}/{all}", mode.name());
+                    ok &= same == all;
+                }
+                n += g.cases.len();
+                let text = baseline::render(suite, mode, g.func, &g.cases, &outs);
+                std::fs::write(sub.join(format!("{}.txt", g.id)), text).unwrap();
+            }
+            println!("{suite} {} 묶음 {} 사례 {n} ({:.1}s)", mode.name(), groups.len(), t0.elapsed().as_secs_f32());
+        }
+    }
+    // 누적 벡터
+    if a.get("suite").is_none_or(|s| s == "ACC") {
+        for mode in a.modes() {
+            let t0 = Instant::now();
+            let r = suites::accumulate(&c, mode, &ACC_CHECKPOINTS).unwrap();
+            let mut s = String::from("# 누적 벡터: 반복 수, SHA-256 (suites.rs accumulate)\n");
+            for (n, h) in r {
+                s += &format!("{n} {}\n", hex(&h));
+            }
+            let sub = dir.join("ACC");
+            std::fs::create_dir_all(&sub).unwrap();
+            std::fs::write(sub.join(format!("{}.txt", mode.name())), s).unwrap();
+            println!("ACC {} ({:.1}s)", mode.name(), t0.elapsed().as_secs_f32());
+        }
+    }
+    ok
+}
+
+fn check(a: &Args) -> bool {
+    let dir = dir_of(a);
+    let tname = a.get("target").unwrap_or("c");
+    let t = target(tname);
+    let b = builder(tname);
+    let want = |s: &str| a.get("suite").is_none_or(|x| x == s);
+    let mut all_ok = true;
+    let mut totals = (0usize, 0usize, 0usize, 0usize);
+    if want("T1") {
+        for mode in a.modes() {
+            match kat::check(t.as_ref(), mode, &dir.join("kat")) {
+                Ok(r) => {
+                    println!("T1 {} KAT {}/{}", mode.name(), r.pass, r.entries);
+                    for f in &r.failures {
+                        println!("    {f}");
+                    }
+                    all_ok &= r.pass == r.entries;
+                }
+                Err(e) => {
+                    println!("T1 {} 오류: {e}", mode.name());
+                    all_ok = false;
+                }
+            }
+        }
+    }
+    for suite in SUITES {
+        if !want(suite) {
+            continue;
+        }
+        for mode in a.modes() {
+            let groups = suites::groups(suite, mode, b.as_ref());
+            for g in groups {
+                if a.get("func").is_some_and(|f| f != g.func) {
+                    continue;
+                }
+                if std::env::var_os("SMAUGT_PROGRESS").is_some() {
+                    eprintln!("진행: {suite} {} {}", mode.name(), g.id);
+                }
+                let path = dir.join(suite).join(mode.name()).join(format!("{}.txt", g.id));
+                let file = match baseline::read(&path) {
+                    Ok(f) => f,
+                    Err(e) => {
+                        println!("{suite} {} {}: {e}", mode.name(), g.id);
+                        all_ok = false;
+                        continue;
+                    }
+                };
+                let r: Report = baseline::check(t.as_ref(), mode, &file, &g.cases);
+                totals.0 += r.pass;
+                totals.1 += r.fail;
+                totals.2 += r.unsupported;
+                totals.3 += r.panics;
+                let st = if !r.ok() {
+                    "FAIL"
+                } else if r.unsupported > 0 {
+                    "SKIP"
+                } else {
+                    "ok"
+                };
+                if st != "ok" || a.get("verbose").is_some() {
+                    println!(
+                        "{suite} {} {:<28} {st} 통과 {} 실패 {} 미지원 {} panic {}",
+                        mode.name(),
+                        g.id,
+                        r.pass,
+                        r.fail,
+                        r.unsupported,
+                        r.panics
+                    );
+                    for f in &r.first_failures {
+                        println!("    {f}");
+                    }
+                }
+                all_ok &= r.ok();
+            }
+            println!("{suite} {} 끝", mode.name());
+        }
+    }
+    if want("ACC") {
+        let max: usize = a.get("acc-max").map(|s| s.parse().unwrap()).unwrap_or(1000);
+        for mode in a.modes() {
+            let path = dir.join("ACC").join(format!("{}.txt", mode.name()));
+            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            let wanted: Vec<(usize, String)> = text
+                .lines()
+                .filter(|l| !l.starts_with('#') && !l.is_empty())
+                .map(|l| {
+                    let (n, h) = l.split_once(' ').unwrap();
+                    (n.parse().unwrap(), h.to_string())
+                })
+                .filter(|(n, _)| *n <= max)
+                .collect();
+            let cps: Vec<usize> = wanted.iter().map(|x| x.0).collect();
+            match suites::accumulate(t.as_ref(), mode, &cps) {
+                Ok(got) => {
+                    let same = got.iter().zip(&wanted).all(|((n, h), (wn, wh))| n == wn && hex(h) == *wh);
+                    println!("ACC {} 반복 {:?}: {}", mode.name(), cps, if same { "ok" } else { "FAIL" });
+                    all_ok &= same && !cps.is_empty();
+                }
+                Err(e) => {
+                    println!("ACC {} 오류: {e}", mode.name());
+                    all_ok = false;
+                }
+            }
+        }
+    }
+    println!(
+        "합계: 통과 {} 실패 {} 미지원 {} panic {} → {}",
+        totals.0,
+        totals.1,
+        totals.2,
+        totals.3,
+        if all_ok { "통과" } else { "실패" }
+    );
+    all_ok
+}
+
+/// T7 차등 시험: 시간 동안 새 시드로 T2식 입력을 만들어 두 구현을 비교한다.
+fn diff(a: &Args) -> bool {
+    let ta = target(a.get("a").unwrap_or("c"));
+    let tb = target(a.get("b").unwrap_or("rust"));
+    let bld = builder(a.get("b").unwrap_or("rust"));
+    let secs: u64 = a.get("seconds").map(|s| s.parse().unwrap()).unwrap_or(10);
+    let seed: u64 = a.get("seed").map(|s| s.parse().unwrap()).unwrap_or_else(|| {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos() as u64
+    });
+    println!("diff {} vs {} seed {seed} {secs}s", ta.name(), tb.name());
+    let mut rng = Rng::from_seed(seed);
+    let modes = a.modes();
+    let funcs: Vec<_> = FUNCS.iter().filter(|f| a.get("func").is_none_or(|x| x == f.name)).collect();
+    let end = Instant::now() + Duration::from_secs(secs);
+    let (mut n, mut bad, mut unsup) = (0u64, 0u64, 0u64);
+    while Instant::now() < end {
+        let mode = modes[rng.below(modes.len() as u64) as usize];
+        let f = funcs[rng.below(funcs.len() as u64) as usize];
+        if !f.applies(mode) {
+            continue;
+        }
+        let g = Gen::new(mode, bld.as_ref());
+        // 한 번에 몇 사례씩: 생성기는 라벨 시드를 쓰므로 사례 번호를 무작위로 골라 다양하게 한다
+        let mut spec = *f;
+        spec.t2 = 4;
+        let label_seed = rng.next_u64();
+        let cases = gen_with_seed(&g, &spec, label_seed);
+        for (_, input) in cases {
+            n += 1;
+            let ra = call_guarded(ta.as_ref(), mode, f.name, &input);
+            let rb = call_guarded(tb.as_ref(), mode, f.name, &input);
+            match (&ra, &rb) {
+                (Ok(x), Ok(y)) if x == y => {}
+                (Err(smaug_t_tests::target::CallError::Unsupported), _)
+                | (_, Err(smaug_t_tests::target::CallError::Unsupported)) => unsup += 1,
+                _ => {
+                    bad += 1;
+                    if bad <= 5 {
+                        println!("차이: {} {} 입력 {}", mode.name(), f.name, hex(&input));
+                        save_crash(mode, f.name, &input);
+                    }
+                }
+            }
+        }
+    }
+    println!("사례 {n}, 차이 {bad}, 미지원 {unsup}");
+    bad == 0
+}
+
+fn gen_with_seed(g: &Gen, spec: &smaug_t_tests::catalog::FuncSpec, seed: u64) -> Vec<(String, Vec<u8>)> {
+    g.t2_label(spec, &format!("T7/{}/{}/{seed}", g.mode.name(), spec.name))
+}
+
+fn save_crash(mode: Mode, func: &str, input: &[u8]) {
+    let d = Path::new("target/smaugt-diff");
+    let _ = std::fs::create_dir_all(d);
+    let _ = std::fs::write(d.join(format!("{}-{func}-{}.hex", mode.name(), &hex(&smaug_t_tests::sha256(input))[..12])), hex(input));
+}

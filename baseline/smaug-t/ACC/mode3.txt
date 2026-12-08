@@ -1,0 +1,4 @@
+# 누적 벡터: 반복 수, SHA-256 (suites.rs accumulate)
+100 e5980faba57fdd3dcb4aa782f94544061c1b46a775b23c568aafa74b9a4c7bc1
+1000 d011bf9199eeccb20bdaf84b1e730c17b33fc7fac768d4c925ad69c9746b6053
+30000 b5d2e4eee2ae4865bc524d860eb6db9f583bf801ca831fceceff271fa0feb720

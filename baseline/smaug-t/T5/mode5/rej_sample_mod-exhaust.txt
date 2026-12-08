@@ -1,0 +1,32 @@
+# SMAUG-T v1.2.1 baseline. C 참조 코드를 실행해 얻은 값. 손으로 고치지 않는다.
+# 만든 도구: verify/smaug-t-tests (smaugt-verify gen). 형식: src/baseline.rs
+suite T5
+mode mode5
+func rej_sample_mod
+form digest
+cases 23
+inputs-sha256 548ef449d73ed6cbb9db543c8d00be8383ce6c1237b49d1049f1f4b10f472f48
+outputs-sha256 2831b95697cec72e9f8618b35f0139252c5477488a61f3946dcd3f46189b6cf6
+zeros a8100ae6aa1940d0
+ff f353035837fb4683
+random0 24f9a5911db46c60
+random1 505eec6c3929b6fe
+random2 994fdc51624308b5
+random3 da4bf66ad3c94387
+random4 3cdc3ebd44bd95ff
+random5 2c1d54b81926ce89
+random6 4739cbfd1b7ed7eb
+random7 660651a12b91fdfa
+head0-0 a8100ae6aa1940d0
+head0-1 a8100ae6aa1940d0
+head0-2 a8100ae6aa1940d0
+head0-3 a8100ae6aa1940d0
+head0-4 a8100ae6aa1940d0
+head0-5 a8100ae6aa1940d0
+head0-6 a8100ae6aa1940d0
+head0-7 a8100ae6aa1940d0
+reject1 f353035837fb4683
+reject26 f353035837fb4683
+reject51 f353035837fb4683
+reject52 f353035837fb4683
+reject53 a8100ae6aa1940d0

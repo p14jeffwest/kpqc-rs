@@ -1,0 +1,12 @@
+[package]
+name = "smaug-t-ref"
+version = "0.0.0"
+description = "SMAUG-T v1.2.1 C reference code, built with cc and called through FFI (verification only)"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+build = "build.rs"
+links = "smaugt_ref"
+
+[build-dependencies]
+cc = "1"

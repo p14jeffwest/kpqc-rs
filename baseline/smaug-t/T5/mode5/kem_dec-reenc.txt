@@ -1,0 +1,16 @@
+# SMAUG-T v1.2.1 baseline. C 참조 코드를 실행해 얻은 값. 손으로 고치지 않는다.
+# 만든 도구: verify/smaug-t-tests (smaugt-verify gen). 형식: src/baseline.rs
+suite T5
+mode mode5
+func kem_dec
+form digest
+cases 7
+inputs-sha256 f6c32ee76a937899f3b9d8263c94ed28b74619ed1773865e48360c030642a614
+outputs-sha256 7fc4c16b054979159dea05a54e271cd22b837016d5973c7ad31aed35a5f323dd
+valid e8a6033921c29443
+first^ff 90cea0de324a3ea2
+last^ff 043c4a4d9c1919e9
+first^01 20ca2c873f04acc5
+last^80 1502f9adf1e27726
+c1-last 780cd7d30bab459f
+c2-first 0c82fef7b846aa66
