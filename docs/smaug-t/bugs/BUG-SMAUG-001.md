@@ -1,4 +1,4 @@
-# BUG-SMAUG-001 음수 값의 왼쪽 시프트 (정의되지 않은 동작)
+# BUG-SMAUG-001 Left shift of a negative value (undefined behavior)
 
 - 발견일: 2026-12-07
 - 발견 단계: 1
@@ -33,7 +33,7 @@ src/poly.c:196:27: runtime error: left shift of negative value …
 
 ## 처리 결정
 
-- v1.2.1에서 원저자가 고쳤다. `poly.c`는 부호 없는 값으로 시프트하는 `shl16`을, `dg.c`는 `* (1 << SMAUGT_MODULUS_16_LOG_Q)` 곱셈을 쓴다. v1.2.1을 UBSan으로 돌려도 보고가 없다 (1-분석보고서 3절).
+- v1.2.1에서 원저자가 고쳤다. `poly.c`는 부호 없는 값으로 시프트하는 `shl16`을, `dg.c`는 `* (1 << SMAUGT_MODULUS_16_LOG_Q)` 곱셈을 쓴다. v1.2.1을 UBSan으로 돌려도 보고가 없다 (1-analysis-report 3절).
 - Rust 구현: `u16`의 `wrapping_shl` 또는 `wrapping_mul`로 같은 비트 결과를 낸다. 출력 바이트(KAT)에는 영향이 없다.
 
 ## 외부 알림

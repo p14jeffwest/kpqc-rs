@@ -1,8 +1,8 @@
-# SMAUG-T 3단계: 테스트 요구사항
+# SMAUG-T Stage 3: Test Requirements
 
 - 작성: 2026-12-08 (메인 창, Jeff의 요구)
-- 받는 쪽: 검증 창 (ADR-0006). 이 문서를 입력으로 `3-테스트설계서.md`와 `baseline/`을 만든다.
-- 근거: 방법론 1.4(테스트 설계), 1.8(공통 기준), `2-변환설계서.md`
+- 받는 쪽: 검증 창 (ADR-0006). 이 문서를 입력으로 `3-test-design.md`와 `baseline/`을 만든다.
+- 근거: 방법론 1.4(테스트 설계), 1.8(공통 기준), `2-conversion-design.md`
 
 ## 1. 목적
 
@@ -10,11 +10,11 @@ Rust 구현이 C 참조 코드(v1.2.1)와 **같다**는 것을, 공식 KAT만이
 
 ## 2. 검증 창이 읽을 것
 
-- `docs/project/착수기술서.md`, `docs/project/공통설계서.md`, `docs/project/참조자료.md`
+- `docs/project/kickoff.md`, `docs/project/common-design.md`, `docs/project/references.md`
 - `docs/project/decisions/` (특히 ADR-0005 기준 버전, ADR-0006 창 구분, ADR-0007 설계)
-- `docs/smaug-t/1-분석보고서.md`, `2-변환설계서.md`, `bugs/`
+- `docs/smaug-t/1-analysis-report.md`, `2-conversion-design.md`, `bugs/`
 - 기법 카드 `docs/project/techniques/`
-- 기준 코드: `reference/smaug-t/v1.2.1/` (받는 방법은 참조자료.md)
+- 기준 코드: `reference/smaug-t/v1.2.1/` (받는 방법은 references.md)
 - 재현 빌드: `tools/ref-build/smaug-t-kat.sh`
 
 ## 3. 시험 종류와 요구
@@ -22,7 +22,7 @@ Rust 구현이 C 참조 코드(v1.2.1)와 **같다**는 것을, 공식 KAT만이
 | 번호 | 종류 | 요구 | 기대 결과의 출처 |
 |---|---|---|---|
 | T1 | 공식 KAT | 4개 모드의 `.rsp` 전체 | 공식 파일 (`kat/SHA256SUMS`로 확인) |
-| T2 | 함수 단위 무작위 벡터 | `2-변환설계서.md` 4절의 B·C 등급 함수마다. 함수당 최소 1,000건 (비싼 함수는 근거를 적고 줄일 수 있음) | C 실행 |
+| T2 | 함수 단위 무작위 벡터 | `2-conversion-design.md` 4절의 B·C 등급 함수마다. 함수당 최소 1,000건 (비싼 함수는 근거를 적고 줄일 수 있음) | C 실행 |
 | T3 | 경계·극단값 | 5절 목록 | C 실행 |
 | T4 | 형식이 틀린 입력 | 6절 목록 | 7절 절차 |
 | T5 | 예외 경로·ML-KEM식 시험 | 8절 목록 | C 실행 |
@@ -35,7 +35,7 @@ Rust 구현이 C 참조 코드(v1.2.1)와 **같다**는 것을, 공식 KAT만이
 
 ## 4. 함수 단위 비교 대상
 
-`2-변환설계서.md` 4절의 함수 중 D 등급(해시, 난수, `verify`/`cmov` 대체)을 뺀 전부. 단, 해시 래퍼(`hash::g` 등)는 대체 라이브러리와 C `fips202`의 결과가 같은지 확인한다. Rust 쪽은 `hazmat` 기능으로 노출된 함수를 부른다. 노출이 더 필요하면 목록을 메인 창에 요청한다 (공개 범위는 메인 창이 정한다).
+`2-conversion-design.md` 4절의 함수 중 D 등급(해시, 난수, `verify`/`cmov` 대체)을 뺀 전부. 단, 해시 래퍼(`hash::g` 등)는 대체 라이브러리와 C `fips202`의 결과가 같은지 확인한다. Rust 쪽은 `hazmat` 기능으로 노출된 함수를 부른다. 노출이 더 필요하면 목록을 메인 창에 요청한다 (공개 범위는 메인 창이 정한다).
 
 ## 5. T3 경계·극단값
 
@@ -106,7 +106,7 @@ C 쪽 커버리지는 `gcov`로 잰다. 목표에 못 미치는 항목은 이유
 
 ## 12. 검증 창의 산출물
 
-- `docs/smaug-t/3-테스트설계서.md`: 시험별 입력 목록, 생성 방법, 기대 결과의 출처, 비교 항목, 판정 방법, 강도 측정 방법, 공개 자료 조사 결과
+- `docs/smaug-t/3-test-design.md`: 시험별 입력 목록, 생성 방법, 기대 결과의 출처, 비교 항목, 판정 방법, 강도 측정 방법, 공개 자료 조사 결과
 - `verify/smaug-t-ref/`: C 참조 코드를 빌드하고 FFI로 부르는 크레이트 (`publish = false`, `unsafe`는 여기만)
 - `verify/smaug-t-tests/`: 시험 실행기 (구현 전에는 실패하는 상태로 둠)
 - `baseline/smaug-t/`: 벡터와 기대 결과, `SHA256SUMS`

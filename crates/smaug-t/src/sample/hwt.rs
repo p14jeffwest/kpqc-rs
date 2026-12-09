@@ -31,7 +31,7 @@ pub fn load16_le(input: &[u8; HWT_SEED_BYTES]) -> [u16; HWT_RAND_WORDS] {
 ///
 /// Spec: Figure 2 (RejSampleMod). C: `hwt.c` `rej_sample_mod`.
 ///
-/// Constant-time exception (공통설계서 6.1 rule 6, 2-변환설계서 4절): the number of
+/// Constant-time exception (common-design 6.1 rule 6, 2-conversion-design section 4): the number of
 /// iterations of the inner `while` depends on the randomness, but whether a draw is
 /// rejected is independent of the accepted value. `65536 % s` divides by the public
 /// value `s = 256 - i`.

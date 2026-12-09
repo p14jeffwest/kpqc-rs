@@ -1,4 +1,4 @@
-# BUG-<약어>-NNN 제목
+# BUG-<abbr>-NNN Title
 
 - 발견일: YYYY-MM-DD
 - 발견 단계: 1 / 2 / 3 / 4 / 5

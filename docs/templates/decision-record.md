@@ -1,4 +1,4 @@
-# ADR-NNNN 제목
+# ADR-NNNN Title
 
 - 날짜: YYYY-MM-DD
 - 결정한 사람:

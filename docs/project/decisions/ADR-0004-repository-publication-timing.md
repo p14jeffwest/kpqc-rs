@@ -1,4 +1,4 @@
-# ADR-0004 저장소 공개 시점
+# ADR-0004 Repository Publication Timing
 
 - 날짜: 2026-12-07
 - 결정한 사람: Jeff

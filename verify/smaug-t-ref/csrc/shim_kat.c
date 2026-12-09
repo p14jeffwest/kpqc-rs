@@ -1,7 +1,7 @@
-/* KAT 생성기의 AES-256 CTR DRBG (KpqClean_ver2/common/rng.c, 1-분석보고서 3절과 같음).
- * .rsp의 48바이트 seed에서 d, seed, mu를 다시 뽑아 baseline에 적기 위해서만 쓴다.
- * 호출 순서는 PQCgenKAT_kem.c와 같다: d(32), seed(32), mu(MSG_BYTES).
- * DRBG는 호출마다 상태를 갱신하므로 호출을 나눠야 KAT와 같은 값이 나온다. */
+/* AES-256 CTR DRBG of the KAT generator (KpqClean_ver2/common/rng.c, as in 1-analysis-report section 3).
+ * Used only to re-derive d, seed and mu from the 48-byte .rsp seed and write them to the baseline.
+ * Call order matches PQCgenKAT_kem.c: d(32), seed(32), mu(MSG_BYTES).
+ * The DRBG updates its state on every call, so the calls must be split the same way to match the KAT. */
 
 #include "rng.h"
 #include <stddef.h>

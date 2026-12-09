@@ -1,7 +1,7 @@
-//! T7 커버리지 유도 퍼징(cargo-fuzz)의 공통 부분. 대상은 `verify/fuzz/fuzz_targets/`.
+//! Shared part of T7 coverage-guided fuzzing (cargo-fuzz). Targets live in `verify/fuzz/fuzz_targets/`.
 //!
-//! 모든 대상은 같은 입력을 C와 Rust에 넣어 비교한다 ([`differential`]). 예외 표(ADR-0008 D-1)에
-//! 걸리는 입력은 Rust가 거부해야 한다. 어느 쪽이든 panic하면 libFuzzer가 잡는다.
+//! Every target feeds the same input to C and Rust and compares ([`differential`]). Inputs covered by
+//! the exception table (ADR-0008 D-1) must be rejected by Rust. A panic on either side is caught by libFuzzer.
 
 use crate::exceptions::{self, Expect};
 use crate::target::{CallError, Target};

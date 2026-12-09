@@ -1,4 +1,4 @@
-# BUG-SMAUG-005 v1.2.1 확장 비밀키의 s 패턴 `11`을 검사하지 않음
+# BUG-SMAUG-005 v1.2.1: pattern `11` in s of the expanded secret key is not checked
 
 - 발견일: 2026-12-08 (3단계 검증 창, 메인 창 확인)
 - 발견 단계: 3

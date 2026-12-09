@@ -1,7 +1,8 @@
-//! 시험 대상 함수 목록 (2-변환설계서.md 4절의 B·C 등급 + 해시 대체 확인).
+//! Functions under test (grades B and C from 2-conversion-design.md section 4, plus hash substitution checks).
 //!
-//! 함수마다 입력 인자의 종류([`Arg`])를 적는다. 입력 바이트는 인자를 차례로 이어 붙인 것이다
-//! ([`crate::codec`]). 생성기([`crate::inputs`])는 인자 종류만 보고 무작위(T2)·경계(T3) 입력을 만든다.
+//! Each function lists the kinds of its input arguments ([`Arg`]). The input bytes are the arguments
+//! concatenated in order ([`crate::codec`]). The generator ([`crate::inputs`]) builds random (T2) and
+//! boundary (T3) inputs from the argument kinds alone.
 
 use crate::{Mode, Params};
 
@@ -77,7 +78,7 @@ pub struct FuncSpec {
     pub name: &'static str,
     /// C 파일 (원본 위치)
     pub c_file: &'static str,
-    /// 변환설계서 등급 (B, C. 해시 확인은 D)
+    /// Grade in 2-conversion-design (B, C; D for hash checks)
     pub grade: char,
     pub args: &'static [Arg],
     /// 출력 형식 (문서용)
@@ -135,7 +136,7 @@ const fn r2(name: &'static str, bits: u32, unpack: bool) -> FuncSpec {
     s
 }
 
-/// 전체 목록. 순서는 2-변환설계서.md 5절의 구현 순서를 따른다.
+/// Full list, in the implementation order of 2-conversion-design.md section 5.
 pub const FUNCS: &[FuncSpec] = &[
     // 1. 해시 (D 등급: 대체 라이브러리 sha3/shake와 C fips202가 같은지. 모드 무관이라 mode1에서만)
     m1(f("sha3_256", "fips202.c", 'D', &[VarBytes(600)], "32 B")),

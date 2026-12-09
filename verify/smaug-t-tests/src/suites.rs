@@ -40,7 +40,7 @@ fn grp(id: &str, func: &'static str, cases: Vec<Case>) -> Group {
     Group { id: id.into(), func, cases }
 }
 
-/// T4: 형식이 틀린 입력 (3-테스트요구사항.md 6절). 공개 API가 바이트로 받는 입력.
+/// T4: malformed inputs (3-test-requirements.md section 6): the inputs the public API takes as bytes.
 fn t4(g: &Gen) -> Vec<Group> {
     let p = g.p;
     let mut rng = Rng::from_label(&format!("T4/{}", g.mode.name()));
@@ -109,7 +109,7 @@ fn t4(g: &Gen) -> Vec<Group> {
     ]
 }
 
-/// T5: 예외 경로와 ML-KEM식 시험 (3-테스트요구사항.md 8절)
+/// T5: exception paths and ML-KEM-style tests (3-test-requirements.md section 8)
 fn t5(g: &Gen) -> Vec<Group> {
     let p = g.p;
     let mode = g.mode;

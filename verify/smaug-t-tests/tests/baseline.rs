@@ -62,7 +62,7 @@ fn t5_exceptional() {
     suite("T5");
 }
 
-// ---- 예외 표 (ADR-0008 D-1) ----
+// ---- Exception table (ADR-0008 D-1) ----
 
 /// 예외 표의 라벨과 입력 판단(`by_input`)이 모든 baseline `kem_dec` 사례에서 같은지.
 /// 표에 빠진 사례(패턴 11이 있는데 C 출력을 기대)나 잘못 넣은 사례가 없음을 보인다.

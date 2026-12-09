@@ -1,6 +1,7 @@
-//! 변이 시험(cargo-mutants)용 빠른 비교: 같은 입력을 C와 Rust에 넣어 바로 비교한다 (baseline 파일 없이).
-//! T2는 묶음마다 앞의 32건, T5는 앞의 512건, T3·T4는 전부. 예외 표(ADR-0008 D-1)를 따른다.
-//! 전체 baseline 비교는 `smaugt-verify check --target rust` (3-테스트설계서.md 9절).
+//! Fast comparison for mutation testing (cargo-mutants): feeds the same inputs to C and Rust and compares
+//! directly (no baseline files). T2: first 32 cases per batch; T5: first 512; T3 and T4: all. Follows the
+//! exception table (ADR-0008 D-1). The full baseline check is `smaugt-verify check --target rust`
+//! (3-test-design.md section 9).
 #![cfg(all(feature = "c-ref", feature = "rust-impl"))]
 
 use smaug_t_tests::catalog::FUNCS;

@@ -39,7 +39,7 @@ fn main() {
 
     assert!(
         refdir.join("src/kem.c").exists(),
-        "SMAUG-T 참조 코드가 없다: {} (docs/project/참조자료.md 참고, SMAUGT_REF_DIR로 지정 가능)",
+        "SMAUG-T 참조 코드가 없다: {} (docs/project/references.md 참고, SMAUGT_REF_DIR로 지정 가능)",
         refdir.display()
     );
 

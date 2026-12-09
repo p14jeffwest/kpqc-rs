@@ -283,7 +283,7 @@ impl<'a> Gen<'a> {
         out
     }
 
-    /// 다항식 경계 패턴 (3-테스트요구사항.md 5절)
+    /// Polynomial boundary patterns (3-test-requirements.md section 5)
     pub fn poly_patterns(&self) -> Vec<(String, Poly)> {
         let p = &self.p;
         let q = 1u32 << p.log_q;
@@ -394,7 +394,7 @@ impl<'a> Gen<'a> {
     }
 }
 
-/// 바이트열 경계 패턴 (3-테스트요구사항.md 5절 첫 항목)
+/// Byte-string boundary patterns (3-test-requirements.md section 5, first item)
 pub fn byte_patterns(n: usize) -> Vec<(String, Vec<u8>)> {
     let mut v = vec![
         ("00".to_string(), vec![0u8; n]),

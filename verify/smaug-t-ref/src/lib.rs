@@ -723,7 +723,7 @@ mod tests {
 
     #[test]
     fn params_match_design() {
-        // 2-변환설계서.md 1절 표
+        // table in 2-conversion-design.md section 1
         let want = [(2, 672, 832, 672), (3, 1088, 1312, 992), (4, 1440, 1728, 1376), (2, 672, 832, 608)];
         for (m, w) in Mode::ALL.into_iter().zip(want) {
             let p = Ref::new(m).p;

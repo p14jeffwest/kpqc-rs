@@ -1,4 +1,4 @@
-# <알고리즘> N단계: 제목
+# <algorithm> Stage N: Title
 
 - 작성:
 - 상태: 진행 중 / 완료 (승인: ADR-NNNN, 태그: <알고리즘>/stage-N)

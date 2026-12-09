@@ -1,4 +1,4 @@
-# ADR-0001 위치와 논문 방향
+# ADR-0001 Location and Paper Direction
 
 - 날짜: 2026-12-07
 - 결정한 사람: Jeff

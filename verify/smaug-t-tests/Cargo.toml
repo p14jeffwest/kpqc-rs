@@ -11,7 +11,7 @@ default = ["c-ref"]
 # C 참조 코드(smaug-t-ref)를 링크한다. baseline 생성, C 자체 검사, 차등 시험에 필요하다.
 # 구현 창은 이 기능 없이(--no-default-features --features rust-impl) baseline만으로 시험할 수 있다.
 c-ref = ["dep:smaug-t-ref"]
-# 구현 크레이트(crates/smaug-t)의 hazmat 기능을 시험한다 (ADR-0009 R-3: 어댑터는 검증 창이 쓴다).
+# Tests the hazmat feature of the implementation crate (crates/smaug-t) (ADR-0009 R-3: the verify window writes the adapter).
 rust-impl = ["dep:smaug-t", "dep:hybrid-array", "dep:rand_core"]
 
 [dependencies]

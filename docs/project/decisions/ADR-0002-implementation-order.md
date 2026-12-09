@@ -1,4 +1,4 @@
-# ADR-0002 구현 순서
+# ADR-0002 Implementation Order
 
 - 날짜: 2026-12-07
 - 결정한 사람: Jeff

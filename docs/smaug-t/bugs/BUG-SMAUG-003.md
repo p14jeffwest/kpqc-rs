@@ -1,4 +1,4 @@
-# BUG-SMAUG-003 v1.1.1 memset 크기 오류 2건
+# BUG-SMAUG-003 v1.1.1: two memset size errors
 
 - 발견일: 2026-12-07 (v1.1.1과 v1.2.0을 비교하다 발견)
 - 발견 단계: 1
@@ -13,7 +13,7 @@
 
 ## 재현
 
-`diff -u` v1.1.1 / v1.2.0의 `src/key.c`, `src/packring.c` (1-분석보고서 1절 참고).
+`diff -u` v1.1.1 / v1.2.0의 `src/key.c`, `src/packring.c` (1-analysis-report 1절 참고).
 
 ## 처리 결정
 

@@ -1,5 +1,5 @@
-# T7 커버리지 유도 퍼징 (3-테스트설계서.md T7, ADR-0008 D-5). nightly + cargo-fuzz (WSL).
-#   cd verify/fuzz && cargo +nightly fuzz run <대상> -- -max_total_time=3600
+# T7 coverage-guided fuzzing (3-test-design.md T7, ADR-0008 D-5). nightly + cargo-fuzz (WSL).
+#   cd verify/fuzz && cargo +nightly fuzz run <target> -- -max_total_time=3600
 [package]
 name = "smaug-t-fuzz"
 version = "0.0.0"

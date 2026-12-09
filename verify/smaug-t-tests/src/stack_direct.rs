@@ -1,12 +1,12 @@
-//! T6 스택, 직접 경로 (ADR-0010 R-5).
+//! T6 stack, direct path (ADR-0010 R-5).
 //!
-//! 어댑터(`Target::call`)의 함수 이름 분기와 입력 해석을 거치지 않고, 연산 하나만 부르는
-//! 작은 클로저를 만든다. 입력(키, 암호문)은 클로저 밖에서 힙에 만들어 두고, 클로저 안에서는
-//! 연산만 실행한다. C와 Rust를 같은 방식으로 잰다.
-//! - C: `smaug_t_ref::Ref`의 KEM 함수 (출력 버퍼는 힙의 `Vec`).
-//! - Rust: 공개 API `KeyInit::new`(키 생성), `hazmat::encapsulate_internal`,
-//!   `hazmat::decapsulate`. 반환값(키, 암호문)은 Rust API가 값으로 돌려주므로 스택에 포함된다.
-//! - `none`: 아무것도 하지 않는 클로저. 스레드 시작 자체의 몫을 보이기 위한 기준값이다.
+//! Builds a small closure that calls a single operation, bypassing the adapter's (`Target::call`)
+//! function-name dispatch and input parsing. Inputs (keys, ciphertexts) are prepared on the heap
+//! outside the closure; the closure only runs the operation. C and Rust are measured the same way.
+//! - C: the KEM functions of `smaug_t_ref::Ref` (output buffers are heap `Vec`s).
+//! - Rust: public API `KeyInit::new` (key generation), `hazmat::encapsulate_internal`,
+//!   `hazmat::decapsulate`. Return values (keys, ciphertexts) are returned by value, so they count toward the stack.
+//! - `none`: a closure that does nothing; the baseline cost of starting the thread.
 
 use crate::Mode;
 

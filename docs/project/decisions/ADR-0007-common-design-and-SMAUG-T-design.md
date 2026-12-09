@@ -1,4 +1,4 @@
-# ADR-0007 공통 설계와 SMAUG-T 변환 설계
+# ADR-0007 Common Design and SMAUG-T Conversion Design
 
 - 날짜: 2026-12-08
 - 결정한 사람: Jeff
@@ -6,7 +6,7 @@
 
 ## 배경
 
-SMAUG-T 2단계. 세부 내용은 `docs/project/공통설계서.md`와 `docs/smaug-t/2-변환설계서.md`에 있다. 여기에는 판단이 필요한 결정만 모은다.
+SMAUG-T 2단계. 세부 내용은 `docs/project/common-design.md`와 `docs/smaug-t/2-conversion-design.md`에 있다. 여기에는 판단이 필요한 결정만 모은다.
 
 ## 결정
 

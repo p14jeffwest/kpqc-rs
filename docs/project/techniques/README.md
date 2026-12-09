@@ -1,6 +1,6 @@
-# 기법 카드
+# Technique Cards
 
-참고한 논문과 기법을 `templates/기법카드.md` 양식으로 요약한다.
+참고한 논문과 기법을 `templates/technique-card.md` 양식으로 요약한다.
 
 읽을 후보 (2026-12-07 조사):
 

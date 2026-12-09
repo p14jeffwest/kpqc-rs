@@ -1,4 +1,4 @@
-# ADR-0009 SMAUG-T 변환 단계 결정
+# ADR-0009 SMAUG-T Conversion Stage Decisions
 
 - 날짜: 2026-12-08
 - 결정한 사람: Jeff
@@ -6,7 +6,7 @@
 
 ## 배경
 
-SMAUG-T 4단계. 구현 창이 `docs/smaug-t/4-개입기록.md` 4절에 결정 요청 R-1~R-4를 올렸다. 메인 창은 다음을 직접 확인했다.
+SMAUG-T 4단계. 구현 창이 `docs/smaug-t/4-intervention-log.md` 4절에 결정 요청 R-1~R-4를 올렸다. 메인 창은 다음을 직접 확인했다.
 - 4개 모드 KAT 일치 (`cargo test -p smaug-t --release --features hazmat`).
 - thumbv7em `no_std` 빌드 통과.
 - baseline `SHA256SUMS` 변경 없음.
@@ -22,9 +22,9 @@ SMAUG-T 4단계. 구현 창이 `docs/smaug-t/4-개입기록.md` 4절에 결정 �
    - `kem::decapsulate`(재암호화 비교와 암묵적 거부)
    - 비밀키 직렬화(`pack_s_poly`, `unpack_s_poly`, D-1 거부 검사)
 
-   나머지 C 등급(직렬화 제네릭, `pack_r2`, PKE, KEM 키 생성·캡슐화 API)은 "AI 작성 + 도구 검증"인 B 등급으로 낮추고, `방법론-적용-차이.md`에 적는다. 검토 결과는 개입기록에 적고, 5단계 승인 전에 끝낸다.
+   나머지 C 등급(직렬화 제네릭, `pack_r2`, PKE, KEM 키 생성·캡슐화 API)은 "AI 작성 + 도구 검증"인 B 등급으로 낮추고, `methodology-deviations.md`에 적는다. 검토 결과는 개입기록에 적고, 5단계 승인 전에 끝낸다.
 2. **R-2: `DecapsulationKey`는 `KeyExport`를 구현하지 않는다.** 시드는 `to_seed() -> Option`으로만 내보낸다. 확장 형식으로 읽은 키에는 시드가 없으므로, `KeyExport`를 구현하면 panic해야 한다. 이는 공통설계서의 "panic 없음"과 충돌한다. `KeyInit`과 `FromSeed`는 구현한다.
-3. **R-3: 검증 실행기의 Rust 어댑터는 검증 창이 직접 쓴다.** 구현 창이 만든 전체판은 보지 않는다. 이름 대응은 `4-개입기록.md` 5절(문서)로만 넘긴다. 독립 검증의 근거를 지키기 위해서다.
+3. **R-3: 검증 실행기의 Rust 어댑터는 검증 창이 직접 쓴다.** 구현 창이 만든 전체판은 보지 않는다. 이름 대응은 `4-intervention-log.md` 5절(문서)로만 넘긴다. 독립 검증의 근거를 지키기 위해서다.
 4. **R-4: MSRV 1.87을 실제 툴체인으로 확인한다.** WSL에 1.87을 설치해 확인했다 (2026-12-08). 호스트 빌드, thumbv7em `no_std` 빌드, `cargo test --release --features hazmat`(KAT 포함)가 모두 통과했다.
 
 ## 함께 확인한 것 (ADR-0007 유지)

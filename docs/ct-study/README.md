@@ -1,4 +1,4 @@
-# 상수 시간 검증 연구 (논문)
+# Constant-Time Verification Study (paper)
 
 - 대상: C 참조, 한성대 Rust(yulim4hyoung/kpqc-rust), 이 구현 × KpqC 4종
 - 도구: valgrind 기반 동적 추적, Binsec/Rel2, dudect

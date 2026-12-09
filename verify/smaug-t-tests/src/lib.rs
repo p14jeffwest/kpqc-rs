@@ -1,8 +1,9 @@
-//! SMAUG-T 검증 실행기 (3-테스트설계서.md).
+//! SMAUG-T verification runner (3-test-design.md).
 //!
-//! 모든 비교는 "함수 이름 + 입력 바이트 → 출력 바이트"로 한다 ([`target::Target`]).
-//! 입력은 고정 시드에서 만들고 ([`inputs`]), C 참조 코드를 실행해 얻은 출력을 `baseline/smaug-t/`에
-//! 잠근다 ([`baseline`]). 같은 입력을 다른 구현(Rust `hazmat`)에 넣어 출력을 비교한다.
+//! Every comparison is "function name + input bytes -> output bytes" ([`target::Target`]).
+//! Inputs come from fixed seeds ([`inputs`]); the outputs of the C reference code are locked in
+//! `baseline/smaug-t/` ([`baseline`]). The same inputs go to another implementation (Rust `hazmat`)
+//! and the outputs are compared.
 
 pub mod baseline;
 pub mod catalog;
@@ -45,7 +46,7 @@ impl Mode {
     pub fn from_name(s: &str) -> Option<Mode> {
         Mode::ALL.into_iter().find(|m| m.name() == s)
     }
-    /// 파라미터 (2-변환설계서.md 1절, C `params.h`). C와 같은지는 `target_c`의 시험이 확인한다.
+    /// Parameters (2-conversion-design.md section 1, C `params.h`). The tests in `target_c` check they match C.
     pub fn params(self) -> Params {
         let (k, log_q, log_p, log_p_prime, hs, msg_bytes, cbdseed_bytes) = match self {
             Mode::Mode1 => (2, 10, 8, 5, 70, 32, 96),

@@ -1,6 +1,6 @@
 # baseline/smaug-t
 
-SMAUG-T v1.2.1의 기대 결과. 모두 C 참조 코드를 실행해 얻었다 (`gen.sh`). 설계: `docs/smaug-t/3-테스트설계서.md`.
+SMAUG-T v1.2.1의 기대 결과. 모두 C 참조 코드를 실행해 얻었다 (`gen.sh`). 설계: `docs/smaug-t/3-test-design.md`.
 
 | 경로 | 시험 | 내용 |
 |---|---|---|
