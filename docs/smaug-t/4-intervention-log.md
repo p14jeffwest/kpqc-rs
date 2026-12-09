@@ -221,3 +221,22 @@ hazmat의 다른 이름과 모양은 그대로다. 검증 어댑터(`target_rust
 | 번호 | 내용 | 선택지 | 지금 상태 |
 |---|---|---|---|
 | R-5 | **mode3 키 생성 스택 39 KiB > 기준 32 KiB.** 22 KiB가 검증 어댑터 `call_p`의 프레임이다. 어댑터 없이 재면 Rust 15.25, C 20.0 KiB | (a) 검증 창이 스택 측정 경로를 어댑터 분기와 떼어 다시 잰다 (예: 연산 3개만 부르는 작은 함수), (b) 기준을 "어댑터 없이 잰 값"으로 정한다, (c) 지금 값으로 예외로 적는다 | 결정 대기. 크레이트 쪽은 더 줄일 여지가 작다 (8.4) |
+
+## 9. R-1 검토 결과 (2026-12-09, Jeff)
+
+ADR-0009 R-1에 따라 Jeff가 상수 시간 핵심 C 등급 함수를 2차 구현 기준으로 검토했다.
+
+| 대상 | 위치 |
+|---|---|
+| 값 장벽 | `ct.rs` |
+| HWT 샘플러 | `sample/hwt.rs` `rej_sample_mod`, `hwt` |
+| CBD | `sample/cbd.rs` `select_sign` |
+| D2 (TiMER) | `d2.rs` `flipabs`, `d2_ecd`, `d2_dcd` |
+| 곱셈 (2차에서 바뀜) | `mul.rs` `karatsuba_into`, `toom_cook_core`, `poly_mul_acc_with` (`MulScratch` 소거 포함) |
+| PKE (2차에서 바뀜) | `pke.rs` `keypair_into`, `gen_s_packed`, `gen_b_packed`, `encrypt_into`, `decrypt` |
+| 디캡슐레이션 | `kem.rs` `decapsulate` |
+| 비밀키 직렬화 | `pack.rs` `unpack_s_poly_checked`, `kem.rs` `from_expanded_bytes` |
+
+- **결과: 로직에 이견 없음.** 코드 변경 없음.
+- 검토 중 나온 지적은 주석의 언어 하나였다. 한국어 문서 이름을 가리키는 주석 때문에 크레이트 코드에 한국어가 섞였다. 문서 제목을 영어로 바꾸고 문서를 가리키는 주석을 영어로 고쳤다 (ADR-0003 추가 결정, 커밋 2a5626e).
+- 그래서 위 함수들의 "수행"은 "AI 작성 + 도구 검증 + Jeff 검토"다. 나머지 C 등급 함수는 ADR-0009대로 B로 낮춘 것으로 본다 (`docs/project/methodology-deviations.md`).

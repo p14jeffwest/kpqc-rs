@@ -1,7 +1,7 @@
 # SMAUG-T Stage 5: Conversion Certificate
 
 - 작성: 2026-12-09 (검증 창). 1차 검증 뒤 2차 검증으로 갱신
-- 상태: 2차 검증 끝, 승인 대기 (태그: smaug-t/stage-5)
+- 상태: 승인 (2026-12-09, Jeff. R-1 검토 이견 없음, 태그: smaug-t/stage-5)
 - 대상: `crates/smaug-t` 커밋 35e17d4 (2차 구현). 1차 대상은 e58126a (태그 smaug-t/stage-4)
 - 기준: `3-test-design.md` (T1~T8, 강도 기준), baseline `baseline/smaug-t/SHA256SUMS` (변경 없음), ADR-0008, ADR-0009, ADR-0010 (R-5 포함)
 
@@ -286,7 +286,7 @@ cargo +nightly fuzz run kem_dec -- -max_total_time=3600 -print_funcs=0
 - [x] `verify/smaug-t-tests/src/stack_direct.rs`: R-5 직접 경로 스택 측정 (2차)
 - [x] `verify/scripts/rust-cov.sh`: Rust 커버리지 (2차)
 - [x] 이 증명서 (2차)
-- [ ] 메인 창 승인과 태그 (E-5)
+- [x] 메인 창 승인과 태그 (E-5, 2026-12-09)
 
 ## 완료 조건
 
@@ -301,4 +301,4 @@ cargo +nightly fuzz run kem_dec -- -max_total_time=3600 -print_funcs=0
 | 스택 (2 × max(C, 16 KiB)) | 예 | 7절 |
 | 원본과 다른 점 정리 | 예 | 3절 |
 | baseline 변경 없음 | 예 | `gen.sh --verify` |
-| 메인 창 승인 | 아니오 | 9.3절 E-5 |
+| 메인 창 승인 | 예 (2026-12-09) | 9.3절 E-5 |
