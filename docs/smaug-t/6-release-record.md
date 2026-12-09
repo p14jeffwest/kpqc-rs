@@ -46,7 +46,7 @@ ADR-0004 "공개 전에 확인할 것"에 따른 항목이다. **2026-12-09 Jeff
 - [x] 크레이트 README, 라이선스, NOTICE, 메타데이터
 - [x] 패키지 드라이런
 - [x] F-1~F-5 결정 (ADR-0012)
-- [ ] 원저자 알림 (F-1, Jeff. 초안 `upstream-notice-draft.md`)
+- [x] 원저자 알림 (F-1, 2026-12-09, https://github.com/CryptoLabInc/SMAUG-T/issues/1)
 - [ ] `cargo publish` (Jeff가 실행. crates.io 토큰은 Jeff만 다룬다)
 - [ ] 저장소 공개 전환 (Jeff)
 - [ ] 태그 `smaug-t/stage-6`, `smaug-t-v0.1.0`

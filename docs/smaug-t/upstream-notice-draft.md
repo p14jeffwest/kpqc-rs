@@ -30,4 +30,4 @@ Heejin Park
 
 | 날짜 | 내용 |
 |---|---|
-| | 보냄 (경로: ) |
+| 2026-12-09 | 보냄 (경로: GitHub issue https://github.com/CryptoLabInc/SMAUG-T/issues/1) |
