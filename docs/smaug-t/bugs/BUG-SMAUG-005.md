@@ -20,4 +20,4 @@ Rust의 `from_expanded_bytes`는 거부(`Err`)한다 (ADR-0008 D-1). 시드(64 B
 
 ## 외부 알림
 
-BUG-SMAUG-004와 함께 검토한다.
+저장소 공개 전에 원저자에게 알린다 (ADR-0012 F-1). 초안: `docs/smaug-t/upstream-notice-draft.md`

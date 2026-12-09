@@ -20,4 +20,4 @@
 
 ## 외부 알림
 
-v0.1 공개 뒤 원저자에게 알릴지 검토한다.
+저장소 공개 전에 원저자에게 알린다 (ADR-0012 F-1). 초안: `docs/smaug-t/upstream-notice-draft.md`

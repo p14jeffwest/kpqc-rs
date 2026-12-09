@@ -7,6 +7,9 @@ license = "MIT OR Apache-2.0"
 description = "Pure Rust implementation of the SMAUG-T post-quantum key encapsulation mechanism (KpqC)"
 keywords = ["crypto", "kem", "post-quantum", "smaug-t", "kpqc"]
 categories = ["cryptography", "no-std"]
+repository = "https://github.com/p14jeffwest/kpqc-rs"
+readme = "README.md"
+include = ["src/**/*.rs", "README.md", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 
 [dependencies]
 kem = "0.3"
