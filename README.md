@@ -2,7 +2,7 @@
 
 Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorithms: SMAUG-T, NTRU+, HAETAE and AIMer.
 
-> **Status: work in progress, nothing is usable yet.**
+> **Status:** `smaug-t` 0.1 is released. The other algorithms are in progress.
 >
 > **This implementation has not been audited.** Do not use it to protect real data.
 
@@ -14,11 +14,11 @@ Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorit
 - Constant-time behaviour checked on the compiled binaries, not only in the source
 - Secrets wiped from memory with `zeroize`
 
-## Planned crates
+## Crates
 
 | Algorithm | Kind | Crate | Status |
 |---|---|---|---|
-| SMAUG-T | KEM | `smaug-t` | in progress |
+| SMAUG-T | KEM | [`smaug-t`](crates/smaug-t) | 0.1 |
 | NTRU+ | KEM | `ntru-plus` | planned |
 | HAETAE | signature | TBD | planned |
 | AIMer | signature | TBD | planned |
@@ -33,4 +33,6 @@ A native Rust implementation of all four KpqC algorithms was published earlier b
 
 ## License
 
-To be decided once the licenses of the upstream reference implementations are confirmed.
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
+
+Each crate is a port of an upstream reference implementation; its `NOTICE` file carries the upstream license.

@@ -6,7 +6,7 @@
 #![doc = "Outputs are byte-for-byte equal to the C reference (official KAT)."]
 #![doc = ""]
 #![doc = "Four parameter sets: [`SmaugT1`], [`SmaugT3`], [`SmaugT5`], [`SmaugTiMER`]. The API"]
-#![doc = "follows the RustCrypto [`kem`] 0.3 traits."]
+#![doc = "follows the RustCrypto [`kem`](::kem) 0.3 traits."]
 #![doc = ""]
 #![doc = "Secrets are zeroized with `zeroize`. Copies kept in registers or on the stack by"]
 #![doc = "the compiler cannot be cleared."]
