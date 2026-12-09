@@ -18,6 +18,8 @@ pub mod target;
 pub mod target_c;
 #[cfg(feature = "rust-impl")]
 pub mod target_rust;
+#[cfg(all(feature = "c-ref", feature = "rust-impl"))]
+pub mod fuzzing;
 
 pub const N: usize = 256;
 
