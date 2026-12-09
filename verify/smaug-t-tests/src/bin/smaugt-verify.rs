@@ -11,7 +11,7 @@ use smaug_t_tests::baseline::{self, Report};
 use smaug_t_tests::catalog::FUNCS;
 use smaug_t_tests::inputs::Gen;
 use smaug_t_tests::rng::Rng;
-use smaug_t_tests::suites::{self, ACC_CHECKPOINTS, SUITES};
+use smaug_t_tests::suites::{self, SUITES};
 use smaug_t_tests::exceptions::{self, Expect};
 use smaug_t_tests::target::{call_guarded, CallError, Target};
 use smaug_t_tests::{hex, kat, Mode};
@@ -54,7 +54,7 @@ impl Args {
 fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = argv.first().cloned() else {
-        eprintln!("사용법: smaugt-verify gen|check|diff|catalog ...");
+        eprintln!("사용법: smaugt-verify gen|check|diff|bench|stack|catalog ...");
         return ExitCode::from(2);
     };
     let mut kv = HashMap::new();
@@ -68,6 +68,9 @@ fn main() -> ExitCode {
         "gen" => cmd_gen(&a),
         "check" => check(&a),
         "diff" => diff(&a),
+        "bench" => bench(&a),
+        "stack" => stack(&a),
+        "stack-probe" => stack_probe(&a),
         "catalog" => {
             catalog();
             true
@@ -161,7 +164,7 @@ fn cmd_gen(a: &Args) -> bool {
     if a.get("suite").is_none_or(|s| s == "ACC") {
         for mode in a.modes() {
             let t0 = Instant::now();
-            let r = suites::accumulate(&c, mode, &ACC_CHECKPOINTS).unwrap();
+            let r = suites::accumulate(&c, mode, &suites::ACC_CHECKPOINTS).unwrap();
             let mut s = String::from("# 누적 벡터: 반복 수, SHA-256 (suites.rs accumulate)\n");
             for (n, h) in r {
                 s += &format!("{n} {}\n", hex(&h));
@@ -363,4 +366,111 @@ fn save_crash(mode: Mode, func: &str, input: &[u8]) {
     let d = Path::new("target/smaugt-diff");
     let _ = std::fs::create_dir_all(d);
     let _ = std::fs::write(d.join(format!("{}-{func}-{}.hex", mode.name(), &hex(&smaug_t_tests::sha256(input))[..12])), hex(input));
+}
+
+/// 성능 비교 (3-테스트요구사항.md 13절, 방법론 1.8 "실행 시간 +10%"): 같은 입력으로 C와 Rust의
+/// 키 생성·캡슐화·디캡슐레이션을 번갈아 재고, 라운드별 최솟값(1회 평균)을 쓴다.
+/// 두 대상 모두 같은 `Target` 경로(입력 해석·출력 복사 포함)를 거친다.
+fn bench(a: &Args) -> bool {
+    let ta = target(a.get("a").unwrap_or("c"));
+    let tb = target(a.get("b").unwrap_or("rust"));
+    let iters: u32 = a.get("iters").map(|s| s.parse().unwrap()).unwrap_or(500);
+    let rounds: u32 = a.get("rounds").map(|s| s.parse().unwrap()).unwrap_or(7);
+    println!("bench {} vs {} (1회 평균 µs, 라운드 {rounds} x {iters}회 중 최소)", ta.name(), tb.name());
+    println!("| 모드 | 연산 | {} | {} | 비율 |", ta.name(), tb.name());
+    println!("|---|---|---|---|---|");
+    let mut rng = Rng::from_label("BENCH");
+    for mode in a.modes() {
+        let p = mode.params();
+        let kp_in = rng.bytes(64);
+        let kp = ta.call(mode, "kem_keypair_internal", &kp_in).unwrap();
+        let (pk, sk) = kp.split_at(p.pk_bytes);
+        let enc_in = [pk, &rng.bytes(p.msg_bytes)].concat();
+        let ct = ta.call(mode, "kem_enc_internal", &enc_in).unwrap();
+        let dec_in = [sk, &ct[..p.ct_bytes]].concat();
+        for (op, input) in [("keygen", &kp_in), ("encaps", &enc_in), ("decaps", &dec_in)] {
+            let func = match op {
+                "keygen" => "kem_keypair_internal",
+                "encaps" => "kem_enc_internal",
+                _ => "kem_dec",
+            };
+            let (mut best_a, mut best_b) = (f64::MAX, f64::MAX);
+            for _ in 0..rounds {
+                for (t, best) in [(&ta, &mut best_a), (&tb, &mut best_b)] {
+                    let start = Instant::now();
+                    for _ in 0..iters {
+                        std::hint::black_box(t.call(mode, func, std::hint::black_box(input)).unwrap());
+                    }
+                    let us = start.elapsed().as_secs_f64() * 1e6 / f64::from(iters);
+                    *best = best.min(us);
+                }
+            }
+            println!("| {} | {op} | {best_a:.1} | {best_b:.1} | {:.2} |", mode.name(), best_b / best_a);
+        }
+    }
+    true
+}
+
+/// T6 스택 (기록만): 연산 하나를 정한 크기의 스레드 스택에서 돌려, 넘치지 않는 최소 크기를
+/// 하위 프로세스로 이분 탐색한다 (넘치면 프로세스가 중단되므로). 단위 KiB, 4 KiB 정밀도.
+/// 실행기의 입력 해석·출력 버퍼(힙)는 두 대상에 같다. 호스트(release) 기준이며 thumbv7em과 다르다.
+fn stack(a: &Args) -> bool {
+    let exe = std::env::current_exe().unwrap();
+    let targets: Vec<&str> = a.get("targets").unwrap_or("c,rust").split(',').collect();
+    println!("| 모드 | 연산 | {} |", targets.join(" | "));
+    println!("|---|---|{}", "---|".repeat(targets.len()));
+    for mode in a.modes() {
+        for op in ["keygen", "encaps", "decaps"] {
+            let mut row = Vec::new();
+            for t in &targets {
+                let ok = |kib: usize| {
+                    std::process::Command::new(&exe)
+                        .args(["stack-probe", "--target", t, "--mode", mode.name(), "--op", op, "--kib", &kib.to_string()])
+                        .stdout(std::process::Stdio::null())
+                        .stderr(std::process::Stdio::null())
+                        .status()
+                        .is_ok_and(|s| s.success())
+                };
+                let (mut lo, mut hi) = (4usize, 1024usize);
+                if !ok(hi) {
+                    row.push(format!(">{hi}"));
+                    continue;
+                }
+                while hi - lo > 4 {
+                    let mid = (lo + hi) / 2;
+                    if ok(mid) { hi = mid } else { lo = mid }
+                }
+                row.push(format!("{hi}"));
+            }
+            println!("| {} | {op} | {} |", mode.name(), row.join(" | "));
+        }
+    }
+    true
+}
+
+fn stack_probe(a: &Args) -> bool {
+    let t = a.get("target").unwrap_or("rust").to_string();
+    let mode = Mode::from_name(a.get("mode").unwrap_or("mode1")).unwrap();
+    let op = a.get("op").unwrap_or("keygen").to_string();
+    let kib: usize = a.get("kib").unwrap().parse().unwrap();
+    // 입력은 스레드 밖에서 만든다 (C 빌더 사용)
+    let p = mode.params();
+    let b = builder(&t);
+    let mut rng = Rng::from_label("STACK");
+    let kp_in = rng.bytes(64);
+    let kp = b.call(mode, "kem_keypair_internal", &kp_in).unwrap();
+    let (pk, sk) = kp.split_at(p.pk_bytes);
+    let enc_in = [pk, &rng.bytes(p.msg_bytes)].concat();
+    let ct = b.call(mode, "kem_enc_internal", &enc_in).unwrap();
+    let dec_in = [sk, &ct[..p.ct_bytes]].concat();
+    let (func, input) = match op.as_str() {
+        "keygen" => ("kem_keypair_internal", kp_in),
+        "encaps" => ("kem_enc_internal", enc_in),
+        _ => ("kem_dec", dec_in),
+    };
+    let h = std::thread::Builder::new()
+        .stack_size(kib * 1024)
+        .spawn(move || target(&t).call(mode, func, &input).is_ok())
+        .unwrap();
+    h.join().unwrap_or(false)
 }

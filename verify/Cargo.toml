@@ -4,6 +4,8 @@
 [workspace]
 resolver = "3"
 members = ["smaug-t-ref", "smaug-t-tests"]
+# cargo-fuzz 대상은 nightly 전용이라 따로 둔다 (자체 워크스페이스)
+exclude = ["fuzz"]
 
 [workspace.package]
 edition = "2024"
