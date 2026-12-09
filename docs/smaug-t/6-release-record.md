@@ -1,7 +1,7 @@
 # SMAUG-T Stage 6: Release Record
 
 - 작성: 2026-12-09 (메인 창)
-- 상태: 진행 중 (결정: ADR-0012, 태그: smaug-t/stage-6)
+- 상태: 완료 (2026-12-09, 결정: ADR-0012, 태그: smaug-t/stage-6, smaug-t-v0.1.0)
 
 ## 설명
 
@@ -47,9 +47,9 @@ ADR-0004 "공개 전에 확인할 것"에 따른 항목이다. **2026-12-09 Jeff
 - [x] 패키지 드라이런
 - [x] F-1~F-5 결정 (ADR-0012)
 - [x] 원저자 알림 (F-1, 2026-12-09, https://github.com/CryptoLabInc/SMAUG-T/issues/1)
-- [ ] `cargo publish` (Jeff가 실행. crates.io 토큰은 Jeff만 다룬다)
-- [ ] 저장소 공개 전환 (Jeff)
-- [ ] 태그 `smaug-t/stage-6`, `smaug-t-v0.1.0`
+- [x] `cargo publish` (2026-12-09, Jeff. https://crates.io/crates/smaug-t 0.1.0)
+- [x] 저장소 공개 전환 (2026-12-09, Jeff. https://github.com/p14jeffwest/kpqc-rs). 진행 중 작업은 비공개 `kpqc-rs-dev` (ADR-0004 추가 결정)
+- [x] 태그 `smaug-t/stage-6`, `smaug-t-v0.1.0`
 - [ ] 24시간 퍼징 (ADR-0010 E-2, 공개 뒤)
 
 ## 완료 조건
@@ -57,6 +57,6 @@ ADR-0004 "공개 전에 확인할 것"에 따른 항목이다. **2026-12-09 Jeff
 | 조건 | 예/아니오 | 근거 |
 |---|---|---|
 | 패키지가 검증된 코드와 같다 (문서만 다름) | 예 | 1절 |
-| 공개 전 확인 항목이 정리됨 | 예 (원저자 알림만 남음) | 3절, ADR-0012 |
-| crates.io에 올라감 | 아니오 | |
-| 저장소 공개 | 아니오 | ADR-0004 |
+| 공개 전 확인 항목이 정리됨 | 예 | 3절, ADR-0012, CryptoLabInc/SMAUG-T#1 |
+| crates.io에 올라감 | 예 | 2026-12-09, `cargo search`로 확인 |
+| 저장소 공개 | 예 | 2026-12-09, ADR-0004 |
