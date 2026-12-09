@@ -9,3 +9,5 @@
 *.exe
 .vscode/
 .idea/
+*.profraw
+*.profdata
