@@ -50,7 +50,7 @@ ADR-0004 "공개 전에 확인할 것"에 따른 항목이다. **2026-12-09 Jeff
 - [x] `cargo publish` (2026-12-09, Jeff. https://crates.io/crates/smaug-t 0.1.0)
 - [x] 저장소 공개 전환 (2026-12-09, Jeff. https://github.com/p14jeffwest/kpqc-rs). 진행 중 작업은 비공개 `kpqc-rs-dev` (ADR-0004 추가 결정)
 - [x] 태그 `smaug-t/stage-6`, `smaug-t-v0.1.0`
-- [ ] 24시간 퍼징 (ADR-0010 E-2, 공개 뒤)
+- [ ] 24시간 퍼징 (ADR-0010 E-2, 공개 뒤). 2026-12-09 22:58 KST 시작, 커밋 5b0f3fc, 집 리눅스 랩탑(Ubuntu 24.04, 4코어)에서 대상 4개 동시 × 각 86,400초 (tmux `fuzz`, 로그 `~/fuzz-logs/`). WSL 대신 리눅스 랩탑을 쓴 것은 Windows 랩탑을 24시간 켜 둘 수 없어서다
 
 ## 완료 조건
 
