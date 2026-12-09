@@ -12,6 +12,7 @@ pub mod inputs;
 pub mod kat;
 pub mod rng;
 pub mod suites;
+pub mod stack_direct;
 pub mod target;
 
 #[cfg(feature = "c-ref")]

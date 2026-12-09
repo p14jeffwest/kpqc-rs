@@ -417,15 +417,18 @@ fn bench(a: &Args) -> bool {
 fn stack(a: &Args) -> bool {
     let exe = std::env::current_exe().unwrap();
     let targets: Vec<&str> = a.get("targets").unwrap_or("c,rust").split(',').collect();
+    let path = a.get("path").unwrap_or("direct").to_string();
+    let ops: Vec<&str> = a.get("ops").unwrap_or("none,keygen,encaps,decaps").split(',').collect();
+    println!("경로: {path}");
     println!("| 모드 | 연산 | {} |", targets.join(" | "));
     println!("|---|---|{}", "---|".repeat(targets.len()));
     for mode in a.modes() {
-        for op in ["keygen", "encaps", "decaps"] {
+        for op in ops.iter().copied() {
             let mut row = Vec::new();
             for t in &targets {
                 let ok = |kib: usize| {
                     std::process::Command::new(&exe)
-                        .args(["stack-probe", "--target", t, "--mode", mode.name(), "--op", op, "--kib", &kib.to_string()])
+                        .args(["stack-probe", "--target", t, "--mode", mode.name(), "--op", op, "--kib", &kib.to_string(), "--path", &path])
                         .stdout(std::process::Stdio::null())
                         .stderr(std::process::Stdio::null())
                         .status()
@@ -468,6 +471,12 @@ fn stack_probe(a: &Args) -> bool {
         "encaps" => ("kem_enc_internal", enc_in),
         _ => ("kem_dec", dec_in),
     };
+    if a.get("path").unwrap_or("direct") == "direct" {
+        // ADR-0010 R-5: 연산만 부르는 클로저 (입력 준비는 스레드 밖)
+        let f = smaug_t_tests::stack_direct::prepare(&t, mode, &op, &input);
+        let h = std::thread::Builder::new().stack_size(kib * 1024).spawn(f).unwrap();
+        return h.join().unwrap_or(false);
+    }
     let h = std::thread::Builder::new()
         .stack_size(kib * 1024)
         .spawn(move || target(&t).call(mode, func, &input).is_ok())
