@@ -1,4 +1,4 @@
-# BUG-SMAUG-004 v1.2.1 곱셈 중간값 소거: 주석과 코드 불일치
+# BUG-SMAUG-004 v1.2.1: clearing multiplication temporaries, comment and code disagree
 
 - 발견일: 2026-12-08 (3단계 검증 창, 메인 창 확인)
 - 발견 단계: 3

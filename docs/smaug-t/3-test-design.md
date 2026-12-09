@@ -1,8 +1,8 @@
-# SMAUG-T 3단계: 테스트 설계서
+# SMAUG-T Stage 3: Test Design
 
 - 작성: 2026-12-08 (검증 창)
 - 상태: 승인 (ADR-0008, 태그: smaug-t/stage-3). 결정 반영: 2026-12-08
-- 입력: `3-테스트요구사항.md`, `2-변환설계서.md`, `1-분석보고서.md`, `공통설계서.md`, ADR-0005~0007
+- 입력: `3-test-requirements.md`, `2-conversion-design.md`, `1-analysis-report.md`, `common-design.md`, ADR-0005~0007
 - 기준: SMAUG-T v1.2.1 C 참조 코드 (ADR-0005)
 
 ## 설명
@@ -76,7 +76,7 @@ scripts/c-check.sh matrix | sanitize | coverage      # C 쪽 T6, 강도
 
 | 항목 | 내용 |
 |---|---|
-| 대상 | 2-변환설계서 4절의 B·C 등급 함수 전부 + 해시 래퍼 확인(D). 목록은 부록 A (80개) |
+| 대상 | 2-conversion-design 4절의 B·C 등급 함수 전부 + 해시 래퍼 확인(D). 목록은 부록 A (80개) |
 | 수 | 함수당 1,000건 (`flipabs`는 u16 전체 65,536값을 256건에 나눠 전수). 줄인 함수 없음 |
 | 생성 | 시드 = 라벨 `"T2/<mode>/<함수>"`의 FNV-1a 64 → xoshiro256** (5.2절). 사례 i가 짝수면 실제와 비슷한 분포(공개키 계수는 하위 비트 0, 비밀·임시 다항식은 {−1,0,1}, 키·암호문은 올바른 값), 홀수면 u16 전체 균등·임의 바이트 |
 | 키·암호문 인자 | 올바른 값은 빌더 구현으로 만든다. 기준 생성 때 빌더는 C. 짝수: 올바른 암호문, 4k+1: 임의 암호문, 4k+3: 올바른 암호문에서 한 비트 뒤집음 |
@@ -394,7 +394,7 @@ T2~T5를 Rust에 적용하려면 다음이 필요하다. 이름은 Rust식으로
 | `kem_enc_rng` | kem.c | C | 전부 | Pk, FailCall, Msg | ret i8 ‖ (ret=0이면) ct ‖ ss | 1000 |
 
 - 변환설계서 4절의 `sp_cbd1`, `cbd`, `sp_cbd2`는 모드별 `sp_cbd`로, `crypto_kem_dec_internal`은 `kem_dec`로 시험한다 (같은 코드 경로).
-- `indcpa_enc`의 `seed == NULL` 경로는 설계에서 없앴으므로 시험하지 않는다 (2-변환설계서 4절).
+- `indcpa_enc`의 `seed == NULL` 경로는 설계에서 없앴으므로 시험하지 않는다 (2-conversion-design 4절).
 - `verify`, `cmov`(D)는 함수 단위 비교에서 뺐다. `kem_dec` 시험이 결과를 덮는다.
 
 ## 산출물

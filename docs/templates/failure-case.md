@@ -1,4 +1,4 @@
-# FAIL-<약어>-NNN 제목
+# FAIL-<abbr>-NNN Title
 
 - 날짜: YYYY-MM-DD
 - 함수:

@@ -169,7 +169,7 @@ mod tests {
         check::<SmaugT3>();
         check::<SmaugT5>();
         check::<SmaugTiMER>();
-        // params.h, v1.2.1 KAT first entries (2-변환설계서 1절)
+        // params.h, v1.2.1 KAT first entries (2-conversion-design section 1)
         assert_eq!((SmaugT1::PK_BYTES, SmaugT1::SK_BYTES, SmaugT1::CT_BYTES), (672, 832, 672));
         assert_eq!((SmaugT3::PK_BYTES, SmaugT3::SK_BYTES, SmaugT3::CT_BYTES), (1088, 1312, 992));
         assert_eq!((SmaugT5::PK_BYTES, SmaugT5::SK_BYTES, SmaugT5::CT_BYTES), (1440, 1728, 1376));

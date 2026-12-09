@@ -1,4 +1,4 @@
-# 개입 기록: <알고리즘>
+# Intervention Log: <algorithm>
 
 함수 하나에 한 줄. 4단계 동안 계속 채운다.
 

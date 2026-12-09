@@ -1,4 +1,4 @@
-# 기법 카드: SMAUG-T 곱셈 연산에 대한 단순전력분석 공격 및 대응기법
+# Technique Card: Simple Power Analysis of SMAUG-T Multiplication and Countermeasures
 
 - 출처: 유성환, 한재승, 한동국 (국민대), 「SMAUG-T 곱셈 연산에 대한 단순전력분석 공격 및 대응기법」, 정보보호학회논문지 35권 1호, pp. 25–35, 2025-02. doi:10.13089/JKIISC.2025.35.1.25. 2024 한국정보보호학회 하계학술대회 우수논문의 확장판. 대응기법 코드: github.com/ISCMSHY/SMAUG-T-SCA-CounterMeasure (MIT)
 - 파일: `reference/smaug-t/downloads/SMAUG-T 곱셈 연산에 대한 단순전력분석 공격 및 대응기법.pdf` (SHA-256 `42efbfba…e50101`)

@@ -1,4 +1,4 @@
-# ADR-0005 SMAUG-T 기준 버전
+# ADR-0005 SMAUG-T Baseline Version
 
 - 날짜: 2026-12-07
 - 결정한 사람: Jeff
@@ -6,7 +6,7 @@
 
 ## 배경
 
-SMAUG-T의 참조 코드와 명세는 여러 벌이 있다 (`docs/smaug-t/1-분석보고서.md` 1절).
+SMAUG-T의 참조 코드와 명세는 여러 벌이 있다 (`docs/smaug-t/1-analysis-report.md` 1절).
 
 - v1.1.1 (2026-02-04): GitHub `main`의 최신. 오차 생성 버그가 있다 (BUG-SMAUG-002).
 - v1.2.0 (2026-04-30): GitHub 태그. 버그를 고치면서 KAT가 바뀌었다.

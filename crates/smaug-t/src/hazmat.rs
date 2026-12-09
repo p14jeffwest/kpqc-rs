@@ -1,8 +1,8 @@
 //! Deterministic and internal functions, for known-answer and function-level tests.
 //!
 //! **No semver guarantees.** Misuse (reusing `mu`, a non-uniform seed) breaks
-//! security. Names follow the C function names (3-테스트설계서 부록 A); see the
-//! table in `docs/smaug-t/4-개입기록.md`.
+//! security. Names follow the C function names (3-test-design appendix A); see the
+//! table in `docs/smaug-t/4-intervention-log.md`.
 
 use crate::kem::{CtAndKey, DecapsulationKey, EncapsulationKey};
 use crate::params::ParameterSet;

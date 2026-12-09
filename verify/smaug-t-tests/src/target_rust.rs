@@ -1,12 +1,13 @@
-//! Rust 구현(crates/smaug-t, `hazmat` 기능)을 [`Target`]으로 감싼다.
+//! Wraps the Rust implementation (crates/smaug-t, `hazmat` feature) as a [`Target`].
 //!
-//! ADR-0009 R-3: 이 어댑터는 검증 창이 직접 쓴다. 이름 대응은 `docs/smaug-t/4-개입기록.md` 5절만
-//! 참고했다. 입력·출력 형식은 `target_c.rs`와 같다 (형식: `codec.rs`, 함수별 인자: `catalog.rs`).
-//! C 래퍼(`smaug-t-ref/csrc/shim_mode.c`)가 정한 의미를 그대로 따른다:
-//! - 누적 함수(`vec_vec_mult*`, `matrix_vec_mult_*`, `poly_mul_acc`)는 입력의 첫 값에 더한다.
-//! - `toom_cook_4way`, `compute_c1`, `compute_c2`는 0에서 시작한다.
-//! - 반환값이 있는 함수는 i8(0 또는 −1)을 먼저 쓰고, 성공할 때만 출력을 쓴다.
-//! - 입력 검사에서 거부(`from_expanded_bytes`의 `Err`)는 [`CallError::Rejected`] (ADR-0008 D-1).
+//! ADR-0009 R-3: the verify window writes this adapter itself. For the name mapping it consulted only
+//! section 5 of `docs/smaug-t/4-intervention-log.md`. The input/output format is the same as `target_c.rs`
+//! (format: `codec.rs`, per-function arguments: `catalog.rs`).
+//! It follows the semantics set by the C wrapper (`smaug-t-ref/csrc/shim_mode.c`):
+//! - Accumulating functions (`vec_vec_mult*`, `matrix_vec_mult_*`, `poly_mul_acc`) add to the first input value.
+//! - `toom_cook_4way`, `compute_c1` and `compute_c2` start from zero.
+//! - Functions with a return value write an i8 (0 or -1) first, and write the output only on success.
+//! - A rejection by input checks (`Err` from `from_expanded_bytes`) is [`CallError::Rejected`] (ADR-0008 D-1).
 
 use crate::codec::{Poly, R, W};
 use crate::target::{CallError, Target};
@@ -438,7 +439,7 @@ fn call_p<P: ParameterSet>(func: &str, input: &[u8]) -> Result<Vec<u8>, CallErro
         "kem_dec" => {
             let sk = g!(Array::try_from(g!(i.bytes(P::SK_BYTES))).ok());
             let ct = g!(Array::try_from(g!(i.bytes(P::CT_BYTES))).ok());
-            // ADR-0008 D-1: s의 패턴 11은 거부한다. 기대 결과는 예외 표(exceptions.rs)가 정한다
+            // ADR-0008 D-1: reject pattern 11 in s. The exception table (exceptions.rs) sets the expected result
             let dk = smaug_t::DecapsulationKey::<P>::from_expanded_bytes(&sk).map_err(|_| CallError::Rejected)?;
             o.bytes(&hazmat::decapsulate(&dk, &ct));
         }

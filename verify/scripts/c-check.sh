@@ -1,12 +1,12 @@
 #!/bin/bash
-# C 참조 코드를 여러 조건으로 다시 빌드해 baseline과 비교한다 (WSL/Linux).
+# Rebuilds the C reference code under several configurations and compares with the baseline (WSL/Linux).
 #
-#   verify/scripts/c-check.sh matrix     gcc -O0, gcc -O2, clang -O3 각각 baseline 전체 확인
-#                                        (결과가 컴파일러마다 다르면 UB 후보: 3-테스트요구사항 7절)
-#   verify/scripts/c-check.sh sanitize   clang + ASan + UBSan 으로 T1~T5, ACC(1000) 실행 (T6)
-#   verify/scripts/c-check.sh coverage   gcc --coverage 로 전체 실행 후 gcov 줄/분기 커버리지 (11절)
+#   verify/scripts/c-check.sh matrix     full baseline check with gcc -O0, gcc -O2, clang -O3
+#                                        (results that differ by compiler are UB candidates: 3-test-requirements section 7)
+#   verify/scripts/c-check.sh sanitize   runs T1-T5 and ACC(1000) under clang + ASan + UBSan (T6)
+#   verify/scripts/c-check.sh coverage   full run with gcc --coverage, then gcov line/branch coverage (section 11)
 #
-# 새니타이저가 멈추면 로그 끝의 "진행:" 줄이 그 묶음이다. 그 묶음만 SMAUGT_TRACE=파일 로 다시 돌리면 마지막 입력이 남는다.
+# If a sanitizer stops, the last "진행:" line in the log names the batch. Rerun only that batch with SMAUGT_TRACE=<file> to keep the last input.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/reference/build/verify"

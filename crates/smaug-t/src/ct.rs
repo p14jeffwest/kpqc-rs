@@ -1,4 +1,4 @@
-//! Value barriers for code that must not branch on secret data (공통설계서 6.2).
+//! Value barriers for code that must not branch on secret data (common-design 6.2).
 //!
 //! C v1.2.1 hides a mask from the compiler with an XOR against a `volatile` zero
 //! (`ct.h`). Rust has no safe equivalent; this crate uses [`core::hint::black_box`],

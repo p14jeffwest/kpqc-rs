@@ -1,4 +1,4 @@
-# FAIL-SMAUG-001 Toom-Cook 곱셈이 학교식 오라클과 상위 3비트에서 다름
+# FAIL-SMAUG-001 Toom-Cook multiplication differs from the schoolbook oracle in the top 3 bits
 
 - 날짜: 2026-12-08
 - 함수: `mul::poly_mul_acc` (C: `toomcook.c` `poly_mul_acc`)

@@ -1,4 +1,4 @@
-# BUG-SMAUG-002 v1.1.1 이산 가우시안 오차의 계수 75%가 항상 0
+# BUG-SMAUG-002 v1.1.1: 75% of discrete Gaussian error coefficients are always zero
 
 - 발견일: 2026-12-07 (v1.1.1과 v1.2.0을 비교하다 발견)
 - 발견 단계: 1

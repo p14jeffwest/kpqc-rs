@@ -1,4 +1,4 @@
-# 참조 자료
+# References
 
 받은 원본 파일은 `reference/`에 두고 커밋하지 않는다 (`.gitignore`). 이 목록으로 같은 파일을 다시 받아 해시로 확인한다. 받은 파일은 `downloads/`에 받은 그대로 두고, 압축은 버전별 폴더에 푼다.
 
@@ -10,7 +10,7 @@
 | `SMAUG-T-specification-261204.pdf` | https://kpqc.cryptolab.co.kr/smaug-t | 2026-12-07 | `d046922a91c09c027ed4b1a23f84b8e4db81376db1c3ee1b1f74f2bc8f189b7f` | **기준 명세**, 2026-12-04, 42쪽 |
 | `SMAUG-T-1.2.0.zip` | github.com/CryptoLabInc/SMAUG-T 태그 `v1.2.0` (커밋 `ae71979`)의 `SMAUG-T.zip` | 2026-12-07 | `ccb58f42043296174e10fc7af520f0a49076d8c2245bd8e66d1b88bcae568c90` | 비교용 |
 | `SMAUG-T-1.1.1.zip` | 같은 저장소 커밋 `b6590db`의 `SMAUG-T-1.1.1.zip` | 2026-12-07 | `d7213f1618282cbcb4090abe808a164f9689062f2b65b34fd86496b9923200d7` | 비교용 (BUG-SMAUG-002) |
-| `SMAUG-T 곱셈 연산에 대한 단순전력분석 공격 및 대응기법.pdf` | Jeff 제공 (정보보호학회논문지 35(1), 2025, DBpia) | 2026-12-07 | `42efbfba58d28ae3264c20c7fc7fd3f8894e4f4e4084e04a8fd2411ec8e50101` | 기법 카드 `유성환2025-SMAUG-T-곱셈-SPA.md`. 저작권 자료라 재배포하지 않음 |
+| `SMAUG-T 곱셈 연산에 대한 단순전력분석 공격 및 대응기법.pdf` | Jeff 제공 (정보보호학회논문지 35(1), 2025, DBpia) | 2026-12-07 | `42efbfba58d28ae3264c20c7fc7fd3f8894e4f4e4084e04a8fd2411ec8e50101` | 기법 카드 `Yu2025-SMAUG-T-multiplication-SPA.md`. 저작권 자료라 재배포하지 않음 |
 | `smaug-t-spec-2026-02-04.pdf` | 같은 저장소 커밋 `b6590db`의 `smaug-t.pdf` | 2026-12-07 | `8a7df2bffd838059b62344d295816c51e5aa402b0a63df0368e0e4c424c59255` | 이전 명세. 쓰지 않음 |
 
 | 폴더 | 내용 |
@@ -26,7 +26,7 @@
 
 ## 정책 자료 (`reference/policy/`)
 
-GVI 등은 "무단 전재, 재배포 금지"이므로 저장소에 넣지 않는다. 요지는 `docs/calc/1-기획서.md` 2절에 있다.
+GVI 등은 "무단 전재, 재배포 금지"이므로 저장소에 넣지 않는다. 요지는 `docs/calc/1-plan.md` 2절에 있다.
 
 | 파일 | 출처 | 받은 날 | SHA-256 | 비고 |
 |---|---|---|---|---|

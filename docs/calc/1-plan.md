@@ -1,8 +1,8 @@
-# PQC 암호 계산기 기획서 (초안)
+# PQC Crypto Calculator: Plan (draft)
 
 - 작성: 2026-12-09 (메인 창)
 - 상태: 초안. Jeff 검토 대기. 결정은 ADR-0011
-- 관련: `docs/project/착수기술서.md`, ADR-0001, ADR-0004
+- 관련: `docs/project/kickoff.md`, ADR-0001, ADR-0004
 
 ## 설명
 
@@ -30,7 +30,7 @@ KpqC 라이브러리 위에 CLI와 GUI 계산기를 만드는 계획이다. 계�
 
 ## 2. 근거 자료
 
-원문은 `reference/policy/`에 있다. GVI는 재배포가 금지되어 있으므로 저장소에는 요지만 적는다. 목록은 `docs/project/참조자료.md`에 있다.
+원문은 `reference/policy/`에 있다. GVI는 재배포가 금지되어 있으므로 저장소에는 요지만 적는다. 목록은 `docs/project/references.md`에 있다.
 
 | 자료 | 요지 |
 |---|---|
@@ -113,7 +113,7 @@ apps/
 
 - **위치:** 같은 워크스페이스의 `apps/`에 두고, `publish = false`로 시작한다. 라이브러리 크레이트(`crates/`)의 `no_std` 규칙과 의존성 제한은 `apps/`에 적용하지 않는다.
 - **라이브러리 쪽:** 하이브리드 결합은 `calc-core`에만 둔다. KpqC 크레이트는 단일 알고리즘으로 둔다.
-- **API 피드백:** 계산기를 만들다 드러난 라이브러리 API 문제는 `docs/calc/API-피드백.md`에 적고 메인 창이 판단한다.
+- **API 피드백:** 계산기를 만들다 드러난 라이브러리 API 문제는 `docs/calc/API-feedback.md`에 적고 메인 창이 판단한다.
 
 ## 6. 입출력 형식
 

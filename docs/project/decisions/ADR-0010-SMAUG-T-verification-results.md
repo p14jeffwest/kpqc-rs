@@ -1,4 +1,4 @@
-# ADR-0010 SMAUG-T 5단계 검증 결과 처리
+# ADR-0010 Handling of SMAUG-T Stage 5 Verification Results
 
 - 날짜: 2026-12-09
 - 결정한 사람: Jeff
@@ -6,7 +6,7 @@
 
 ## 배경
 
-SMAUG-T 5단계 1차 검증 결과는 `docs/smaug-t/5-변환증명서.md`에 있다.
+SMAUG-T 5단계 1차 검증 결과는 `docs/smaug-t/5-conversion-certificate.md`에 있다.
 - 기능 동등: KAT 400/400, baseline 301,847건, 무작위 차등 5,246만 건, 퍼징 4개 대상 × 1시간 모두 차이 0, 충돌 0이다.
 - 강도: 변이 점수 94.7%, C 커버리지 99.0%/98.8%로 기준을 충족한다.
 - 기준 미달: 실행 시간이 C 대비 +23~49%다 (방법론 1.8 기준 +10%). 스택 사용량은 C의 3~10배다 (모드 5 키 생성 171 KiB, C 31 KiB).

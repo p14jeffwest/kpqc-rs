@@ -342,7 +342,7 @@ pub fn poly_mul_acc(a: &[i16; N], b: &[i16; N], res: &mut [i16; N]) {
     // `s` (the evaluations and partial products) is zeroized on drop
 }
 
-/// Schoolbook `res += a * b` (test oracle only, 2-변환설계서 5절 3).
+/// Schoolbook `res += a * b` (test oracle only, 2-conversion-design section 5, item 3).
 #[cfg(test)]
 pub(crate) fn poly_mul_acc_schoolbook(a: &[i16; N], b: &[i16; N], res: &mut [i16; N]) {
     for i in 0..N {

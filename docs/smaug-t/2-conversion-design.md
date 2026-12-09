@@ -1,9 +1,9 @@
-# SMAUG-T 2단계: 변환 설계서
+# SMAUG-T Stage 2: Conversion Design
 
 - 작성: 2026-12-08
 - 상태: 승인 (ADR-0007, 2026-12-08)
 - 기준: SMAUG-T v1.2.1 참조 구현과 2026-12-04 명세 (ADR-0005)
-- 공통 기준: `docs/project/공통설계서.md`
+- 공통 기준: `docs/project/common-design.md`
 
 ## 설명
 
@@ -136,14 +136,14 @@ crates/smaug-t/src/
 
 ## 7. 설계 제약 (1단계와 기법 카드에서)
 
-- 희소 곱셈, 차수 목록 형식의 비밀키를 쓰지 않는다 (기법 카드 `유성환2025-SMAUG-T-곱셈-SPA.md`).
+- 희소 곱셈, 차수 목록 형식의 비밀키를 쓰지 않는다 (기법 카드 `Yu2025-SMAUG-T-multiplication-SPA.md`).
 - v1.2.1에서 값 장벽이 들어간 5곳(`verify`, `cmov`, `flipabs`, `d2_ecd`, `sp_cbd`)은 Rust에서도 `ct` 모듈 또는 `ctutils`를 거친다. 이 5곳은 ct-study의 첫 번째 측정 지점이다.
 - C의 정의되지 않은 동작과 구현 정의 동작(음수 시프트)은 `wrapping_*`와 Rust의 정의된 산술 시프트로 같은 비트 결과를 낸다.
 
 ## 산출물
 
 - [x] 이 설계서
-- [x] `docs/project/공통설계서.md`
+- [x] `docs/project/common-design.md`
 - [x] ADR-0007 승인
 
 ## 완료 조건

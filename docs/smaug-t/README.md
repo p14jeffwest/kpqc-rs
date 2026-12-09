@@ -1,6 +1,6 @@
 # SMAUG-T
 
-단계 문서는 `../templates/단계문서.md` 양식으로 이 폴더에 만든다. 파일 목록은 `../README.md`에 있다.
+단계 문서는 `../templates/stage-document.md` 양식으로 이 폴더에 만든다. 파일 목록은 `../README.md`에 있다.
 
 | 단계 | 상태 |
 |---|---|

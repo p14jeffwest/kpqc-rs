@@ -1,9 +1,9 @@
-# SMAUG-T 5단계: 변환 증명서
+# SMAUG-T Stage 5: Conversion Certificate
 
 - 작성: 2026-12-09 (검증 창). 1차 검증 뒤 2차 검증으로 갱신
 - 상태: 2차 검증 끝, 승인 대기 (태그: smaug-t/stage-5)
 - 대상: `crates/smaug-t` 커밋 35e17d4 (2차 구현). 1차 대상은 e58126a (태그 smaug-t/stage-4)
-- 기준: `3-테스트설계서.md` (T1~T8, 강도 기준), baseline `baseline/smaug-t/SHA256SUMS` (변경 없음), ADR-0008, ADR-0009, ADR-0010 (R-5 포함)
+- 기준: `3-test-design.md` (T1~T8, 강도 기준), baseline `baseline/smaug-t/SHA256SUMS` (변경 없음), ADR-0008, ADR-0009, ADR-0010 (R-5 포함)
 
 ## 설명
 
@@ -13,7 +13,7 @@
 - ADR-0010에 따라 구현 창이 2차 작업을 했다 (35e17d4).
 - 검증 창은 같은 시험과 측정을 다시 했다. 1차 수치는 비교용으로 남긴다.
 
-Rust 어댑터는 검증 창이 직접 썼다 (ADR-0009 R-3). 이름 대응은 `4-개입기록.md` 5절만 참고했고, 구현 창의 어댑터 파일은 보지 않았다. 2차 구현에서 hazmat API가 바뀌었지만 어댑터는 고칠 필요가 없었다.
+Rust 어댑터는 검증 창이 직접 썼다 (ADR-0009 R-3). 이름 대응은 `4-intervention-log.md` 5절만 참고했고, 구현 창의 어댑터 파일은 보지 않았다. 2차 구현에서 hazmat API가 바뀌었지만 어댑터는 고칠 필요가 없었다.
 
 ## 1. 결론
 
@@ -68,7 +68,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0009 R-3). 이름 대응은 `
 | X-2 | 곱셈 중간값을 지운다 (C v1.2.1 코드와 같고, 원본 주석과는 다름) | ADR-0008 D-2, BUG-SMAUG-004 | 6절 소거 대조 |
 | X-3 | `DecapsulationKey`는 `KeyExport`를 구현하지 않는다. 시드는 `to_seed() -> Option`으로만 내보낸다 | ADR-0009 R-2 | `tests/static_api.rs` |
 | X-4 | `shl16`의 시프트 양이 32 이상이면 C는 UB, Rust는 32로 나눈 나머지만큼 민다 | 구현 주석 (`poly.rs`). 호출부의 시프트 양은 16 이하라 도달하지 않음 | T3 `shl16` 경계 |
-| X-5 | 구현 정의 변환(3-테스트설계서 10.1 U-1)과 정의된 자름(U-2)을 `wrapping_*`·`as`로 명시 | 공통설계서 7절 | debug 빌드 panic 0 |
+| X-5 | 구현 정의 변환(3-test-design 10.1 U-1)과 정의된 자름(U-2)을 `wrapping_*`·`as`로 명시 | 공통설계서 7절 | debug 빌드 panic 0 |
 | X-6 | `to_expanded_bytes`가 `Zeroizing<Array>`를 돌려준다 (2차) | ADR-0010 E-3 | `static_api.rs` (값 비교) |
 
 ## 4. 퍼징 (T6·T7)

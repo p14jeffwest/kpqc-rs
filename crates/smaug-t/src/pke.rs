@@ -59,11 +59,11 @@ pub fn expand_s<P: ParameterSet>(seed: &[u8; 32]) -> PolyVec<P> {
 }
 
 /// [`expand_s`] with the HWT sampler passed in, so that tests can inject failures
-/// (3-테스트설계서 10.4 H-4).
+/// (3-test-design 10.4 H-4).
 ///
 /// The retry counter is one byte and wraps after 256 failures, as in C (ADR-0008
 /// C-3); the loop has no other bound. A failure happens with negligible probability
-/// and only depends on public-length randomness (2-변환설계서 4절).
+/// and only depends on public-length randomness (2-conversion-design section 4).
 pub fn expand_s_with<P: ParameterSet>(
     seed: &[u8; 32],
     mut hwt_fn: impl FnMut(&[u8; 34]) -> Option<Poly>,

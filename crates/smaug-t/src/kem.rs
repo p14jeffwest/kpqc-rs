@@ -121,7 +121,7 @@ where
 /// coefficient), the implicit rejection value `d` and the encapsulation key.
 /// Zeroized on drop; `Debug` shows no secret.
 ///
-/// [`KeyInit`] takes the 64-byte seed `d || seed` (2-변환설계서 2절). The C and KAT
+/// [`KeyInit`] takes the 64-byte seed `d || seed` (2-conversion-design section 2). The C and KAT
 /// format is handled by [`Self::from_expanded_bytes`] and [`Self::to_expanded_bytes`].
 #[derive(Clone)]
 pub struct DecapsulationKey<P: ParameterSet> {

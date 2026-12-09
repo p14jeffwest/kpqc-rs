@@ -1,4 +1,4 @@
-# ADR-0008 SMAUG-T 테스트 설계 결정
+# ADR-0008 SMAUG-T Test Design Decisions
 
 - 날짜: 2026-12-08
 - 결정한 사람: Jeff
@@ -6,7 +6,7 @@
 
 ## 배경
 
-SMAUG-T 3단계. 검증 창이 `docs/smaug-t/3-테스트설계서.md` 10절에 결정 요청 D-1~D-5와 원본 지적 C-1~C-4를 올렸다. 메인 창이 C-1~C-3을 v1.2.1 소스에서 직접 확인했다.
+SMAUG-T 3단계. 검증 창이 `docs/smaug-t/3-test-design.md` 10절에 결정 요청 D-1~D-5와 원본 지적 C-1~C-4를 올렸다. 메인 창이 C-1~C-3을 v1.2.1 소스에서 직접 확인했다.
 
 ## 결정
 

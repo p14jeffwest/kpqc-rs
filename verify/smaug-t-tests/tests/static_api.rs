@@ -1,4 +1,4 @@
-//! T8 정적 검사 중 시험으로 확인할 수 있는 것 (3-테스트설계서.md T8 "비밀값 타입").
+//! The parts of the T8 static checks that a test can confirm (3-test-design.md T8 "secret value types").
 #![cfg(feature = "rust-impl")]
 
 use smaug_t::hazmat;

@@ -1,10 +1,10 @@
-//! SMAUG-T 검증 실행기.
+//! SMAUG-T verification runner.
 //!
 //! ```text
-//! smaugt-verify gen     --baseline DIR [--kat-src DIR]          C로 기대 결과를 만든다 (c-ref 필요)
+//! smaugt-verify gen     --baseline DIR [--kat-src DIR]          build expected results with C (needs c-ref)
 //! smaugt-verify check   --baseline DIR --target c|rust [--suite T1|T2|..|ACC] [--mode m] [--acc-max N]
-//! smaugt-verify diff    --a c --b rust [--seconds S] [--seed X] [--mode m] [--func f]   차등 시험 (T7)
-//! smaugt-verify catalog                                          함수 목록 (설계서용 표)
+//! smaugt-verify diff    --a c --b rust [--seconds S] [--seed X] [--mode m] [--func f]   differential test (T7)
+//! smaugt-verify catalog                                          function list (table for the design docs)
 //! ```
 
 use smaug_t_tests::baseline::{self, Report};
@@ -326,7 +326,7 @@ fn diff(a: &Args) -> bool {
             n += 1;
             let ra = call_guarded(ta.as_ref(), mode, f.name, &input);
             let rb = call_guarded(tb.as_ref(), mode, f.name, &input);
-            // 예외 표(ADR-0008 D-1 등): 결정을 따르는 쪽은 거부해야 하고, 출력끼리는 비교하지 않는다
+            // Exception table (ADR-0008 D-1 etc.): the side that follows the decision must reject; outputs are not compared
             if let Some(Expect::Reject) = exceptions::by_input(mode, f.name, &input) {
                 let ok = |t: &dyn Target, r: &Result<Vec<u8>, CallError>| {
                     if t.follows_decisions() { matches!(r, Err(CallError::Rejected)) } else { r.is_ok() }
@@ -368,9 +368,9 @@ fn save_crash(mode: Mode, func: &str, input: &[u8]) {
     let _ = std::fs::write(d.join(format!("{}-{func}-{}.hex", mode.name(), &hex(&smaug_t_tests::sha256(input))[..12])), hex(input));
 }
 
-/// 성능 비교 (3-테스트요구사항.md 13절, 방법론 1.8 "실행 시간 +10%"): 같은 입력으로 C와 Rust의
-/// 키 생성·캡슐화·디캡슐레이션을 번갈아 재고, 라운드별 최솟값(1회 평균)을 쓴다.
-/// 두 대상 모두 같은 `Target` 경로(입력 해석·출력 복사 포함)를 거친다.
+/// Performance comparison (3-test-requirements.md section 13, methodology 1.8 "run time +10%"): times C and
+/// Rust key generation, encapsulation and decapsulation alternately on the same inputs, and uses the minimum
+/// per round (mean of one call). Both targets go through the same `Target` path (input parsing and output copy included).
 fn bench(a: &Args) -> bool {
     let ta = target(a.get("a").unwrap_or("c"));
     let tb = target(a.get("b").unwrap_or("rust"));
@@ -472,7 +472,7 @@ fn stack_probe(a: &Args) -> bool {
         _ => ("kem_dec", dec_in),
     };
     if a.get("path").unwrap_or("direct") == "direct" {
-        // ADR-0010 R-5: 연산만 부르는 클로저 (입력 준비는 스레드 밖)
+        // ADR-0010 R-5: closure that only calls the operation (inputs are prepared outside the thread)
         let f = smaug_t_tests::stack_direct::prepare(&t, mode, &op, &input);
         let h = std::thread::Builder::new().stack_size(kib * 1024).spawn(f).unwrap();
         return h.join().unwrap_or(false);

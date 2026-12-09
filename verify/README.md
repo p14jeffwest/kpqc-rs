@@ -1,6 +1,6 @@
-# verify (검증 전용, 공개하지 않음)
+# verify (verification only, not published)
 
-검증 창(ADR-0006)이 쓴다. 설계와 판정 기준은 `docs/smaug-t/3-테스트설계서.md`에 있다.
+검증 창(ADR-0006)이 쓴다. 설계와 판정 기준은 `docs/smaug-t/3-test-design.md`에 있다.
 
 | 경로 | 내용 |
 |---|---|
@@ -18,4 +18,4 @@ cargo run --release --bin smaugt-verify -- check --baseline ../baseline/smaug-t 
 scripts/c-check.sh matrix | sanitize | coverage
 ```
 
-C 참조 코드는 `reference/smaug-t/v1.2.1/`(커밋하지 않음, `docs/project/참조자료.md`)에서 읽는다.
+C 참조 코드는 `reference/smaug-t/v1.2.1/`(커밋하지 않음, `docs/project/references.md`)에서 읽는다.

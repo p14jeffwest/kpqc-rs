@@ -30,7 +30,7 @@ if [ "${1:-}" = "--lock" ]; then  # 설명 파일(README)만 바꿨을 때
   exit 0
 fi
 
-# 1. 기준 코드 확인 (ADR-0005)
+# 1. Check the reference code version (ADR-0005)
 if [ -f "$ZIP" ]; then
   echo "$ZIP_SHA  $ZIP" | sha256sum --quiet -c -
 fi
