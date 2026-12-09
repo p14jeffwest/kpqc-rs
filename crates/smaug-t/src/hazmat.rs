@@ -27,7 +27,7 @@ pub use crate::poly::{
     Matrix, Poly, PolyVec, matrix_vec_mult_add, matrix_vec_mult_sub, poly_add, poly_sub, shl16,
     vec_vec_mult, vec_vec_mult_add, zero_mat, zero_vec,
 };
-pub use crate::sample::cbd::{cbd1, sp_cbd, sp_cbd1, sp_cbd2};
+pub use crate::sample::cbd::sp_cbd;
 pub use crate::sample::dg::{DG_SEED_WORDS, d_gaussian, d_gaussian_poly, load64_le};
 pub use crate::sample::hwt::{
     HWT_RAND_WORDS, HWT_SEED_BYTES, HWT_STREAM_BYTES, hwt, hwt_from_stream, load16_le,
