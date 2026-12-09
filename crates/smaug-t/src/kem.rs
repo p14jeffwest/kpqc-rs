@@ -2,10 +2,9 @@
 //! (spec Figure 8; C: `kem.c`, `verify.c`).
 
 use crate::hash::{hash_g, sha3_256};
-use crate::pack::{pack_deck, pack_enck, unpack_deck_checked};
+use crate::pack::unpack_deck_checked;
 use crate::params::{ParameterSet, SeedSize, SharedKeySize};
 use crate::pke;
-use crate::poly::{Matrix, PolyVec};
 use core::fmt;
 use ctutils::{CtAssign, CtEq};
 use hybrid_array::Array;
@@ -14,30 +13,30 @@ use kem::{
     KeyInit, KeySizeUser, SharedKey, TryKeyInit,
 };
 use rand_core::{CryptoRng, TryCryptoRng, TryRng};
-use zeroize::{Zeroize, ZeroizeOnDrop};
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 /// Ciphertext and shared key.
 pub type CtAndKey<P> = (Array<u8, <P as ParameterSet>::CiphertextSize>, Array<u8, SharedKeySize>);
 
-/// Encapsulation (public) key: `seed_A || b`, kept with the expanded matrix `A` and
-/// `H(pk)`. Every byte string of the right length is a valid key.
+/// Encapsulation (public) key `seed_A || b`. Every byte string of the right length is
+/// a valid key.
+///
+/// Only the bytes are stored. As in C, each encapsulation hashes the key (`H(pk)`)
+/// and generates the entries of the matrix `A` one at a time from `seed_A`, so that
+/// the stack stays small.
 #[derive(Clone)]
 pub struct EncapsulationKey<P: ParameterSet> {
     bytes: Array<u8, P::PublicKeySize>,
-    a: Matrix<P>,
-    b: PolyVec<P>,
-    h: [u8; 32],
 }
 
 impl<P: ParameterSet> EncapsulationKey<P> {
     /// Decodes a public key. All byte strings are valid (`q` is a power of two and the
     /// packing uses every bit), so this cannot fail.
     ///
-    /// C: `pack.c` `unpack_enck` (and `hash_h(pk)` of `kem.c`).
+    /// C: `pack.c` `unpack_enck`.
     #[must_use]
     pub fn from_bytes(bytes: &Array<u8, P::PublicKeySize>) -> Self {
-        let (_, a, b) = pke::unpack_enck::<P>(bytes);
-        Self { bytes: bytes.clone(), a, b, h: sha3_256(bytes) }
+        Self { bytes: bytes.clone() }
     }
 
     /// Encodes the public key. C: `pack.c` `pack_enck`.
@@ -118,14 +117,16 @@ where
     }
 }
 
-/// Decapsulation (secret) key: the secret vector `s`, the implicit rejection value
-/// `d` and the encapsulation key. Zeroized on drop; `Debug` shows no secret.
+/// Decapsulation (secret) key: the secret vector `s` (packed, 2 bits per
+/// coefficient), the implicit rejection value `d` and the encapsulation key.
+/// Zeroized on drop; `Debug` shows no secret.
 ///
 /// [`KeyInit`] takes the 64-byte seed `d || seed` (2-변환설계서 2절). The C and KAT
 /// format is handled by [`Self::from_expanded_bytes`] and [`Self::to_expanded_bytes`].
 #[derive(Clone)]
 pub struct DecapsulationKey<P: ParameterSet> {
-    s: PolyVec<P>,
+    /// `s` packed as in the C key (`pack_deck`).
+    s: Array<u8, P::PkeSecretKeySize>,
     d: [u8; 32],
     /// PKE key generation seed, if the key was made from a seed.
     seed: Option<[u8; 32]>,
@@ -138,11 +139,14 @@ impl<P: ParameterSet> DecapsulationKey<P> {
     /// Spec: Figure 8 (KeyGen). C: `kem.c` `crypto_kem_keypair_internal`.
     #[must_use]
     pub(crate) fn from_d_seed(d: &[u8; 32], seed: &[u8; 32]) -> Self {
-        let (seed_a, a, b, s) = pke::keypair::<P>(seed);
-        let mut bytes = Array::<u8, P::PublicKeySize>::default();
-        pack_enck::<P>(&mut bytes, &seed_a, &b);
-        let h = sha3_256(&bytes);
-        Self { s, d: *d, seed: Some(*seed), ek: EncapsulationKey { bytes, a, b, h } }
+        let mut dk = Self {
+            s: Array::default(),
+            d: *d,
+            seed: Some(*seed),
+            ek: EncapsulationKey { bytes: Array::default() },
+        };
+        pke::keypair_into::<P>(seed, &mut dk.ek.bytes, &mut dk.s);
+        dk
     }
 
     /// Loads a key in the C and KAT format `s || d || pk` (`P::SK_BYTES` bytes).
@@ -157,24 +161,27 @@ impl<P: ParameterSet> DecapsulationKey<P> {
         let (s_bytes, rest) = bytes.split_at(P::PKE_SK_BYTES);
         let (d_bytes, pk_bytes) = rest.split_at(32);
         let (mut s, bad) = unpack_deck_checked::<P>(s_bytes);
+        s.zeroize();
         if bad != 0 {
-            s.zeroize();
             return Err(InvalidKey);
         }
-        let mut d = [0u8; 32];
-        d.copy_from_slice(d_bytes);
         let pk = <&Array<u8, P::PublicKeySize>>::try_from(pk_bytes).map_err(|_| InvalidKey)?;
-        Ok(Self { s, d, seed: None, ek: EncapsulationKey::from_bytes(pk) })
+        // `s` and `d` are copied straight into the key: no local copy is left behind
+        let mut dk = Self { s: Array::default(), d: [0; 32], seed: None, ek: EncapsulationKey::from_bytes(pk) };
+        dk.s.copy_from_slice(s_bytes);
+        dk.d.copy_from_slice(d_bytes);
+        Ok(dk)
     }
 
-    /// Encodes the key in the C and KAT format `s || d || pk`.
+    /// Encodes the key in the C and KAT format `s || d || pk`. The result holds the
+    /// secret and is zeroized when dropped.
     ///
     /// C: `kem.c` `crypto_kem_keypair_internal` (output `sk`).
     #[must_use]
-    pub fn to_expanded_bytes(&self) -> Array<u8, P::SecretKeySize> {
-        let mut out = Array::<u8, P::SecretKeySize>::default();
+    pub fn to_expanded_bytes(&self) -> Zeroizing<Array<u8, P::SecretKeySize>> {
+        let mut out = Zeroizing::new(Array::<u8, P::SecretKeySize>::default());
         let (s_out, rest) = out.split_at_mut(P::PKE_SK_BYTES);
-        pack_deck::<P>(s_out, &self.s);
+        s_out.copy_from_slice(&self.s);
         let (d_out, pk_out) = rest.split_at_mut(32);
         d_out.copy_from_slice(&self.d);
         pk_out.copy_from_slice(&self.ek.bytes);
@@ -214,9 +221,10 @@ impl<P: ParameterSet> PartialEq for DecapsulationKey<P> {
     /// Compares `s`, `d` and the public key in constant time (the seed is ignored, so a
     /// key from a seed equals the same key loaded from the expanded form).
     fn eq(&self, other: &Self) -> bool {
-        let a = self.to_expanded_bytes();
-        let b = other.to_expanded_bytes();
-        a.as_slice().ct_eq(b.as_slice()).to_bool()
+        let s = self.s.as_slice().ct_eq(other.s.as_slice());
+        let d = self.d.as_slice().ct_eq(other.d.as_slice());
+        let pk = self.ek.bytes.as_slice().ct_eq(other.ek.bytes.as_slice());
+        (s & d & pk).to_bool()
     }
 }
 impl<P: ParameterSet> Eq for DecapsulationKey<P> {}
@@ -301,10 +309,13 @@ pub fn encapsulate_internal<P: ParameterSet>(
     mu: &Array<u8, P::MsgSize>,
 ) -> (Array<u8, P::CiphertextSize>, Array<u8, SharedKeySize>) {
     let mut buf = [0u8; 64];
-    hash_g(&mut buf, mu, &ek.h);
+    // C: `hash_h(pk)`, then `hash_g`
+    let h = sha3_256(&ek.bytes);
+    hash_g(&mut buf, mu, &h);
     let mut seed_r = [0u8; 32];
     seed_r.copy_from_slice(&buf[..32]);
-    let ct = pke::encrypt::<P>(&ek.a, &ek.b, mu, &seed_r);
+    let mut ct = Array::<u8, P::CiphertextSize>::default();
+    pke::encrypt_into::<P>(&mut ct, &ek.bytes, mu, &seed_r);
     let mut ss = Array::<u8, SharedKeySize>::default();
     ss.copy_from_slice(&buf[32..]);
     buf.zeroize();
@@ -325,10 +336,12 @@ pub fn decapsulate<P: ParameterSet>(
 ) -> Array<u8, SharedKeySize> {
     let mut mu = pke::decrypt::<P>(&dk.s, ct);
     let mut buf = [0u8; 64];
-    hash_g(&mut buf, &mu, &dk.ek.h);
+    let h = sha3_256(&dk.ek.bytes);
+    hash_g(&mut buf, &mu, &h);
     let mut seed_r = [0u8; 32];
     seed_r.copy_from_slice(&buf[..32]);
-    let mut ct_temp = pke::encrypt::<P>(&dk.ek.a, &dk.ek.b, &mu, &seed_r);
+    let mut ct_temp = Array::<u8, P::CiphertextSize>::default();
+    pke::encrypt_into::<P>(&mut ct_temp, &dk.ek.bytes, &mu, &seed_r);
     let ok = ct.as_slice().ct_eq(ct_temp.as_slice());
 
     let mut hash_res = sha3_256(ct);

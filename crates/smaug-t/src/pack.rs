@@ -14,21 +14,22 @@ use crate::poly::{Matrix, Poly, PolyVec, zero_vec};
 ///
 /// Spec: none (byte encoding). C: `packring.c` `pack_R2_<bits>` with `shift` = 6
 /// for 10 bits, 5 for 11 bits and 0 otherwise.
+#[inline(always)]
 pub fn pack_bits(out: &mut [u8], p: &Poly, bits: u32, shift: u32) {
+    // 8 coefficients fill exactly `bits` bytes (at most 16 for bits <= 16)
     let mask = (1u32 << bits) - 1;
-    let mut acc: u32 = 0;
-    let mut n: u32 = 0;
-    let mut o = out.iter_mut();
-    for &c in p {
-        acc |= ((u32::from(c as u16) >> shift) & mask) << n;
-        n += bits;
-        while n >= 8 {
-            if let Some(b) = o.next() {
-                *b = acc as u8;
-            }
-            acc >>= 8;
-            n -= 8;
+    let step = bits as usize;
+    for (k, c) in p.chunks_exact(8).enumerate() {
+        let mut v: u128 = 0;
+        for (j, x) in c.iter().enumerate() {
+            v |= u128::from((u32::from(*x as u16) >> shift) & mask) << (bits as usize * j);
         }
+        let start = k * step;
+        if start >= out.len() {
+            break;
+        }
+        let end = (start + step).min(out.len());
+        out[start..end].copy_from_slice(&v.to_le_bytes()[..end - start]);
     }
 }
 
@@ -37,20 +38,20 @@ pub fn pack_bits(out: &mut [u8], p: &Poly, bits: u32, shift: u32) {
 ///
 /// C: `packring.c` `unpack_R2_<bits>`.
 #[must_use]
+#[inline(always)]
 pub fn unpack_bits(input: &[u8], bits: u32, shift: u32) -> Poly {
-    let mask = (1u32 << bits) - 1;
-    let mut acc: u32 = 0;
-    let mut n: u32 = 0;
-    let mut it = input.iter();
+    let mask = (1u128 << bits) - 1;
+    let step = bits as usize;
     let mut p = [0i16; N];
-    for c in &mut p {
-        while n < bits {
-            acc |= u32::from(it.next().copied().unwrap_or(0)) << n;
-            n += 8;
+    for (k, c) in p.chunks_exact_mut(8).enumerate() {
+        let mut b = [0u8; 16];
+        let start = (k * step).min(input.len());
+        let end = (k * step + step).min(input.len());
+        b[..end - start].copy_from_slice(&input[start..end]);
+        let v = u128::from_le_bytes(b);
+        for (j, x) in c.iter_mut().enumerate() {
+            *x = ((((v >> (bits as usize * j)) & mask) as u32) << shift) as u16 as i16;
         }
-        *c = (((acc & mask) << shift) as u16) as i16;
-        acc >>= bits;
-        n -= bits;
     }
     p
 }

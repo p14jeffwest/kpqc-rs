@@ -3,7 +3,7 @@
 //! Coefficients are `i16` values mod 2^16, as the C `int16_t` arrays. Additions and
 //! shifts wrap explicitly (C converts `int` results back to `int16_t`).
 
-use crate::mul::poly_mul_acc;
+use crate::mul::{MulScratch, poly_mul_acc_with};
 use crate::params::{N, ParameterSet};
 use hybrid_array::Array;
 use zeroize::Zeroize;
@@ -59,14 +59,15 @@ pub fn shl16(a: i16, s: u32) -> i16 {
 /// Arithmetic right shift of an `int16_t` coefficient promoted to `int`, as in C
 /// (`a >> mod`): shifts of 16 or more give 0 or -1.
 #[inline(always)]
-fn sar(a: i16, m: u32) -> i16 {
+pub(crate) fn sar(a: i16, m: u32) -> i16 {
     (i32::from(a) >> (m & 31)) as i16
 }
 
 /// `r += sum_i a[i] * b[i]`. C: `poly.c` `vec_vec_mult`.
 pub fn vec_vec_mult<P: ParameterSet>(r: &mut Poly, a: &PolyVec<P>, b: &PolyVec<P>) {
+    let mut s = MulScratch::new();
     for (x, y) in a.iter().zip(b.iter()) {
-        poly_mul_acc(x, y, r);
+        poly_mul_acc_with(x, y, r, &mut s);
     }
 }
 
@@ -75,14 +76,26 @@ pub fn vec_vec_mult<P: ParameterSet>(r: &mut Poly, a: &PolyVec<P>, b: &PolyVec<P
 /// Spec Figure 7 (`b^T r` in encryption, `c1^T s` in decryption).
 /// C: `poly.c` `vec_vec_mult_add` (`m` is `mod`).
 pub fn vec_vec_mult_add<P: ParameterSet>(r: &mut Poly, a: &PolyVec<P>, b: &PolyVec<P>, m: u32) {
-    let mut al = zero_vec::<P>();
-    for (d, s) in al.iter_mut().zip(a.iter()) {
-        for (d, s) in d.iter_mut().zip(s) {
-            *d = sar(*s, m);
-        }
-    }
+    vec_vec_mult_add_with::<P>(r, a, b, m, &mut MulScratch::new());
+}
+
+/// [`vec_vec_mult_add`] with the caller's scratch. `a` is public in both uses
+/// (`b` of the public key, `c1` of the ciphertext); `b` is secret.
+pub(crate) fn vec_vec_mult_add_with<P: ParameterSet>(
+    r: &mut Poly,
+    a: &PolyVec<P>,
+    b: &PolyVec<P>,
+    m: u32,
+    s: &mut MulScratch,
+) {
+    let mut al = [0i16; N];
     let mut res = [0i16; N];
-    vec_vec_mult::<P>(&mut res, &al, b);
+    for (x, y) in a.iter().zip(b.iter()) {
+        for (d, c) in al.iter_mut().zip(x) {
+            *d = sar(*c, m);
+        }
+        poly_mul_acc_with(&al, y, &mut res, s);
+    }
     for (r, x) in r.iter_mut().zip(res.iter()) {
         *r = r.wrapping_add(shl16(*x, m));
     }
@@ -97,15 +110,28 @@ pub fn vec_vec_mult_add<P: ParameterSet>(r: &mut Poly, a: &PolyVec<P>, b: &PolyV
 /// C: `poly.c` `matrix_vec_mult_add`. As in C, the previous value of `r[i]` is shifted
 /// together with the sum.
 pub fn matrix_vec_mult_add<P: ParameterSet>(r: &mut PolyVec<P>, a: &Matrix<P>, b: &PolyVec<P>) {
+    matrix_vec_mult_add_by::<P>(r, |i, j, t| *t = a[j][i], b, &mut MulScratch::new());
+}
+
+/// [`matrix_vec_mult_add`] with the entries of `A` produced on demand:
+/// `a_ji(i, j, t)` writes `A[j][i]` (public) into `t`. Only one entry is held at a
+/// time. Same sums as C (the additions are mod 2^16, so their order is free).
+pub(crate) fn matrix_vec_mult_add_by<P: ParameterSet>(
+    r: &mut PolyVec<P>,
+    mut a_ji: impl FnMut(usize, usize, &mut Poly),
+    b: &PolyVec<P>,
+    s: &mut MulScratch,
+) {
     let m = 16 - P::LOG_Q;
-    let mut at = zero_vec::<P>();
+    let mut t = [0i16; N];
     for (i, ri) in r.iter_mut().enumerate() {
-        for (j, atj) in at.iter_mut().enumerate() {
-            for (d, s) in atj.iter_mut().zip(a[j][i].iter()) {
-                *d = sar(*s, m);
+        for (j, bj) in b.iter().enumerate() {
+            a_ji(i, j, &mut t);
+            for c in &mut t {
+                *c = sar(*c, m);
             }
+            poly_mul_acc_with(&t, bj, ri, s);
         }
-        vec_vec_mult::<P>(ri, &at, b);
         for c in ri.iter_mut() {
             *c = shl16(*c, m);
         }
@@ -117,17 +143,29 @@ pub fn matrix_vec_mult_add<P: ParameterSet>(r: &mut PolyVec<P>, a: &Matrix<P>, b
 ///
 /// C: `poly.c` `matrix_vec_mult_sub`.
 pub fn matrix_vec_mult_sub<P: ParameterSet>(r: &mut PolyVec<P>, a: &Matrix<P>, b: &PolyVec<P>) {
+    matrix_vec_mult_sub_by::<P>(r, |i, j, t| *t = a[i][j], b, &mut MulScratch::new());
+}
+
+/// [`matrix_vec_mult_sub`] with the entries of `A` produced on demand:
+/// `a_ij(i, j, t)` writes `A[i][j]` (public) into `t`.
+pub(crate) fn matrix_vec_mult_sub_by<P: ParameterSet>(
+    r: &mut PolyVec<P>,
+    mut a_ij: impl FnMut(usize, usize, &mut Poly),
+    b: &PolyVec<P>,
+    s: &mut MulScratch,
+) {
     let m = 16 - P::LOG_Q;
-    let mut al = zero_vec::<P>();
+    let mut t = [0i16; N];
     let mut res = [0i16; N];
-    for (ri, ai) in r.iter_mut().zip(a.iter()) {
-        for (d, s) in al.iter_mut().zip(ai.iter()) {
-            for (d, s) in d.iter_mut().zip(s) {
-                *d = sar(*s, m);
-            }
-        }
+    for (i, ri) in r.iter_mut().enumerate() {
         res = [0; N];
-        vec_vec_mult::<P>(&mut res, &al, b);
+        for (j, bj) in b.iter().enumerate() {
+            a_ij(i, j, &mut t);
+            for c in &mut t {
+                *c = sar(*c, m);
+            }
+            poly_mul_acc_with(&t, bj, &mut res, s);
+        }
         for (c, x) in ri.iter_mut().zip(res.iter()) {
             *c = c.wrapping_sub(shl16(*x, m));
         }
