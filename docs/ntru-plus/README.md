@@ -6,8 +6,8 @@
 
 | 단계 | 상태 |
 |---|---|
-| 1 분석 | 완료 (2026-12-10, `1-analysis-report.md`, ADR-0013·ADR-0014 승인, 태그 `ntru-plus/stage-1`) |
-| 2 설계 | 대기. 계산기 API 의견(`../calc/API-feedback.md`)을 이때 반영 |
+| 1 분석 | 완료 (2026-12-10, `1-analysis-report.md`, ADR-0013·ADR-0014 승인, 태그 `ntru-plus/stage-1`). BUG-NTRU-001 알림 완료 (2026-12-10, ntruplus/reference#1) |
+| 2 설계 | 완료 (2026-12-10, `2-conversion-design.md`, ADR-0015 승인, 태그 `ntru-plus/stage-2`). 계산기 API 의견 F-1~F-6 반영 |
 | 3 테스트 설계 | 대기 |
 | 4 변환 | 대기 |
 | 5 테스트 | 대기 |
