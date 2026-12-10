@@ -1,0 +1,15 @@
+# NTRU+ baseline (C main 0c64867, ADR-0014). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/ntru-plus-tests (ntrup-verify gen). Format: src/baseline.rs
+suite T5
+param 1152
+func kem_keypair_seed
+form digest
+cases 6
+inputs-sha256 0d7cf3bef208a3500f0d5a615e37ecae8dd612183b622e6f4135562685c3e10b
+outputs-sha256 54def836e5932d3b395ab2394447cb2962fa50e7ef597ab0616e2b8133416fcc
+good-good a783d08df938da17
+badf-good d0cb3b3cb84d8c0f
+good-badg a2754ba7c1bf0e07
+badf-badg a1fb84f36929440c
+badf-twice0-good d0cb3b3cb84d8c0f
+badf-twice1-good 4941eaaf2a19af78

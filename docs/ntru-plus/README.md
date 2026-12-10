@@ -8,7 +8,7 @@
 |---|---|
 | 1 분석 | 완료 (2026-12-10, `1-analysis-report.md`, ADR-0013·ADR-0014 승인, 태그 `ntru-plus/stage-1`). BUG-NTRU-001 알림 완료 (2026-12-10, ntruplus/reference#1) |
 | 2 설계 | 완료 (2026-12-10, `2-conversion-design.md`, ADR-0015 승인, 태그 `ntru-plus/stage-2`). 계산기 API 의견 F-1~F-6 반영 |
-| 3 테스트 설계 | 대기 |
+| 3 테스트 설계 | 완료 (2026-12-10, `3-test-design.md`, ADR-0016 승인, 태그 `ntru-plus/stage-3`). baseline `baseline/ntru-plus/` 잠금 |
 | 4 변환 | 대기 |
 | 5 테스트 | 대기 |
 | 6 릴리스 | 대기. 2027-02-28까지 릴리스하면 논문 실험에 포함 (ADR-0013) |
