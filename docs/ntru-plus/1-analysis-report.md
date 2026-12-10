@@ -206,7 +206,7 @@ SHAKE256(`sha3`), KEM 트레이트 연결, 소거(`zeroize`), 값 장벽(공통 
 
 | 번호 | 대상 | 요약 | 상태 |
 |---|---|---|---|
-| BUG-NTRU-001 | 해시로 묶인 zip (`KpqC-Final`) | 비정규 인코딩(계수 ≥ q)을 받아들임. 2026-07-10 명세 위반 | `main` `e12445a`에서 수정됨. 해시로 묶인 패키지는 그대로라서 GitHub issue로 알림 예정 (`upstream-notice-draft.md`, Jeff가 올림) |
+| BUG-NTRU-001 | 해시로 묶인 zip (`KpqC-Final`) | 비정규 인코딩(계수 ≥ q)을 받아들임. 2026-07-10 명세 위반 | `main` `e12445a`에서 수정됨. 해시로 묶인 패키지는 그대로라서 알림 (2026-12-10, https://github.com/ntruplus/reference/issues/1) |
 | BUG-NTRU-002 | 해시로 묶인 zip, KpqClean_ver2 | NTRU+864만 SOTP 복호 실패 시 `msg`를 지우지 않음. 출력에는 영향 없음 | `main` `7691c1b`에서 수정됨 |
 
 기준 코드(`main` `0c64867`)에서 새로 찾은 원본 버그는 없다.

@@ -1,7 +1,7 @@
 # Upstream Notice Draft: NTRU+ (BUG-NTRU-001)
 
 - 작성: 2026-12-10 (NTRU+ 메인 창). 보내는 것은 Jeff
-- 받는 곳: NTRU+ 팀, GitHub issue (Jeff 결정, 2026-12-10). 저장소는 github.com/ntruplus/ntruplus. 이 저장소가 개발 저장소이고, 마지막 갱신은 2026-11-05이다. 표지 해시가 가리키는 패키지를 둔 github.com/ntruplus/reference에도 issue를 열 수 있지만, 커밋 하나짜리 배포용 저장소라 개발 저장소를 고른다
+- 받는 곳: NTRU+ 팀, GitHub issue (Jeff 결정, 2026-12-10). 실제로는 github.com/ntruplus/reference에 올렸다 (아래 "기록"). 처음 제안은 다음과 같았다. 저장소는 github.com/ntruplus/ntruplus. 이 저장소가 개발 저장소이고, 마지막 갱신은 2026-11-05이다. 표지 해시가 가리키는 패키지를 둔 github.com/ntruplus/reference에도 issue를 열 수 있지만, 커밋 하나짜리 배포용 저장소라 개발 저장소를 고른다
 - 위험: 낮다. `main`에서 이미 고쳐졌고, 정상 입력의 출력은 바뀌지 않는다. 공개 issue로 보내도 된다
 - BUG-NTRU-002는 보내지 않는다. `main`에서 고쳐졌고 출력에 영향이 없다
 - 한성대 구현팀에는 알리지 않는다 (아래 "알리지 않는 곳")
@@ -51,3 +51,4 @@ Heejin Park
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-10 | 초안 작성. 보내는 경로는 GitHub issue로 결정 (Jeff) |
+| 2026-12-10 | 보냄 (Jeff). 실제로 올린 곳은 표지 해시 패키지를 둔 저장소: https://github.com/ntruplus/reference/issues/1 |
