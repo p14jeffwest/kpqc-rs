@@ -1,0 +1,29 @@
+[package]
+name = "ntru-plus-tests"
+version = "0.0.0"
+description = "NTRU+ verification runner: KAT, function-level vectors, differential tests against the C reference"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = ["c-ref"]
+# Links the C reference code (ntru-plus-ref). Needed to generate the baseline, for the C self
+# check and for differential tests. The implementation window can test against the baseline alone
+# (--no-default-features --features rust-impl).
+c-ref = ["dep:ntru-plus-ref"]
+# Tests the hazmat feature of the implementation crate (crates/ntru-plus). The crate does not exist
+# before stage 4: enabling this feature stops with a compile_error until the dependency below is
+# uncommented (3-test-design.md section 9).
+rust-impl = []
+
+[dependencies]
+ntru-plus-ref = { path = "../ntru-plus-ref", optional = true }
+sha2 = "0.10"
+# Independent SHAKE256, used only to build inputs (T5 non-invertible f from coins)
+sha3 = "0.10"
+# ntru-plus = { path = "../../crates/ntru-plus", features = ["hazmat"], optional = true }
+
+[[bin]]
+name = "ntrup-verify"
+path = "src/bin/ntrup-verify.rs"

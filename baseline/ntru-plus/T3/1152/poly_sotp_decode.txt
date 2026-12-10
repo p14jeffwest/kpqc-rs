@@ -1,0 +1,19 @@
+# NTRU+ baseline (C main 0c64867, ADR-0014). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/ntru-plus-tests (ntrup-verify gen). Format: src/baseline.rs
+suite T3
+param 1152
+func poly_sotp_decode
+form digest
+cases 10
+inputs-sha256 9b4239cd6b9f39e14117e39d851e61b71749742d1cb95826b54d4409f7db207b
+outputs-sha256 fcd4b5ad4ad262d3591f3206af89057987cd5b332317ec98d06ce153e92b6c62
+a0:a0-buf00 c38f1294a259a7e9
+a0:a0-bufff c38f1294a259a7e9
+a0:a1-buf00 a32820d61acd9133
+a0:a-1-bufff a32820d61acd9133
+a0:a1-bufff 38952504e0c87f7e
+a0:a-1-buf00 38952504e0c87f7e
+a0:a2-buf00 38952504e0c87f7e
+a0:a-2-bufff 38952504e0c87f7e
+a0:a32767-buf00 38952504e0c87f7e
+a0:a-32768-bufff 38952504e0c87f7e
