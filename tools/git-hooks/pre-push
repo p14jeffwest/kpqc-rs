@@ -1,0 +1,80 @@
+#!/bin/sh
+# Guard against publishing work in progress to the public repository.
+# Policy: ADR-0004 addendum. The public remote (kpqc-rs) gets released work only;
+# everything else goes to the private remote (kpqc-rs-dev).
+# Lives in the common .git/hooks, so every worktree runs it.
+
+remote="$1"
+url="$2"
+
+case "$url" in
+  *kpqc-rs-dev|*kpqc-rs-dev.git|*kpqc-rs-dev/) exit 0 ;;   # private: anything goes
+  *kpqc-rs|*kpqc-rs.git|*kpqc-rs/) ;;                       # public: checks below
+  *) exit 0 ;;
+esac
+
+zero=0000000000000000000000000000000000000000
+fail=0
+say() { echo "pre-push [public $remote]: $*" >&2; }
+
+# Commits that are already public, plus the main being pushed now.
+pub_main=$(git rev-parse -q --verify refs/remotes/public/main)
+new_main=""
+
+input=$(cat)
+# First pass: find the main being pushed.
+while read -r lref lsha rref rsha; do
+  [ "$rref" = refs/heads/main ] && [ "$lsha" != "$zero" ] && new_main=$lsha
+done <<EOF
+$input
+EOF
+
+is_public_commit() {  # $1 = commit; true if reachable from public main or the new main
+  for m in $pub_main $new_main; do
+    git merge-base --is-ancestor "$1" "$m" 2>/dev/null && return 0
+  done
+  return 1
+}
+
+while read -r lref lsha rref rsha; do
+  [ -z "$rref" ] && continue
+  if [ "$lsha" = "$zero" ]; then
+    say "deleting $rref on the public remote is not allowed"; fail=1; continue
+  fi
+  case "$rref" in
+    refs/heads/main)
+      if [ "$lref" != refs/heads/main ]; then
+        say "public main may only be pushed from local main (got $lref)"; fail=1; continue
+      fi
+      range=$lsha; [ "$rsha" != "$zero" ] && range="$rsha..$lsha"
+      # 1. commit messages
+      bad=$(git log --format='%h %s' "$range" | grep -E '^[0-9a-f]+ (WIP|wip|fixup!|squash!)|DO-NOT-PUBLISH')
+      [ -n "$bad" ] && { say "WIP / DO-NOT-PUBLISH commits:"; echo "$bad" >&2; fail=1; }
+      # 2. marker in tracked files of the pushed tree
+      hits=$(git grep -l 'DO-NOT-PUBLISH' "$lsha" -- . ':!docs/project/decisions/ADR-0004-*' ':!tools/git-hooks/*' 2>/dev/null)
+      [ -n "$hits" ] && { say "DO-NOT-PUBLISH marker in:"; echo "$hits" >&2; fail=1; }
+      # 3. upstream bugs not yet notified (status 기록)
+      for f in $(git ls-tree -r --name-only "$lsha" | grep -E '^docs/[^/]+/bugs/BUG-.*\.md$'); do
+        if git show "$lsha:$f" | grep -qE '^- 상태: *기록'; then
+          say "undisclosed upstream bug: $f"; fail=1
+        fi
+      done
+      ;;
+    refs/tags/*)
+      c=$(git rev-parse -q --verify "$lsha^{commit}")
+      if [ -z "$c" ] || ! is_public_commit "$c"; then
+        say "tag $rref points outside public main"; fail=1
+      fi
+      ;;
+    *)
+      say "only main and tags may go to the public remote (got $rref). Use: git push dev"; fail=1 ;;
+  esac
+done <<EOF
+$input
+EOF
+
+if [ $fail -ne 0 ]; then
+  say "push refused. Private work goes to 'dev'."
+  exit 1
+fi
+exit 0
