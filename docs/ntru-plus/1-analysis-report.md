@@ -42,7 +42,20 @@ NTRU+의 기준 참조 코드와 명세를 정하고, 변환 환경에서 다시
 - 해시로 묶인 zip과 `KpqC-Final` 브랜치는 줄 끝(CRLF)만 다르다 (`diff -r --strip-trailing-cr` 결과 없음).
 - `main`의 864와 1152 폴더 일부는 저장소 안에서 768을 가리키는 심볼릭 링크다. 그래서 WSL에서 받았다. `Reference_Implementation`의 `kem.c`는 세 파라미터가 같다.
 
-### 1.3 고른 이유와 주의점
+### 1.3 명세·코드·KAT·구현 대응표
+
+| 명세 | C 코드 | KAT | `hash_f` | 이 판을 따르는 것 |
+|---|---|---|---|---|
+| v2.2.1 명세 (2024-10-10) | 사이트 `ntruplus-v2.2.1-full.zip`, 브랜치 `v2.2.1` | v2.2.1 KAT (768 rsp `ad30dbb8…`) | SHA-256 | KpqClean_ver2 `2033b51` 이전의 `NTRU+KEM*` 폴더, **한성대 `kpqc-ntru-plus`** |
+| 최종판 명세 `NTRU+.pdf` (2026-01-30) | 사이트 `NTRU+.zip` = `ntruplus/reference` `7166f57` = 브랜치 `KpqC-Final` `f450762`. 표지 해시로 묶임 | 최종판 KAT (768 rsp `22c72039…`) | SHAKE256 | KpqClean_ver2 `2033b51` 이후 (`c20b422`) |
+| 개정 명세 `NTRU+_20260710.pdf` (2026-07-10) | 새 패키지 없음. 브랜치 `main` `e12445a` (2026-07-16)부터 비정규 인코딩을 거부 | 최종판 KAT와 같음 | SHAKE256 | crates.io `kpqc` 0.2.1 (`main` `3991b2a`, 2026-08-14를 C로 감쌈) |
+| 개정 명세 (2026-07-10) | **브랜치 `main` `0c64867` (2026-11-05)** | **최종판 KAT와 같음** | SHAKE256 | **이 구현 (ADR-0014)** |
+
+- KAT가 갈리는 경계는 v2.2.1과 최종판 사이 하나다 (`hash_f`의 SHA-256 → SHAKE256, 576 제거, PKE 제거). 최종판, 2026-07-10 개정, `main`은 KAT가 모두 같다.
+- 2026-07-10 개정은 정상 입력의 출력을 바꾸지 않는다. 비정규 인코딩 입력만 거부하므로, 이 차이는 KAT가 아니라 3단계의 비정규 입력 벡터로만 드러난다.
+- crates.io `kpqc`가 감싼 커밋은 조사 보조 결과로만 확인했다 (7절).
+
+### 1.4 고른 이유와 주의점
 
 - 2026-07-10 명세가 요구하는 비정규 인코딩 거부는 `main`에만 있다. 해시로 묶인 zip에는 없다 (BUG-NTRU-001).
 - KAT는 zip, `KpqC-Final`, `main`, KpqClean_ver2가 모두 같다 (3절에서 실행으로 확인). 따라서 `main`을 기준으로 해도 해시로 묶인 판과 출력이 같다.
@@ -179,7 +192,7 @@ SHAKE256(`sha3`), KEM 트레이트 연결, 소거(`zeroize`), 값 장벽(공통 
 
 | 구현 | 따르는 판 | 비고 |
 |---|---|---|
-| 한성대 `kpqc-ntru-plus` (yulim4hyoung/kpqc-rust `3748ed7`) | **v2.2.1** | 포함된 KAT가 v2.2.1 KEM KAT와 SHA-256까지 같다 (768: `ad30dbb8…`). `hash_f`는 SHA-256이고, 최종판은 SHAKE256이다. 그래서 **최종판 KAT와 출력이 다르다.** `Cargo.toml` 주석은 "KpqClean_ver2 NTRU+ uses SHA-256"이라고 쓰지만, KpqClean_ver2의 NTRU+는 SHAKE256을 쓰고 최종판 KAT를 재현한다 (3절). 비정규 인코딩 검사는 없다. `zeroize`는 쓰고, 값 장벽(`black_box` 등)은 없다. 기본 기능은 `forbid(unsafe_code)`이고, `no_std` 선언은 없다 |
+| 한성대 `kpqc-ntru-plus` (yulim4hyoung/kpqc-rust `3748ed7`) | **v2.2.1** | 포함된 KAT가 v2.2.1 KEM KAT와 SHA-256까지 같다 (768: `ad30dbb8…`). `hash_f`는 SHA-256이고, 최종판은 SHAKE256이다. 그래서 **최종판 KAT와 출력이 다르다.** `Cargo.toml` 주석은 "KpqClean_ver2 NTRU+ uses SHA-256"이라고 쓴다. 이 주석은 당시에는 맞았다: KpqClean_ver2는 `2033b51`(2026-06-24, "Update 2026-01-30 version") 전까지 `crypto_kem/NTRU+KEM{768,864,1152}/clean`에 `hash_f`가 SHA-256인 판을 두었다. 그 커밋에서 폴더가 `NTRU+{768,864,1152}`로 바뀌고 SHAKE256인 최종판으로 교체됐다. 한성대 구현은 교체 전 KpqClean_ver2를 따랐고, 그 뒤 따라가지 않았다. 현재 KpqClean_ver2(`c20b422`)는 최종판 KAT를 재현한다 (3절). 비정규 인코딩 검사는 없다. `zeroize`는 쓰고, 값 장벽(`black_box` 등)은 없다. 기본 기능은 `forbid(unsafe_code)`이고, `no_std` 선언은 없다 |
 | crates.io `kpqc` 0.2.1 (2026-10-09) | 조사 보조 결과: `main` `3991b2a` (2026-08-14) | C를 `cc`로 빌드하는 래퍼다. 저장소 링크(github.com/KpqC/kpqc-rust)는 404 |
 | crates.io 이름 | | `ntru-plus`, `ntruplus`, `ntru_plus` 모두 비어 있음 (2026-12-10, crates.io API 404) |
 
