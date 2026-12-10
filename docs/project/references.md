@@ -26,6 +26,7 @@
 | `NTRU+_20260710.pdf` | https://data.ntruplus.org/NTRU+_20260710.pdf | 2026-12-10 | `5899bf061d3814c1c003f69df79b13dbea203b2ac7e6ec52f7c35699f020b2bc` | **기준 명세** (ADR-0014), 2026-07-10, 52쪽. 표지 해시는 위 zip |
 | `NTRU+.pdf` | https://data.ntruplus.org/NTRU+.pdf | 2026-12-10 | `144e123f9abbcf865b05c9c206c5dacddf0bbcacac5493fe6b47ad0ed6964a50` | 2026-01-30 명세. 쓰지 않음 (비교용) |
 | `ntruplus-v2.2.1-full.zip` | https://data.ntruplus.org/ntruplus-v2.2.1-full.zip | 2026-12-10 | `e3b28f29b7cdee2057554de58d3b3b04d67af50fef433e36c933c69d817ad730` | 이전 판 (2024-10-10). 한성대 구현 비교용 |
+| `2023-1188.pdf` | ePrint 2023/1188, Jeff 제공 | 2026-12-10 | `ab97a97125fc61a2d8360f017f6e59732264ba144b421361269a3f82844bf24f` | NTRU+ CCA 공격 (SOTP Inv 모호성). v1.1에서 고쳐짐 |
 | `2026-1191.pdf` | ePrint 2026/1191, Jeff 제공 | 2026-12-10 | `929e1bd2e25b8e732aa003a12fb57b54f3f55d550218f989b546bb798fa62761` | NTT 영역 batch inversion으로 키 생성 가속 |
 | `2026-1410.pdf` | ePrint 2026/1410, Jeff 제공 | 2026-12-10 | `3dea1e6a06282e4b032669d623f1014d0ec27d6db6522fd0418349bbadb8ea60` | Cortex-M4 메모리 절약·어셈블리 구현 (한성대) |
 | `2026-2527.pdf` | ePrint 2026/2527, Jeff 제공 | 2026-12-10 | `b93c9372dd66d4302e55fd85df6dd7c21495c1fae1339a42421c1881b510af1b` | 모듈 격자 공격 분석. 최대 3비트 감소, 파라미터 안전 |
