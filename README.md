@@ -23,6 +23,10 @@ Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorit
 | HAETAE | signature | TBD | planned |
 | AIMer | signature | TBD | planned |
 
+### SMAUG-T verification after release
+
+After 0.1.0 was published, the four fuzz targets in [`verify/fuzz`](verify/fuzz) ran for 24 hours each against the C reference (246,298,869 runs in total). There were no crashes, timeouts, out-of-memory errors or leaks. Details: [conversion certificate](docs/smaug-t/5-conversion-certificate.md), [release record](docs/smaug-t/6-release-record.md).
+
 ## Related work
 
 A native Rust implementation of all four KpqC algorithms was published earlier by a team at Hansung University:
