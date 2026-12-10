@@ -4,7 +4,7 @@
 - 발견 단계: 1
 - 종류: 명세 불일치
 - 대상: `NTRU+.zip` (2026-01-30, 명세 표지 Integrity Hash `44fa5b5b…512615`) = GitHub `KpqC-Final` `f450762`. `poly.c` `poly_frombytes`, `kem.c` `crypto_kem_enc_derand`, `crypto_kem_dec`. 세 파라미터 모두
-- 상태: 원본에서 수정됨 (GitHub `main` `e12445a`, 2026-07-16). 해시로 묶인 패키지는 그대로. NTRU+ 팀에 알림 (2026-12-10, ntruplus/reference#1)
+- 상태: 원본에서 수정됨 (GitHub `main` `e12445a`, 2026-07-16). 해시로 묶인 패키지는 그대로. 알림 완료 (2026-12-10, https://github.com/ntruplus/reference/issues/1)
 
 ## 정의
 
