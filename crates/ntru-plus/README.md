@@ -49,6 +49,10 @@ Key generation repeats until `f` and `g` are invertible. The number of rounds de
 
 The compiler may keep copies of secrets in registers or on the stack, and `zeroize` cannot clear them.
 
+## Stack use
+
+Measured on x86_64: with the default release profile every public operation uses at most 32 KiB of stack; NTRU+1152 key generation needs up to 40 KiB in size-optimized builds (`opt-level` `s`, `z` or `1`).
+
 ## Features
 
 - `getrandom`: system RNG through the `kem` traits (`generate_keypair`, `encapsulate`). Off by default.
