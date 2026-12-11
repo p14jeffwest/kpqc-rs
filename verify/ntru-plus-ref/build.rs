@@ -44,7 +44,7 @@ fn main() {
 
     assert!(
         refdir.join("NTRU+768/kem.c").exists(),
-        "NTRU+ reference code not found: {} (docs/project/references.md; set NTRUP_REF_DIR)",
+        "NTRU+ reference code not found: {} (run verify/scripts/ntru-plus-fetch-ref.sh or set NTRUP_REF_DIR; docs/project/references.md)",
         refdir.display()
     );
 

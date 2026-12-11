@@ -11,6 +11,7 @@ pub mod codec;
 pub mod inputs;
 pub mod kat;
 pub mod rng;
+pub mod stack_direct;
 pub mod suites;
 pub mod target;
 
@@ -18,11 +19,10 @@ pub mod target;
 pub mod target_c;
 
 #[cfg(feature = "rust-impl")]
-compile_error!(
-    "crates/ntru-plus does not exist yet. At stage 4/5 the verify window uncomments the ntru-plus \
-     dependency in verify/ntru-plus-tests/Cargo.toml, sets rust-impl = [\"dep:ntru-plus\"] and wires \
-     src/target_rust.rs (docs/ntru-plus/3-test-design.md section 9)."
-);
+pub mod target_rust;
+
+#[cfg(all(feature = "c-ref", feature = "rust-impl"))]
+pub mod fuzzing;
 
 pub const Q: i32 = 3457;
 

@@ -1,0 +1,50 @@
+# NTRU+ T7 coverage-guided fuzzing (docs/ntru-plus/3-test-design.md T6/T7). nightly + cargo-fuzz.
+#   cd verify/fuzz-ntru-plus && cargo +nightly fuzz run --fuzz-dir . <target> -- -max_total_time=3600
+# Needs the C reference code (ntru-plus-ref/build.rs): reference/ntru-plus/git-main/Reference_Implementation
+# of the main checkout, or NTRUP_REF_DIR (see README.md in this folder).
+[package]
+name = "ntru-plus-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+ntru-plus-tests = { path = "../ntru-plus-tests", features = ["c-ref", "rust-impl"] }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "kem_dec"
+path = "fuzz_targets/kem_dec.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "kem_enc"
+path = "fuzz_targets/kem_enc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "keygen"
+path = "fuzz_targets/keygen.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "unpack"
+path = "fuzz_targets/unpack.rs"
+test = false
+doc = false
+bench = false

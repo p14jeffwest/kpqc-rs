@@ -6,3 +6,6 @@
 *.req -text
 /baseline/** -text
 /baseline/README.md text eol=lf
+
+# Fuzzing corpus files are raw bytes (some contain CR without NUL; text=auto would rewrite them).
+/verify/fuzz-ntru-plus/corpus/** -text
