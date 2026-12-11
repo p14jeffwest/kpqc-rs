@@ -12,17 +12,21 @@ default = ["c-ref"]
 # check and for differential tests. The implementation window can test against the baseline alone
 # (--no-default-features --features rust-impl).
 c-ref = ["dep:ntru-plus-ref"]
-# Tests the hazmat feature of the implementation crate (crates/ntru-plus). The crate does not exist
-# before stage 4: enabling this feature stops with a compile_error until the dependency below is
-# uncommented (3-test-design.md section 9).
-rust-impl = []
+# Tests the hazmat feature of the implementation crate (crates/ntru-plus); the verify window writes
+# the adapter (src/target_rust.rs, 3-test-design.md section 9).
+rust-impl = ["dep:ntru-plus", "dep:hybrid-array", "dep:rand_core"]
 
 [dependencies]
 ntru-plus-ref = { path = "../ntru-plus-ref", optional = true }
 sha2 = "0.10"
 # Independent SHAKE256, used only to build inputs (T5 non-invertible f from coins)
 sha3 = "0.10"
-# ntru-plus = { path = "../../crates/ntru-plus", features = ["hazmat"], optional = true }
+ntru-plus = { path = "../../crates/ntru-plus", features = ["hazmat"], optional = true }
+hybrid-array = { version = "0.4.8", optional = true }
+rand_core = { version = "0.10", optional = true }
+
+[dev-dependencies]
+zeroize = "1.9"
 
 [[bin]]
 name = "ntrup-verify"

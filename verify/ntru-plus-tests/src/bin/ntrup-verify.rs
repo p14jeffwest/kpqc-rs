@@ -4,6 +4,8 @@
 //! ntrup-verify gen     --baseline DIR [--param p] [--suite S]   build expected results with C (needs c-ref)
 //! ntrup-verify check   --baseline DIR --target c|rust [--suite T1|T2|..|ACC] [--param p] [--func f] [--acc-max N]
 //! ntrup-verify diff    --a c --b rust [--seconds S] [--seed X] [--param p] [--func f]   differential test (T7)
+//! ntrup-verify bench   [--a c] [--b rust] [--iters N] [--rounds R] [--param p]   run time (methodology 1.8)
+//! ntrup-verify stack   [--targets c,rust] [--path direct|adapter] [--param p]  T6 stack (KiB)
 //! ntrup-verify catalog                                          function list (table for the design doc)
 //! ```
 
@@ -23,6 +25,8 @@ fn target(name: &str) -> Box<dyn Target> {
     match name {
         #[cfg(feature = "c-ref")]
         "c" => Box::new(ntru_plus_tests::target_c::CRef),
+        #[cfg(feature = "rust-impl")]
+        "rust" => Box::new(ntru_plus_tests::target_rust::RustImpl),
         _ => {
             eprintln!("target '{name}' is not available (features c-ref / rust-impl)");
             std::process::exit(2)
@@ -65,6 +69,9 @@ fn main() -> ExitCode {
         "gen" => cmd_gen(&a),
         "check" => check(&a),
         "diff" => diff(&a),
+        "bench" => bench(&a),
+        "stack" => stack(&a),
+        "stack-probe" => stack_probe(&a),
         "catalog" => {
             catalog();
             true
@@ -429,4 +436,121 @@ fn diff(a: &Args) -> bool {
     }
     println!("cases {n}, differences {bad}, unsupported {unsup}");
     bad == 0
+}
+
+/// Inputs of the three KEM operations: (keygen coins_f || coins_g, encaps pk || m, decaps sk || ct).
+/// Keys and ciphertexts come from `b` (C when linked).
+fn kem_inputs(b: &dyn Target, p: Param, label: &str) -> (Vec<u8>, Vec<u8>, Vec<u8>) {
+    let pp = p.params();
+    let mut rng = Rng::from_label(label);
+    loop {
+        let kp_in = rng.bytes(64);
+        let kp = b.call(p, "kem_keypair_derand", &kp_in).unwrap();
+        if kp[0] != 0 {
+            continue; // not invertible (rare): draw again
+        }
+        let (pk, sk) = kp[1..].split_at(pp.pk_bytes);
+        let enc_in = [pk, &rng.bytes(pp.msg_bytes)].concat();
+        let ct = b.call(p, "kem_enc_derand", &enc_in).unwrap();
+        let dec_in = [sk, &ct[1..1 + pp.ct_bytes]].concat();
+        return (kp_in, enc_in, dec_in);
+    }
+}
+
+/// Performance comparison (methodology 1.8 "run time +10%"): times key generation
+/// (`kem_keypair_derand`), encapsulation (`kem_enc_derand`) and decapsulation (`kem_dec`) of the
+/// two targets alternately on the same inputs; the minimum over rounds of the mean of one call.
+/// Both targets go through the same `Target` path (input parsing and output copy included).
+fn bench(a: &Args) -> bool {
+    let ta = target(a.get("a").unwrap_or("c"));
+    let tb = target(a.get("b").unwrap_or("rust"));
+    let iters: u32 = a.get("iters").map(|s| s.parse().unwrap()).unwrap_or(500);
+    let rounds: u32 = a.get("rounds").map(|s| s.parse().unwrap()).unwrap_or(7);
+    println!("bench {} vs {} (mean µs per call, minimum of {rounds} rounds x {iters})", ta.name(), tb.name());
+    println!("| param | op | {} | {} | ratio |", ta.name(), tb.name());
+    println!("|---|---|---|---|---|");
+    for p in a.params() {
+        let (kp_in, enc_in, dec_in) = kem_inputs(builder("rust").as_ref(), p, "BENCH");
+        for (op, func, input) in
+            [("keygen", "kem_keypair_derand", &kp_in), ("encaps", "kem_enc_derand", &enc_in), ("decaps", "kem_dec", &dec_in)]
+        {
+            let (mut best_a, mut best_b) = (f64::MAX, f64::MAX);
+            for _ in 0..rounds {
+                for (t, best) in [(&ta, &mut best_a), (&tb, &mut best_b)] {
+                    let start = Instant::now();
+                    for _ in 0..iters {
+                        std::hint::black_box(t.call(p, func, std::hint::black_box(input)).unwrap());
+                    }
+                    let us = start.elapsed().as_secs_f64() * 1e6 / f64::from(iters);
+                    *best = best.min(us);
+                }
+            }
+            println!("| {} | {op} | {best_a:.1} | {best_b:.1} | {:.2} |", p.name(), best_b / best_a);
+        }
+    }
+    true
+}
+
+/// T6 stack: runs one operation on a thread with a given stack size and finds the smallest size
+/// that does not overflow by bisection in child processes (an overflow aborts the process).
+/// KiB, 4 KiB precision. Host (release) values; thumbv7em differs.
+fn stack(a: &Args) -> bool {
+    let exe = std::env::current_exe().unwrap();
+    let targets: Vec<&str> = a.get("targets").unwrap_or("c,rust").split(',').collect();
+    let path = a.get("path").unwrap_or("direct").to_string();
+    let ops: Vec<&str> = a.get("ops").unwrap_or("none,keygen,encaps,decaps").split(',').collect();
+    println!("path: {path}");
+    println!("| param | op | {} |", targets.join(" | "));
+    println!("|---|---|{}", "---|".repeat(targets.len()));
+    for p in a.params() {
+        for op in ops.iter().copied() {
+            let mut row = Vec::new();
+            for t in &targets {
+                let ok = |kib: usize| {
+                    std::process::Command::new(&exe)
+                        .args(["stack-probe", "--target", t, "--param", p.name(), "--op", op, "--kib", &kib.to_string(), "--path", &path])
+                        .stdout(std::process::Stdio::null())
+                        .stderr(std::process::Stdio::null())
+                        .status()
+                        .is_ok_and(|s| s.success())
+                };
+                let (mut lo, mut hi) = (4usize, 1024usize);
+                if !ok(hi) {
+                    row.push(format!(">{hi}"));
+                    continue;
+                }
+                while hi - lo > 4 {
+                    let mid = (lo + hi) / 2;
+                    if ok(mid) { hi = mid } else { lo = mid }
+                }
+                row.push(format!("{hi}"));
+            }
+            println!("| {} | {op} | {} |", p.name(), row.join(" | "));
+        }
+    }
+    true
+}
+
+fn stack_probe(a: &Args) -> bool {
+    let t = a.get("target").unwrap_or("rust").to_string();
+    let p = Param::from_name(a.get("param").unwrap_or("768")).unwrap();
+    let op = a.get("op").unwrap_or("keygen").to_string();
+    let kib: usize = a.get("kib").unwrap().parse().unwrap();
+    let (kp_in, enc_in, dec_in) = kem_inputs(builder(&t).as_ref(), p, "STACK");
+    let (func, input) = match op.as_str() {
+        "keygen" => ("kem_keypair_derand", kp_in),
+        "keygen-seed" => ("kem_keypair_seed", kp_in),
+        "encaps" => ("kem_enc_derand", enc_in),
+        _ => ("kem_dec", dec_in),
+    };
+    if a.get("path").unwrap_or("direct") == "direct" {
+        let f = ntru_plus_tests::stack_direct::prepare(&t, p, &op, &input);
+        let h = std::thread::Builder::new().stack_size(kib * 1024).spawn(f).unwrap();
+        return h.join().unwrap_or(false);
+    }
+    let h = std::thread::Builder::new()
+        .stack_size(kib * 1024)
+        .spawn(move || op == "none" || target(&t).call(p, func, &input).is_ok())
+        .unwrap();
+    h.join().unwrap_or(false)
 }
