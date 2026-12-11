@@ -57,8 +57,18 @@ pub fn poly_crepmod3<P: ParameterSet>(r: &mut Poly<P>) {
 /// Centered binomial distribution with `eta = 1`: coefficient `8i + j` is bit `j` of
 /// `buf[i]` minus bit `j` of `buf[i + n/8]`. C: `poly.c` `poly_cbd1`.
 #[must_use]
+// Not inlined: the result is written into the caller's slot, as before the `_into`
+// split; inlined, it adds a temporary to `decapsulate_c` (ADR-0017 V-4).
+#[inline(never)]
 pub fn poly_cbd1<P: ParameterSet>(buf: &Array<u8, P::BufSize>) -> Poly<P> {
     let mut r = Poly::<P>::default();
+    cbd1_into::<P>(&mut r, buf);
+    r
+}
+
+/// [`poly_cbd1`] into `r`, overwriting every coefficient. Key generation uses it so the
+/// result does not need a temporary on the stack (ADR-0017 V-4).
+pub(crate) fn cbd1_into<P: ParameterSet>(r: &mut Poly<P>, buf: &Array<u8, P::BufSize>) {
     let (lo, hi) = buf.split_at(P::N / 8);
     for ((out, &a), &b) in r.chunks_exact_mut(8).zip(lo).zip(hi) {
         let (mut t0, mut t1) = (a, b);
@@ -68,5 +78,4 @@ pub fn poly_cbd1<P: ParameterSet>(buf: &Array<u8, P::BufSize>) -> Poly<P> {
             t1 >>= 1;
         }
     }
-    r
 }

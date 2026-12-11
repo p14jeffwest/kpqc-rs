@@ -8,7 +8,7 @@
 //! the C `poly`, and give the same bits as C over the input range where C has no undefined
 //! behaviour (ADR-0016 D-1).
 
-use crate::kem::{DecapsulationKey, EncapsulationKey, NotInvertible};
+use crate::kem::{DecapsulationKey, EncapsulationKey, NotInvertible, seed_of};
 use crate::params::ParameterSet;
 
 pub use crate::hash::{hash_f, hash_g, hash_h, shake256};
@@ -70,11 +70,15 @@ pub fn zetas<P: ParameterSet>() -> &'static [i16] {
 /// # Errors
 /// [`NotInvertible`] if `f` or `g` is not invertible (C returns 1; [`crate::KeyInit`]
 /// re-derives the coins instead).
+#[inline]
 pub fn keypair_derand<P: ParameterSet>(
     coins_f: &[u8; 32],
     coins_g: &[u8; 32],
 ) -> Result<(DecapsulationKey<P>, EncapsulationKey<P>), NotInvertible> {
-    let dk = DecapsulationKey::<P>::from_coins(coins_f, coins_g)?;
-    let ek = dk.encapsulation_key().clone();
-    Ok((dk, ek))
+    // The working polynomials live only in the non-inlined `fill_from_coins`. `#[inline]`:
+    // inlined into the caller, the result is not copied again (measured, ADR-0017 V-4).
+    let mut kp = (DecapsulationKey::<P>::empty(seed_of(coins_f, coins_g)), EncapsulationKey::<P>::empty());
+    kp.0.fill_from_coins(coins_f, coins_g)?;
+    kp.1.clone_from(kp.0.encapsulation_key());
+    Ok(kp)
 }

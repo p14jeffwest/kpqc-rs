@@ -15,6 +15,7 @@ use crate::ct::{value_barrier_i32, value_barrier_u32};
 use crate::params::ParameterSet;
 use crate::poly::Poly;
 use crate::reduce::{OMEGA, RSQ, ZMINUSZ5INV, barrett_reduce, fqinv, fqmul, montgomery_reduce};
+use zeroize::Zeroize;
 
 /// `a + b` and `a - b` etc. in `int`, as C writes them.
 #[inline(always)]
@@ -273,6 +274,23 @@ pub fn poly_basemul<P: ParameterSet>(a: &Poly<P>, b: &Poly<P>) -> Poly<P> {
         basemul::<P>(r1, &aa[d..], &bb[d..], zeta.wrapping_neg());
     }
     r
+}
+
+/// `a = a * b` block-wise in the NTT domain, the same values as `poly_basemul(a, b)`.
+/// Each block of `a` is copied to a small local array before the product, so only one
+/// block (at most 8 coefficients, zeroized at the end) is held besides `a` and `b`. Key
+/// generation uses it to keep the stack under ADR-0010 E-1 (ADR-0017 V-4).
+pub(crate) fn basemul_assign<P: ParameterSet>(a: &mut Poly<P>, b: &Poly<P>) {
+    let d = P::D;
+    let zetas = &P::ZETAS[P::N / (2 * d)..];
+    let mut t = [0i16; 8];
+    for ((aa, bb), &zeta) in a.chunks_exact_mut(2 * d).zip(b.chunks_exact(2 * d)).zip(zetas) {
+        t[..2 * d].copy_from_slice(aa);
+        let (r0, r1) = aa.split_at_mut(d);
+        basemul::<P>(r0, &t[..d], &bb[..d], zeta);
+        basemul::<P>(r1, &t[d..2 * d], &bb[d..], zeta.wrapping_neg());
+    }
+    t.zeroize();
 }
 
 /// Block-wise inverse in the NTT domain. Returns `1` and clears `r` if a block is not

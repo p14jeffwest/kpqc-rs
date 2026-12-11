@@ -10,8 +10,19 @@ use hybrid_array::Array;
 /// coefficients get `q` added (`(t >> 15) & q`, through a value barrier), then two
 /// coefficients are packed into three bytes. C: `poly.c` `poly_tobytes`.
 #[must_use]
+// Not inlined: the result is written into the caller's slot, as before the `_into`
+// split; inlined, it adds a temporary to `decapsulate_c` (ADR-0017 V-4).
+#[inline(never)]
 pub fn poly_tobytes<P: ParameterSet>(a: &Poly<P>) -> Array<u8, P::PolyBytes> {
     let mut r = Array::<u8, P::PolyBytes>::default();
+    tobytes_into::<P>(&mut r, a);
+    r
+}
+
+/// [`poly_tobytes`] into `r` (`P::POLY_BYTES` bytes). Key generation uses it to write
+/// straight into the key buffers (ADR-0017 V-4).
+pub(crate) fn tobytes_into<P: ParameterSet>(r: &mut [u8], a: &Poly<P>) {
+    debug_assert_eq!(r.len(), P::POLY_BYTES);
     for (out, c) in r.chunks_exact_mut(3).zip(a.chunks_exact(2)) {
         let t0 = add_q_if_negative(c[0]) as i32;
         let t1 = add_q_if_negative(c[1]) as i32;
@@ -20,7 +31,6 @@ pub fn poly_tobytes<P: ParameterSet>(a: &Poly<P>) -> Array<u8, P::PolyBytes> {
         out[1] = ((t0 >> 8) | (t1 << 4)) as u8;
         out[2] = (t1 >> 4) as u8;
     }
-    r
 }
 
 /// `t += (t >> 15) & q` with the C truncation to `int16_t`.
@@ -33,8 +43,18 @@ fn add_q_if_negative(t: i16) -> i16 {
 /// coefficient is `>= q` (non-canonical, BUG-NTRU-001), else `0`. The failure bit is
 /// accumulated without a branch per coefficient (2-conversion-design 2.3).
 #[must_use]
+// Not inlined: the result is written into the caller's slot, as before the `_into`
+// split; inlined, it adds a temporary to `decapsulate_c` (ADR-0017 V-4).
+#[inline(never)]
 pub(crate) fn frombytes_unchecked<P: ParameterSet>(a: &[u8]) -> (Poly<P>, u32) {
     let mut r = Poly::<P>::default();
+    let fail = frombytes_into::<P>(&mut r, a);
+    (r, fail)
+}
+
+/// [`frombytes_unchecked`] into `r`, overwriting every coefficient. Key generation uses it
+/// to decode `f` back from the key (ADR-0017 V-4).
+pub(crate) fn frombytes_into<P: ParameterSet>(r: &mut Poly<P>, a: &[u8]) -> u32 {
     let mut fail: u32 = 0;
     for (out, b) in r.chunks_exact_mut(2).zip(a.chunks_exact(3)) {
         let t0 = (b[0] as u16 | ((b[1] as u16) << 8)) & 0xFFF;
@@ -45,7 +65,7 @@ pub(crate) fn frombytes_unchecked<P: ParameterSet>(a: &[u8]) -> (Poly<P>, u32) {
         fail |= (Q as u32 - 1).wrapping_sub(t0 as u32);
         fail |= (Q as u32 - 1).wrapping_sub(t1 as u32);
     }
-    (r, fail >> 31)
+    fail >> 31
 }
 
 /// Decodes a polynomial. Returns `1` and clears `r` if a coefficient is `>= q`
