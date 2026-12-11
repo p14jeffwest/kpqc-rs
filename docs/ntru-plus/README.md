@@ -10,5 +10,5 @@
 | 2 설계 | 완료 (2026-12-10, `2-conversion-design.md`, ADR-0015 승인, 태그 `ntru-plus/stage-2`). 계산기 API 의견 F-1~F-6 반영 |
 | 3 테스트 설계 | 완료 (2026-12-10, `3-test-design.md`, ADR-0016 승인, 태그 `ntru-plus/stage-3`). baseline `baseline/ntru-plus/` 잠금 |
 | 4 변환 | 대기 |
-| 5 테스트 | 진행 중 (2026-12-11, `5-conversion-certificate.md` 1차 검증, ADR-0017). 키 생성 스택 2차 작업과 24시간 퍼징 대기 |
+| 5 테스트 | 진행 중 (2026-12-11, `5-conversion-certificate.md` 2차 검증(969ef1d) 끝, ADR-0017). 24시간 퍼징 결과와 R-1 검토 대기 |
 | 6 릴리스 | 대기. 2027-02-28까지 릴리스하면 논문 실험에 포함 (ADR-0013) |

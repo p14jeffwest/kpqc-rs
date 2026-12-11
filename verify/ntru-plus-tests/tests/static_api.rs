@@ -207,6 +207,26 @@ fn key_equality_compares_seeds() {
     assert!(a != b);
 }
 
+fn keypair_derand_seed<P: ParameterSet>() {
+    // hazmat::keypair_derand keeps coins_f || coins_g as the seed, the same key as KeyInit
+    let cf = [0x11u8; 32];
+    let cg = [0x22u8; 32];
+    let (dk, ek) = hazmat::keypair_derand::<P>(&cf, &cg).expect("invertible test coins");
+    let seed = dk.to_bytes();
+    assert_eq!(&seed[..32], &cf[..], "{}", P::NAME);
+    assert_eq!(&seed[32..], &cg[..], "{}", P::NAME);
+    let again = DecapsulationKey::<P>::new(&seed);
+    assert!(dk == again, "{}", P::NAME);
+    assert!(ek == *again.encapsulation_key(), "{}", P::NAME);
+}
+
+#[test]
+fn keypair_derand_keeps_seed() {
+    keypair_derand_seed::<NtruPlus768>();
+    keypair_derand_seed::<NtruPlus864>();
+    keypair_derand_seed::<NtruPlus1152>();
+}
+
 #[test]
 fn error_display() {
     assert!(!ntru_plus::DecapsulationError.to_string().is_empty());
