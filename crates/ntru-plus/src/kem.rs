@@ -12,10 +12,10 @@
 
 use crate::hash::{hash_f, hash_g, hash_h, rederive, shake256};
 use crate::ct::value_barrier_u8;
-use crate::ntt::{poly_basemul, poly_baseinv, poly_invntt, poly_ntt};
-use crate::pack::{frombytes_unchecked, poly_tobytes};
+use crate::ntt::{basemul_assign, poly_basemul, poly_baseinv, poly_invntt, poly_ntt};
+use crate::pack::{frombytes_into, frombytes_unchecked, poly_tobytes, tobytes_into};
 use crate::params::{ParameterSet, SeedSize, SharedKeySize};
-use crate::poly::{Poly, poly_add, poly_cbd1, poly_crepmod3, poly_sub, poly_triple};
+use crate::poly::{Poly, cbd1_into, poly_add, poly_cbd1, poly_crepmod3, poly_sub, poly_triple};
 use crate::sotp::{poly_sotp_decode, poly_sotp_encode};
 use core::fmt;
 use ctutils::CtEq;
@@ -78,6 +78,11 @@ pub struct EncapsulationKey<P: ParameterSet> {
 }
 
 impl<P: ParameterSet> EncapsulationKey<P> {
+    /// An all-zero key, to be overwritten (ADR-0017 V-4). Not a valid key.
+    pub(crate) fn empty() -> Self {
+        Self { bytes: Array::default() }
+    }
+
     /// Loads a public key.
     ///
     /// # Errors
@@ -307,34 +312,54 @@ pub struct DecapsulationKey<P: ParameterSet> {
     inner: ExpandedDecapsulationKey<P>,
 }
 
-/// `f` (or `g`) and its inverse in the NTT domain.
-struct SecretPoly<P: ParameterSet> {
-    a: Poly<P>,
-    inv: Poly<P>,
+/// Working polynomials, zeroized on drop. Key generation uses three (ADR-0017 V-4):
+///
+/// | step | `p0` | `p1` | `p2` |
+/// |---|---|---|---|
+/// | after `f` | `f` | `f^-1` | |
+/// | after `g` | `g^-1` | `f^-1` | `g` |
+/// | `h = g * f^-1` | `g^-1` | `f^-1` | `h` |
+/// | `h^-1 = f * g^-1` | `g^-1` | `h^-1` (`f` decoded from `sk`) | `h` |
+///
+/// `f` is encoded into the key before its slot is reused and decoded again for `h^-1`.
+/// The NTT output is Barrett reduced, so the encoding is canonical and the decoded `f` is
+/// the same modulo `q`; every product coefficient is a Montgomery reduction in `(-q, q)`,
+/// so `Encode_q(h^-1)` is the same as with C's `f`. C keeps all of `f`, `f^-1`, `g`, `g^-1`.
+struct Work<P: ParameterSet> {
+    p0: Poly<P>,
+    p1: Poly<P>,
+    p2: Poly<P>,
 }
 
-impl<P: ParameterSet> Drop for SecretPoly<P> {
-    fn drop(&mut self) {
-        self.a.zeroize();
-        self.inv.zeroize();
+impl<P: ParameterSet> Work<P> {
+    fn new() -> Self {
+        Self { p0: Poly::<P>::default(), p1: Poly::<P>::default(), p2: Poly::<P>::default() }
     }
 }
 
-/// `f = 3 * CBD1(SHAKE256(coins)) + 1` (or `g` without `+ 1`) in the NTT domain and its
-/// inverse. Returns the failure bit of the inversion (public: C declassifies it).
-/// C: `kem.c` `genf_derand`, `geng_derand`.
-fn gen_secret<P: ParameterSet>(coins: &[u8; 32], plus_one: bool) -> (SecretPoly<P>, u32) {
+impl<P: ParameterSet> Drop for Work<P> {
+    fn drop(&mut self) {
+        self.p0.zeroize();
+        self.p1.zeroize();
+        self.p2.zeroize();
+    }
+}
+
+/// Sets `a = 3 * CBD1(SHAKE256(coins)) + 1` (or without `+ 1` for `g`) in the NTT domain
+/// and `inv` to its inverse. Every coefficient of both is overwritten. Returns the failure
+/// bit of the inversion (public: C declassifies it). C: `kem.c` `genf_derand`,
+/// `geng_derand`.
+fn gen_secret<P: ParameterSet>(a: &mut Poly<P>, inv: &mut Poly<P>, coins: &[u8; 32], plus_one: bool) -> u32 {
     let mut buf = Array::<u8, P::BufSize>::default();
     shake256(&mut buf, coins);
-    let mut s = SecretPoly::<P> { a: poly_cbd1::<P>(&buf), inv: Poly::<P>::default() };
+    cbd1_into::<P>(a, &buf);
     buf.zeroize();
-    poly_triple::<P>(&mut s.a);
+    poly_triple::<P>(a);
     if plus_one {
-        s.a[0] = s.a[0].wrapping_add(1);
+        a[0] = a[0].wrapping_add(1);
     }
-    poly_ntt::<P>(&mut s.a);
-    let fail = poly_baseinv::<P>(&mut s.inv, &s.a);
-    (s, fail)
+    poly_ntt::<P>(a);
+    poly_baseinv::<P>(inv, a)
 }
 
 /// `f` and `f^-1` from `coins_f`. C: `kem.c` `genf_derand`.
@@ -342,8 +367,9 @@ fn gen_secret<P: ParameterSet>(coins: &[u8; 32], plus_one: bool) -> (SecretPoly<
 /// # Errors
 /// [`NotInvertible`] if `f` is not invertible.
 pub fn genf_derand<P: ParameterSet>(coins: &[u8; 32]) -> Result<(Poly<P>, Poly<P>), NotInvertible> {
-    let (s, fail) = gen_secret::<P>(coins, true);
-    if fail != 0 { Err(NotInvertible) } else { Ok((s.a.clone(), s.inv.clone())) }
+    let mut w = Work::<P>::new();
+    let fail = gen_secret::<P>(&mut w.p0, &mut w.p1, coins, true);
+    if fail != 0 { Err(NotInvertible) } else { Ok((w.p0.clone(), w.p1.clone())) }
 }
 
 /// `g` and `g^-1` from `coins_g`. C: `kem.c` `geng_derand`.
@@ -351,41 +377,115 @@ pub fn genf_derand<P: ParameterSet>(coins: &[u8; 32]) -> Result<(Poly<P>, Poly<P
 /// # Errors
 /// [`NotInvertible`] if `g` is not invertible.
 pub fn geng_derand<P: ParameterSet>(coins: &[u8; 32]) -> Result<(Poly<P>, Poly<P>), NotInvertible> {
-    let (s, fail) = gen_secret::<P>(coins, false);
-    if fail != 0 { Err(NotInvertible) } else { Ok((s.a.clone(), s.inv.clone())) }
+    let mut w = Work::<P>::new();
+    let fail = gen_secret::<P>(&mut w.p0, &mut w.p1, coins, false);
+    if fail != 0 { Err(NotInvertible) } else { Ok((w.p0.clone(), w.p1.clone())) }
+}
+
+/// How key generation gets the coins for `f` and `g`.
+trait Coins<P: ParameterSet> {
+    type Error;
+    /// Sets `a` and `inv` from the next accepted coins; `plus_one` selects `f`.
+    fn next(&mut self, a: &mut Poly<P>, inv: &mut Poly<P>, plus_one: bool) -> Result<(), Self::Error>;
+}
+
+/// Fixed coins (`keypair_derand`): fails if the polynomial is not invertible.
+struct FixedCoins<'a>(&'a [u8; 32], &'a [u8; 32]);
+
+impl<P: ParameterSet> Coins<P> for FixedCoins<'_> {
+    type Error = NotInvertible;
+    fn next(&mut self, a: &mut Poly<P>, inv: &mut Poly<P>, plus_one: bool) -> Result<(), NotInvertible> {
+        let coins = if plus_one { self.0 } else { self.1 };
+        if gen_secret::<P>(a, inv, coins, plus_one) != 0 { Err(NotInvertible) } else { Ok(()) }
+    }
+}
+
+/// [`KeyInit`]: replaces the coins by `SHAKE256(0xFF || coins)[..32]` until the polynomial
+/// is invertible (2-conversion-design 2.1). The number of rounds depends only on the seed
+/// and the result of each round is public (common-design 6.1 rule 6 exception, as the C
+/// key generation loop).
+struct RederiveCoins([u8; 32], [u8; 32]);
+
+impl Drop for RederiveCoins {
+    fn drop(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+    }
+}
+
+impl<P: ParameterSet> Coins<P> for RederiveCoins {
+    type Error = core::convert::Infallible;
+    fn next(&mut self, a: &mut Poly<P>, inv: &mut Poly<P>, plus_one: bool) -> Result<(), Self::Error> {
+        let coins = if plus_one { &mut self.0 } else { &mut self.1 };
+        while gen_secret::<P>(a, inv, coins, plus_one) != 0 {
+            rederive(coins);
+        }
+        Ok(())
+    }
+}
+
+/// [`Generate`]: draws 32 bytes into the seed half until the polynomial is invertible
+/// (C `crypto_kem_keypair` loop), so the accepted draws are the seed.
+struct DrawCoins<'a, R: ?Sized>(&'a mut R, &'a mut [u8]);
+
+impl<P: ParameterSet, R: TryCryptoRng + ?Sized> Coins<P> for DrawCoins<'_, R> {
+    type Error = R::Error;
+    fn next(&mut self, a: &mut Poly<P>, inv: &mut Poly<P>, plus_one: bool) -> Result<(), R::Error> {
+        let half = if plus_one { &mut self.1[..32] } else { &mut self.1[32..] };
+        let coins: &mut [u8; 32] = half.try_into().expect("32-byte seed half");
+        loop {
+            self.0.try_fill_bytes(coins)?;
+            if gen_secret::<P>(a, inv, coins, plus_one) == 0 {
+                return Ok(());
+            }
+        }
+    }
 }
 
 impl<P: ParameterSet> DecapsulationKey<P> {
-    /// `h = g * f^-1`, `h^-1 = f * g^-1`, `pk = Encode_q(h)`,
-    /// `sk = Encode_q(f) || Encode_q(h^-1) || F(pk)`.
-    /// Spec: Algorithm 11. C: `kem.c` `crypto_kem_keypair_derand`.
-    fn from_parts(seed: Array<u8, SeedSize>, f: &SecretPoly<P>, g: &SecretPoly<P>) -> Self {
-        let pb = P::POLY_BYTES;
-        let mut h = poly_basemul::<P>(&g.a, &f.inv);
-        let mut hinv = poly_basemul::<P>(&f.a, &g.inv);
-        let pk = poly_tobytes::<P>(&h);
-        let mut sk = Array::<u8, P::ExpandedKeySize>::default();
-        sk[..pb].copy_from_slice(&poly_tobytes::<P>(&f.a));
-        sk[pb..2 * pb].copy_from_slice(&poly_tobytes::<P>(&hinv));
-        sk[2 * pb..].copy_from_slice(&hash_f::<P>(&pk));
-        h.zeroize();
-        hinv.zeroize();
-        Self { seed, inner: ExpandedDecapsulationKey { sk, ek: EncapsulationKey { bytes: pk } } }
+    /// An all-zero key with the given seed, filled in place by [`Self::fill`] (ADR-0017
+    /// V-4). Not a valid key until then.
+    pub(crate) fn empty(seed: Array<u8, SeedSize>) -> Self {
+        Self {
+            seed,
+            inner: ExpandedDecapsulationKey {
+                sk: Array::default(),
+                ek: EncapsulationKey { bytes: Array::default() },
+            },
+        }
     }
 
-    /// Deterministic key generation from two seed halves that both give invertible
-    /// polynomials. Spec: Algorithm 11. C: `genf_derand`, `geng_derand`,
-    /// `crypto_kem_keypair_derand`.
-    pub(crate) fn from_coins(coins_f: &[u8; 32], coins_g: &[u8; 32]) -> Result<Self, NotInvertible> {
-        let (f, fail_f) = gen_secret::<P>(coins_f, true);
-        if fail_f != 0 {
-            return Err(NotInvertible);
-        }
-        let (g, fail_g) = gen_secret::<P>(coins_g, false);
-        if fail_g != 0 {
-            return Err(NotInvertible);
-        }
-        Ok(Self::from_parts(seed_of(coins_f, coins_g), &f, &g))
+    /// Key generation into `self`: `h = g * f^-1`, `h^-1 = f * g^-1`, `pk = Encode_q(h)`,
+    /// `sk = Encode_q(f) || Encode_q(h^-1) || F(pk)`.
+    /// Spec: Algorithm 11. C: `genf_derand`, `geng_derand`, `crypto_kem_keypair_derand`.
+    ///
+    /// The encodings go straight into the key and the polynomials live in three slots (see
+    /// [`Work`]). Not inlined, so they are on the stack only during this call and not
+    /// together with the caller's return value (ADR-0017 V-4). On an error `self` is
+    /// partly written; callers drop it (zeroized).
+    #[inline(never)]
+    fn fill<C: Coins<P>>(&mut self, coins: &mut C) -> Result<(), C::Error> {
+        let pb = P::POLY_BYTES;
+        let mut w = Work::<P>::new();
+        let Work { p0, p1, p2 } = &mut w;
+        coins.next(p0, p1, true)?; // p0 = f, p1 = f^-1
+        let inner = &mut self.inner;
+        tobytes_into::<P>(&mut inner.sk[..pb], p0);
+        coins.next(p2, p0, false)?; // p2 = g, p0 = g^-1
+        basemul_assign::<P>(p2, p1); // p2 = h = g * f^-1
+        tobytes_into::<P>(&mut inner.ek.bytes, p2);
+        frombytes_into::<P>(p1, &inner.sk[..pb]); // p1 = f
+        basemul_assign::<P>(p1, p0); // p1 = h^-1 = f * g^-1
+        tobytes_into::<P>(&mut inner.sk[pb..2 * pb], p1);
+        let fpk = hash_f::<P>(&inner.ek.bytes);
+        inner.sk[2 * pb..].copy_from_slice(&fpk);
+        Ok(())
+    }
+
+    /// Deterministic key generation into `self` from two seed halves that both give
+    /// invertible polynomials (seed `coins_f || coins_g`, set by the caller).
+    pub(crate) fn fill_from_coins(&mut self, coins_f: &[u8; 32], coins_g: &[u8; 32]) -> Result<(), NotInvertible> {
+        self.fill(&mut FixedCoins(coins_f, coins_g))
     }
 
     /// Encodes the key in the C and KAT format. The result holds the secret and is zeroized
@@ -408,40 +508,11 @@ impl<P: ParameterSet> DecapsulationKey<P> {
     }
 }
 
-fn seed_of(coins_f: &[u8; 32], coins_g: &[u8; 32]) -> Array<u8, SeedSize> {
+pub(crate) fn seed_of(coins_f: &[u8; 32], coins_g: &[u8; 32]) -> Array<u8, SeedSize> {
     let mut seed = Array::<u8, SeedSize>::default();
     seed[..32].copy_from_slice(coins_f);
     seed[32..].copy_from_slice(coins_g);
     seed
-}
-
-/// Generates `f` (or `g`) from `coins`, replacing `coins` by `SHAKE256(0xFF || coins)[..32]`
-/// until the polynomial is invertible (2-conversion-design 2.1). The number of rounds
-/// depends only on the seed and the result of each round is public (common-design 6.1
-/// rule 6 exception, as the C key generation loop).
-fn gen_rederive<P: ParameterSet>(coins: &mut [u8; 32], plus_one: bool) -> SecretPoly<P> {
-    loop {
-        let (s, fail) = gen_secret::<P>(coins, plus_one);
-        if fail == 0 {
-            return s;
-        }
-        rederive(coins);
-    }
-}
-
-/// Draws 32 bytes until the polynomial is invertible (C `crypto_kem_keypair` loop).
-fn gen_draw<P: ParameterSet, R: TryCryptoRng + ?Sized>(
-    rng: &mut R,
-    coins: &mut [u8; 32],
-    plus_one: bool,
-) -> Result<SecretPoly<P>, R::Error> {
-    loop {
-        rng.try_fill_bytes(coins)?;
-        let (s, fail) = gen_secret::<P>(coins, plus_one);
-        if fail == 0 {
-            return Ok(s);
-        }
-    }
 }
 
 impl<P: ParameterSet> Drop for DecapsulationKey<P> {
@@ -478,15 +549,12 @@ impl<P: ParameterSet> KeySizeUser for DecapsulationKey<P> {
 /// From the 64-byte seed `coins_f || coins_g`; never fails (see [`DecapsulationKey`]).
 impl<P: ParameterSet> KeyInit for DecapsulationKey<P> {
     fn new(key: &Array<u8, SeedSize>) -> Self {
-        let mut cf = [0u8; 32];
-        let mut cg = [0u8; 32];
-        cf.copy_from_slice(&key[..32]);
-        cg.copy_from_slice(&key[32..]);
-        let f = gen_rederive::<P>(&mut cf, true);
-        let g = gen_rederive::<P>(&mut cg, false);
-        cf.zeroize();
-        cg.zeroize();
-        Self::from_parts(*key, &f, &g)
+        let mut coins = RederiveCoins([0u8; 32], [0u8; 32]);
+        coins.0.copy_from_slice(&key[..32]);
+        coins.1.copy_from_slice(&key[32..]);
+        let mut out = Self::empty(*key);
+        let Ok(()) = out.fill(&mut coins);
+        out
     }
 }
 
@@ -501,14 +569,19 @@ impl<P: ParameterSet> KeyExport for DecapsulationKey<P> {
 /// invertible (C `crypto_kem_keypair`). The accepted draws are the seed.
 impl<P: ParameterSet> Generate for DecapsulationKey<P> {
     fn try_generate_from_rng<R: TryCryptoRng + ?Sized>(rng: &mut R) -> Result<Self, <R as TryRng>::Error> {
-        let mut cf = [0u8; 32];
-        let mut cg = [0u8; 32];
-        let r = gen_draw::<P, R>(rng, &mut cf, true).and_then(|f| {
-            let g = gen_draw::<P, R>(rng, &mut cg, false)?;
-            Ok(Self::from_parts(seed_of(&cf, &cg), &f, &g))
-        });
-        cf.zeroize();
-        cg.zeroize();
+        // The key is filled in place inside the `Ok` (measured: about half the frame of
+        // building it and then wrapping it; ADR-0017 V-4). On an RNG error the partly built
+        // key is dropped (zeroized).
+        let mut r = Ok(Self::empty(Array::default()));
+        if let Ok(dk) = &mut r {
+            let mut seed = Array::<u8, SeedSize>::default();
+            let res = dk.fill(&mut DrawCoins(rng, &mut seed));
+            dk.seed = seed;
+            seed.zeroize();
+            if let Err(e) = res {
+                r = Err(e);
+            }
+        }
         r
     }
 }

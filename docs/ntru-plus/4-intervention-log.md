@@ -1,6 +1,6 @@
 # NTRU+ Stage 4: Intervention Log
 
-- 작성: 2026-12-10 (구현 창)
+- 작성: 2026-12-10 (구현 창). 2차 작업(키 생성 스택, ADR-0017 V-4) 2026-12-11, 9절
 - 대상: `crates/ntru-plus` v0.1.0 (3개 파라미터 NtruPlus768, NtruPlus864, NtruPlus1152)
 - 기준: `2-conversion-design.md`, 공통설계서, ADR-0014~0016, `3-test-design.md` 10.3절(hazmat 요청)
 
@@ -38,7 +38,7 @@
 | `poly_tobytes` | `pack::poly_tobytes` | B | 단위(왕복), KAT, T3 sweep | 음수 보정 마스크에 `value_barrier_i32`. 바이트 자름은 `as u8` (U-2) |
 | `poly_frombytes` | `pack::frombytes_unchecked`, `poly_frombytes` | B | 단위(비정규 거부), T4 noncanonical | 실패 비트를 분기 없이 모음 (U-3 `:156`). `poly_frombytes`(hazmat)만 C처럼 실패 시 지움 |
 | `genf_derand`, `geng_derand` | `kem::gen_secret`, `genf_derand`, `geng_derand` | B | KAT 1152 재시도, T5 noninv | 버퍼 소거. 실패 비트는 공개 (C `declassify`) |
-| `crypto_kem_keypair_derand` | `DecapsulationKey::from_parts` | B | KAT | h, h⁻¹ 소거 (C와 같음) |
+| `crypto_kem_keypair_derand` | `DecapsulationKey::fill` (2차: `from_parts`에서 바꿈, 9절) | B | KAT | h, h⁻¹ 소거 (C와 같음). 2차부터 작업 다항식 3개를 제자리에서 씀 |
 | `crypto_kem_keypair` | `Generate`, `KeyInit`(재유도), `hazmat::keypair_derand` | B | KAT(재생 RNG, 뽑은 바이트 수까지), `tests/api.rs` 재유도 | 2단계 2.1 그대로. 재유도 반복은 공통설계 6.1 규칙 6 예외 |
 | `crypto_kem_enc(_derand)` | `kem::encapsulate_derand`, `Encapsulate`, `try_encapsulate_with_rng` | B | KAT | pk 검사는 `TryKeyInit` (2.4). m, 버퍼, r, m 다항식 소거 |
 | `crypto_kem_dec` | `kem::decapsulate_c`, `TryDecapsulate` | C | KAT, T4 bad-ct·bad-sk, T5 전체 | 3절 7 참고. 실패 비트 누적, 공유키 마스크(`:311`)에 값 장벽, `Result`는 마지막에만. 중간값 모두 소거 |
@@ -136,5 +136,74 @@
 
 ## 8. 남은 것
 
-- R-1~R-3.
+- R-1, R-2. R-3의 스택은 9절에서 줄였다. 2차 검증은 검증 창이 한다.
 - T7 차등 퍼징, 변이 시험, 상수 시간 검사(ct-study), 성능·스택은 5단계.
+
+## 9. 2차 작업: 키 생성 스택 (ADR-0017 V-4, 2026-12-11)
+
+5단계 1차 검증(a7e8b1e)에서 키 생성 스택이 기준(2 × max(C, 16 KiB) = 32 KiB)을 넘었다. 출력, 상수 시간 처리, 소거 규칙은 그대로 두고 키 생성 경로만 고쳤다. `no_std`, alloc 없음, unsafe 없음도 그대로다.
+
+### 9.1 원인
+
+- 키 생성이 f, f⁻¹, g, g⁻¹, h, h⁻¹ 다항식 6개와 그 인코딩을 한 프레임에 들고 있었다 (1152에서 다항식 하나 2,304 B).
+- `gen_secret`이 다항식 쌍을 값으로 돌려주고, `from_coins` → `keypair_derand` → `Ok((dk, ek))`에서 키(1152에서 5.3 KiB)가 값으로 여러 번 복사됐다.
+
+### 9.2 바꾼 것
+
+| 위치 | 내용 |
+|---|---|
+| `kem::DecapsulationKey::fill` | 키 생성 본체. **작업 다항식 3개**(`Work`)만 쓰고, 인코딩은 키 버퍼에 바로 쓴다. 순서: f, f⁻¹ → `Encode_q(f)`를 sk에 → g, g⁻¹ (f 자리에 g⁻¹) → h = g · f⁻¹ (g 자리) → pk → f를 sk에서 다시 풀어 h⁻¹ = f · g⁻¹ (f⁻¹ 자리) → sk. `#[inline(never)]`로 작업 다항식이 호출자의 반환값과 같은 프레임에 있지 않게 했다 |
+| `kem::Coins` (`FixedCoins`, `RederiveCoins`, `DrawCoins`) | `keypair_derand`, `KeyInit`(재유도), `Generate`(RNG)의 계수 얻는 방법만 다르고 `fill` 하나를 같이 쓴다. `Generate`는 뽑은 바이트를 바로 시드에 넣는다 |
+| `KeyInit`, `Generate`, `hazmat::keypair_derand` | 0으로 된 키(`empty`)를 만들고 `fill`로 채운다. `keypair_derand`는 `#[inline]` |
+| `ntt::basemul_assign` | `a = a · b`를 제자리에서. 블록(최대 8계수)을 지역 배열에 복사하고 곱한 뒤 그 배열을 지운다. 피연산자 순서는 C와 같다 |
+| `pack::tobytes_into`, `frombytes_into`, `poly::cbd1_into` | 결과를 주어진 버퍼에 쓰는 내부 함수. 기존 공개 함수(`poly_tobytes`, `frombytes_unchecked`, `poly_cbd1`)는 이것을 부르고 `#[inline(never)]`를 붙였다. 붙이지 않으면 `decapsulate_c`에 임시값이 하나 늘어 역캡슐화 스택이 커졌다 (864에서 ≤ 16 → 26 KiB) |
+
+출력이 같은 이유: f를 sk에서 다시 풀면 값은 0..q로 바뀌지만 mod q로는 같다 (NTT 출력은 Barrett 축소라 인코딩이 정규형). `basemul`의 모든 출력 계수는 (−q, q)의 Montgomery 축소라 `Encode_q(h⁻¹)`는 mod q 값으로만 정해진다. 역캡슐화가 이미 sk에서 푼 f로 같은 곱을 한다. KAT 300건, baseline 157,676건이 확인한다.
+
+상수 시간과 소거:
+
+- 새 분기는 `plus_one`(f/g 구분)과 가역성 실패(공개, C `declassify`)뿐이다.
+- `frombytes_into`의 실패 비트는 키 생성에서 쓰지 않는다 (f 인코딩은 정규형).
+- `Work`, `RederiveCoins`, `basemul_assign`의 블록 배열, `Generate`의 시드 임시값은 모두 지운다.
+- 오류로 끝나면 반쯤 채운 키는 `Drop`에서 지워진다.
+
+### 9.3 스택 (WSL x86_64 release, KiB)
+
+`ntrup-verify stack --path direct`의 이분 탐색은 실행마다 넘침 지점이 한 페이지쯤 흔들려 한 단계가 뒤집힐 수 있다 (같은 코드의 역캡슐화가 7과 27로 나온 적이 있다). 그래서 같은 실행기의 `stack-probe`를 1 KiB씩 늘리며 5번 모두 통과하는 최소값도 쟀다 (스크래치 스크립트, verify는 고치지 않음). glibc 최소 스레드 스택 아래는 구분되지 않으므로 그 값("4")은 "≤ 16"으로 적는다.
+
+| 파라미터 | 연산 | 1차 (a7e8b1e) | 2차 | 기준 |
+|---|---|---|---|---|
+| 768 | 키 생성 (`keypair_derand`) | 39 | ≤ 16 | 32 |
+| 768 | 키 생성 (`KeyInit`) | 30 | ≤ 16 | 32 |
+| 768 | 캡슐화 / 역캡슐화 | ≤ 16 / ≤ 16 | ≤ 16 / ≤ 16 | 32 |
+| 864 | 키 생성 (`keypair_derand`) | 43 | ≤ 16 | 32 |
+| 864 | 키 생성 (`KeyInit`) | 32 | ≤ 16 | 32 |
+| 864 | 캡슐화 / 역캡슐화 | ≤ 16 / ≤ 16 | ≤ 16 / ≤ 16 | 32 |
+| 1152 | 키 생성 (`keypair_derand`) | 56 | 27 | 32 |
+| 1152 | 키 생성 (`KeyInit`) | 41 | ≤ 16 | 32 |
+| 1152 | 캡슐화 / 역캡슐화 | 25 / 30 | 25 / 30 | 32 / 62 |
+
+- 도구 그대로(`stack --targets c,rust`, 2번): Rust 키 생성 7/7/27, `KeyInit` 7/7/7, 캡슐화 7/7/27, 역캡슐화 7/7/31. 1차 증명서 값은 39/43/59, 31/35/43이다.
+- 1152 `keypair_derand`의 27 KiB 중 14 KiB는 측정 클로저(`stack_direct.rs`)의 몫이다. 결과(7 KiB)를 받고 `black_box`로 한 번 더 복사한다.
+- 함수 프레임(objdump, 1152):
+  - 2차: `fill` 7.1 KiB(작업 다항식 3 × 2,304 B), `KeyInit::new` 5.3 KiB(반환 키), `Generate` 10.4 KiB.
+  - 1차: `from_coins` 14.4, `from_parts` 14.7, `KeyInit::new` 13.9, `Generate` 19.7 KiB.
+- `keypair_derand`가 인라인되지 않으면 자체 프레임 12 KiB(결과 튜플)가 더해진다. 실행기 어댑터 경로(`call_p`)가 그렇다. 어댑터 경로는 1차 증명서와 같이 참고값이다.
+- 호스트 값이라 thumbv7em과 다르다.
+
+### 9.4 확인
+
+| 확인 | 결과 |
+|---|---|
+| `ntrup-verify check --target rust --acc-max 30000` (release) | 통과 157,676, 실패 0, 미지원 0, panic 0. ACC 30,000 일치 |
+| 같은 시험, debug (`--acc-max 1000`) | 통과 157,676, panic 0 |
+| 실행기 `cargo test` (C 있음 / 없음) | 모두 통과 (`baseline.rs` 5, `static_api.rs` 7, 그 외) |
+| `cargo test -p ntru-plus` (KAT 300, debug·release·hazmat), 워크스페이스 `cargo test` | 모두 통과 |
+| `cargo clippy --all-targets -- -D warnings`, `-p ntru-plus --features hazmat,getrandom` | 경고 0 |
+| no_std thumbv7em, rustc 1.87 (기본·hazmat × debug·release) | 4개 통과. 1.87 `cargo test --features hazmat`(WSL)도 통과 |
+| wasm32, `cargo doc` (`-D warnings`) | 통과 |
+| 성능 (`ntrup-verify bench --iters 500 --rounds 5`, C 대비, 768 / 864 / 1152) | 키 생성 0.93 / 0.80 / 0.97, 캡슐화 1.05 / 0.83 / 0.93, 역캡슐화 0.94 / 0.88 / 1.00. 같은 실행의 1차(a7e8b1e) 키 생성은 1.00 / 0.82 / 0.95. 직전 실행의 2차는 0.96 / 0.81 / 0.91로 실행 간 차이 안이다 |
+| baseline 잠금 | 각 실행 전후 `sha256sum -c SHA256SUMS` OK |
+
+- 실패 없음. `failures/`에 기록할 것이 없다. 처음 고친 판(작업 다항식 4개)은 `keypair_derand`가 31/35/43 KiB로 아직 넘었다. 결과를 값으로 옮기는 복사가 원인이라 위처럼 바꿨다.
+- 사람은 코드에 개입하지 않았다. Jeff 결정이 필요한 새 항목은 없다.
