@@ -5,7 +5,9 @@
 //! ntrup-verify check   --baseline DIR --target c|rust [--suite T1|T2|..|ACC] [--param p] [--func f] [--acc-max N]
 //! ntrup-verify diff    --a c --b rust [--seconds S] [--seed X] [--param p] [--func f]   differential test (T7)
 //! ntrup-verify bench   [--a c] [--b rust] [--iters N] [--rounds R] [--param p]   run time (methodology 1.8)
-//! ntrup-verify stack   [--targets c,rust] [--path direct|adapter] [--param p]  T6 stack (KiB)
+//! ntrup-verify stack   [--targets c,rust] [--path direct|adapter] [--param p] [--ops none,keygen,..] [--reps N]
+//!                      T6 stack (KiB). ops: keygen, keygen-seed, keygen-rng, encaps, decaps; `-np` suffix
+//!                      calls the Rust entry point through a function pointer (src/stack_direct.rs)
 //! ntrup-verify catalog                                          function list (table for the design doc)
 //! ```
 
@@ -493,12 +495,16 @@ fn bench(a: &Args) -> bool {
 
 /// T6 stack: runs one operation on a thread with a given stack size and finds the smallest size
 /// that does not overflow by bisection in child processes (an overflow aborts the process).
-/// KiB, 4 KiB precision. Host (release) values; thumbv7em differs.
+/// Host (release) values; thumbv7em differs.
+/// The overflow point moves by about a page between runs (thread stack placement), so after the
+/// bisection (4 KiB) the size is refined in 1 KiB steps: the result is the smallest size at which
+/// `--reps` runs (default 5) all pass. KiB.
 fn stack(a: &Args) -> bool {
     let exe = std::env::current_exe().unwrap();
     let targets: Vec<&str> = a.get("targets").unwrap_or("c,rust").split(',').collect();
     let path = a.get("path").unwrap_or("direct").to_string();
     let ops: Vec<&str> = a.get("ops").unwrap_or("none,keygen,encaps,decaps").split(',').collect();
+    let reps: usize = a.get("reps").map(|s| s.parse().unwrap()).unwrap_or(5);
     println!("path: {path}");
     println!("| param | op | {} |", targets.join(" | "));
     println!("|---|---|{}", "---|".repeat(targets.len()));
@@ -523,7 +529,12 @@ fn stack(a: &Args) -> bool {
                     let mid = (lo + hi) / 2;
                     if ok(mid) { hi = mid } else { lo = mid }
                 }
-                row.push(format!("{hi}"));
+                let mut k = lo.saturating_sub(4).max(4) + 1;
+                while !(0..reps).all(|_| ok(k)) {
+                    k += 1;
+                }
+                // below the minimum thread stack (glibc, 16 KiB) sizes are not distinguished
+                row.push(if k <= 16 { "≤16".to_string() } else { format!("{k}") });
             }
             println!("| {} | {op} | {} |", p.name(), row.join(" | "));
         }
@@ -537,11 +548,13 @@ fn stack_probe(a: &Args) -> bool {
     let op = a.get("op").unwrap_or("keygen").to_string();
     let kib: usize = a.get("kib").unwrap().parse().unwrap();
     let (kp_in, enc_in, dec_in) = kem_inputs(builder(&t).as_ref(), p, "STACK");
-    let (func, input) = match op.as_str() {
-        "keygen" => ("kem_keypair_derand", kp_in),
+    // `-np` (direct path): the same input as the operation without it
+    let (func, input) = match op.strip_suffix("-np").unwrap_or(&op) {
+        "none" | "keygen" | "keygen-rng" => ("kem_keypair_derand", kp_in),
         "keygen-seed" => ("kem_keypair_seed", kp_in),
         "encaps" => ("kem_enc_derand", enc_in),
-        _ => ("kem_dec", dec_in),
+        "decaps" => ("kem_dec", dec_in),
+        _ => panic!("no operation {op}"),
     };
     if a.get("path").unwrap_or("direct") == "direct" {
         let f = ntru_plus_tests::stack_direct::prepare(&t, p, &op, &input);

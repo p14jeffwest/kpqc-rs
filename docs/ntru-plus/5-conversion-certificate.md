@@ -1,8 +1,8 @@
 # NTRU+ Stage 5: Conversion Certificate
 
-- 작성: 2026-12-11 (검증 창). 1차 검증
-- 상태: 초안. 1차 검증 끝, 구현 2차 작업 대기 (ADR-0017 V-4). 24시간 퍼징 결과 대기 (4.1절)
-- 대상: `crates/ntru-plus` 커밋 cb7b51b (태그 `ntru-plus/stage-4`)
+- 작성: 2026-12-11 (검증 창). 1차 검증(cb7b51b), 2차 검증(969ef1d)
+- 상태: 초안. 2차 검증 끝, 24시간 퍼징 결과 대기 (4.1절), 메인 창 R-1 검토 대기
+- 대상: `crates/ntru-plus` 커밋 969ef1d (4단계 2차 작업: 키 생성 스택, `4-intervention-log.md` 9절). 1차는 cb7b51b (태그 `ntru-plus/stage-4`)
 - 기준: `3-test-design.md` (T1~T8, 강도 기준), baseline `baseline/ntru-plus/SHA256SUMS` (변경 없음), ADR-0014~0017, 공통 품질 기준 (ADR-0010 E-1 스택, 방법론 1.8 성능)
 
 ## 설명
@@ -13,47 +13,50 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ## 1. 결론
 
-**1차 검증: 기능은 C와 같다. 키 생성 스택만 기준을 넘어 2차 작업이 필요하다 (ADR-0017 V-4).**
+**2차 검증 (969ef1d): 모든 기준을 충족한다. 24시간 퍼징 결과(4.1절)와 메인 창 R-1 검토가 남았다.**
 
 - **C와 같다.**
   - KAT 300/300, baseline T2~T5 157,676건, 누적 시험(ACC) 30,000회까지 모두 일치한다.
   - 실패·미지원·panic은 모두 0이다. hazmat 선택 함수도 모두 노출돼 SKIP이 없다.
   - C 없이 Rust만으로 만든 입력도 baseline과 일치한다.
 - **panic·넘침 없음 (T6):** debug 빌드에서 panic 0. 퍼징(ASan) 4개 대상에서 충돌 0.
-- **차등 시험 차이 0 (T7):** 무작위 차등 1시간 58,299,884건, 커버리지 유도 퍼징 4개 대상 × 1시간 8,702,779회.
+- **차등 시험 차이 0 (T7):**
+  - 1차: 무작위 차등 1시간 58,299,884건, 퍼징 4개 대상 × 1시간 8,702,779회.
+  - 2차: 무작위 차등 30분 27,943,872건, 퍼징 4개 대상 × 30분 4,200,692회.
+- **스택 충족 (2차):**
+  - 기본 release에서 모든 공개 경로가 32 KiB 이하다. 진입 함수가 인라인되든 안 되든 같다 (7절).
+  - 1152 `keypair_derand`는 인라인되지 않을 때 정확히 32 KiB다 (여유 없음). LTO로 인라인되면 27 KiB다.
+  - opt-level s / z / 1에서는 1152 키 생성이 33~40 KiB다. 기준은 기본 release에만 적용한다 (ADR-0017 V-5). 참고값으로 적는다 (7.2절).
 - **강도:**
-  - 변이 점수 98.0% (727/742). 살아남은 15개는 같은 동작의 변이 12개와 소거 `Drop` 3개다.
-  - Rust 커버리지 줄 98.75% / 분기 93.5%.
+  - 변이 점수 97.9% (750/766). 살아남은 16개는 같은 동작의 변이 12개와 소거 `Drop` 4개다.
+  - Rust 커버리지 줄 98.9% / 분기 90.7%.
   - 원본 C 커버리지 95.9% / 93.8% (3단계 8절).
-  - 첫 변이 실행에서 검증 시험의 빈틈 4가지를 찾아 `static_api.rs`에 시험을 더했다 (5.2절). 구현 문제는 아니다.
-- **성능 충족:** C 대비 0.77~1.02배. 기준은 +10% 이내.
-- **스택 미달 (키 생성):**
-  - 기준은 2 × max(C, 16 KiB) = 32 KiB다 (C는 모두 16 KiB 이하).
-  - `KeyInit`이 31 / 35 / 43 KiB, `keypair_derand`가 39 / 43 / 59 KiB다 (768 / 864 / 1152).
-  - 캡슐화·역캡슐화는 기준 안이다.
-- **정적 검사 (T8) 통과.** 비밀값 분기는 설계가 허용한 곳뿐이다. 역캡슐화는 실패 비트를 모아 마지막에만 고른다. SOTP 이진 검사가 있다. 소거 지점은 C와 대응한다.
-- **남은 것 (9절):** 구현 2차 작업(I-1 스택), 2차 검증, 24시간 퍼징.
+  - 변이 실행에서 검증 시험의 빈틈 5가지를 찾아 `static_api.rs`에 시험을 더했다 (5.2절). 구현 문제는 아니다.
+- **성능 충족:** C 대비 0.78~1.05배. 기준은 +10% 이내.
+- **정적 검사 (T8) 통과.** 2차 작업의 바뀐 코드도 봤다 (6절). 새 분기는 f/g 구분과 공개된 가역 판정뿐이다. 작업 다항식, 블록 복사, 시드 임시값은 모두 지운다.
+- **1차 결과 (cb7b51b):** 기능·강도·성능은 같았고, 키 생성 스택만 31~59 KiB로 기준을 넘었다. 구현 창이 2차 작업으로 줄였다 (ADR-0017 V-4).
 
 ## 2. 시험 결과
 
-| 시험 | 방법 | 결과 (cb7b51b) |
+| 시험 | 방법 | 결과 (2차, 969ef1d) |
 |---|---|---|
 | T1 공식 KAT | `ntrup-verify check --target rust` | 3개 파라미터 100/100 (count마다 9가지 경로) |
 | T2~T5 합계 | release, baseline | **통과 157,676, 실패 0, 미지원 0, panic 0** |
 | ACC 누적 | `--acc-max 30000` | 3개 파라미터 100 / 1,000 / 30,000회 일치 |
 | 같은 시험, debug | 넘침 검사 켬, ACC 1,000 | 통과 157,676, panic 0 |
 | 같은 시험, Rust만 | `--no-default-features --features rust-impl` | 통과 157,676, ACC 30,000 일치 |
-| verify 시험 | `cargo test --release --features rust-impl` (`baseline.rs`, `mutation_quick.rs`, `static_api.rs`) | 모두 통과 (C 없이도 `baseline.rs` 5개 통과) |
+| verify 시험 | `cargo test --release --features rust-impl` (`baseline.rs`, `mutation_quick.rs`, `static_api.rs`) | 모두 통과 (`static_api.rs` 8개. C 없이도 `baseline.rs` 5개 통과) |
 | T4 잘못된 길이 | `static_api.rs`: `try_decapsulate_slice`에 길이 0, 1, 3n/2 ± 1, 3n | 모두 `Err`, 맞는 길이는 `Ok` |
-| T6 퍼징 (ASan) | cargo-fuzz 4개 대상 × 1시간 | 8,702,779회, 충돌 0, artifacts 0 |
-| T6 스택 | 7절 | 키 생성 기준 미달 |
-| T7 차등 (무작위) | `diff --a c --b rust --seconds 3600 --seed 20261210` | **58,299,884건, 차이 0, 미지원 0** |
+| T6 퍼징 (ASan) | cargo-fuzz 4개 대상 × 30분 (1차: × 1시간) | 4,200,692회, 충돌 0, artifacts 0 (1차: 8,702,779회, 충돌 0) |
+| T6 스택 | 7절 | 충족 (1차: 키 생성 미달) |
+| T7 차등 (무작위) | `diff --a c --b rust --seconds 1800 --seed 20261211` (1차: 3600, 20261210) | **27,943,872건, 차이 0, 미지원 0** (1차: 58,299,884건, 차이 0) |
 | T7 차등 (퍼징) | 퍼징 대상마다 C와 비교 | 차이 0 |
-| T8 정적 검사 | 6절 | 통과 |
+| T8 정적 검사 | 6절 | 통과 (2차 변경분 포함) |
 
 - 어댑터는 카탈로그의 함수 34개를 모두 연결한다 (`verify/ntru-plus-tests/src/target_rust.rs`).
 - API의 `Err`는 같은 함수의 C 실패 출력으로 옮긴다 (`3-test-design.md` 9절). 예외 표가 없으므로 모든 사례를 바이트 비교한다.
-- 실행 출력: 메인 체크아웃 `reference/build/verify-ntru-plus/s5/` (check-release, check-debug, check-rustonly, t7-diff-3600, bench, stack).
+- 실행 출력: 메인 체크아웃 `reference/build/verify-ntru-plus/s5/` (1차: check-release, check-debug, check-rustonly, t7-diff-3600, bench, stack) 과 `s5/r2/` (2차: stack-direct*, stack-adapter, bench-1·2). 2차 T7은 `s5/t7-diff-1800.txt`.
+- 1차 (cb7b51b)도 위 시험이 모두 같은 결과였다 (T1~T5 통과 157,676, panic 0).
 - baseline 잠금: 모든 실행 전후 `sha256sum -c SHA256SUMS` OK.
 
 ## 3. 원본과 다른 점
@@ -81,6 +84,18 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 | `unpack` | `poly_frombytes`→`poly_tobytes` 왕복, `ek_from_bytes` 왕복, `dk_from_expanded`(임의 바이트, 또는 올바른 키에 입력을 XOR) | 2,816,707 (782/s), 0 | 426 MB |
 | 무작위 차등 | 함수 34개 × 3개 파라미터, 새 시드로 T2 생성기 | 58,299,884건, 0 | 90 MB |
 
+- 위 표는 1차(cb7b51b)다. 2차(969ef1d)는 1차 말뭉치에서 이어서 대상별 30분 돌렸다 (같은 기계, 네 대상 동시):
+
+| 대상 | 2차 30분: 실행 수 (초당), 충돌·차이 | 최대 RSS | 끝의 `cov` |
+|---|---|---|---|
+| `kem_dec` | 584,128 (324/s), 0 | 410 MB | 3,972 |
+| `kem_enc` | 733,936 (407/s), 0 | 414 MB | 2,488 |
+| `keygen` | 1,412,946 (784/s), 0 | 451 MB | 2,107 |
+| `unpack` | 1,469,682 (816/s), 0 | 410 MB | 2,235 |
+| 무작위 차등 (`--seed 20261211`) | 27,943,872건, 0 | — | — |
+
+- `cov`는 1차와 코드가 달라 직접 비교하지 않는다 (키 생성 경로가 바뀜).
+
 - 대상별 1시간, 네 대상을 동시에, ASan, nightly 1.102.0 (2026-12-07) + cargo-fuzz 0.13.2, WSL2 (8코어). 2026-12-11 아침에 네 대상 모두 3,601초에 `Done`으로 끝났다.
 - `artifacts/`는 비어 있다.
 - 커버리지 유도의 피드백은 Rust 쪽만 받는다 (C는 계측하지 않음). 끝의 `cov`: 4,182 / 2,320 / 1,723 / 2,262.
@@ -89,7 +104,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ### 4.1 24시간 퍼징
 
-ADR-0017 V-4에 따라 2차 구현 커밋으로 돌린다. 메인 창이 Jeff의 Linux 노트북에서 돌리고 결과를 넘겨 준다. 방법은 `verify/fuzz-ntru-plus/README.md`에 있다.
+ADR-0017 V-4에 따라 2차 구현 커밋(969ef1d)으로 돌린다. 메인 창이 Jeff의 Linux 노트북에서 돌리고 결과를 넘겨 준다. 방법은 `verify/fuzz-ntru-plus/README.md`에 있다.
 
 | 대상 | 실행 수 (초당) | 충돌·차이 | 최대 RSS | 비고 |
 |---|---|---|---|---|
@@ -103,65 +118,69 @@ ADR-0017 V-4에 따라 2차 구현 커밋으로 돌린다. 메인 창이 Jeff의
 
 ## 5. 강도 측정
 
-| 지표 | 목표 | 1차 (cb7b51b) | 판정 |
-|---|---|---|---|
-| 원본(C) 커버리지 줄 / 분기 | 90% / 80% | 95.9% / 93.8% (3단계 8절) | 충족 |
-| Rust 커버리지 줄 / 분기 (참고) | — | 98.75% (872/883) / 93.5% (43/46) | — |
-| 변이 점수 (Rust) | 80% | **98.0% (727/742)** | 충족 |
-| 실행 시간 (방법론 1.8) | C 대비 +10% 이내 | 0.77~1.02배 (8절) | 충족 |
-| 스택 (ADR-0010 E-1) | Rust ≤ 2 × max(C, 16 KiB) | 키 생성 31~59 KiB > 32 (7절) | **미달** |
-| 퍼징 시간 | 대상별 CPU 24시간 (v0.1 전 최소 1시간) | 대상별 1시간 | 최소 충족. 24시간은 4.1절 |
-| 차이 | 0건 | 0건 | 충족 |
+| 지표 | 목표 | 2차 (969ef1d) | 1차 (cb7b51b) | 판정 (2차) |
+|---|---|---|---|---|
+| 원본(C) 커버리지 줄 / 분기 | 90% / 80% | 95.9% / 93.8% (3단계 8절) | 같음 | 충족 |
+| Rust 커버리지 줄 / 분기 (참고) | — | 98.9% (911/921) / 90.7% (49/54) | 98.75% / 93.5% | — |
+| 변이 점수 (Rust) | 80% | **97.9% (750/766)** | 98.0% (727/742) | 충족 |
+| 실행 시간 (방법론 1.8) | C 대비 +10% 이내 | 0.78~1.05배 (8절) | 0.77~1.02배 | 충족 |
+| 스택 (ADR-0010 E-1, 기본 release) | Rust ≤ 2 × max(C, 16 KiB) | 최대 32 KiB (1152 `keypair_derand`) (7절) | 31~59 KiB | 충족 |
+| 퍼징 시간 | 대상별 CPU 24시간 (v0.1 전 최소 1시간) | 1차 1시간 + 2차 30분 | 1시간 | 최소 충족. 24시간은 4.1절 |
+| 차이 | 0건 | 0건 | 0건 | 충족 |
 
 ### 5.1 Rust 커버리지
 
-baseline 전체(T1~T5, ACC 1,000), verify의 `static_api.rs`, 크레이트 자체 시험(`cargo test -p ntru-plus --features hazmat`)을 합쳤다. nightly `-C instrument-coverage -Z coverage-options=branch`, `llvm-cov`. 스크립트는 `verify/scripts/ntru-plus-rust-cov.sh`다. 분기는 LLVM이 세는 `if` 계열만이다.
+2차(969ef1d) 값이다. baseline 전체(T1~T5, ACC 1,000), verify의 `static_api.rs`, 크레이트 자체 시험(`cargo test -p ntru-plus --features hazmat`)을 합쳤다. nightly `-C instrument-coverage -Z coverage-options=branch`, `llvm-cov`. 스크립트는 `verify/scripts/ntru-plus-rust-cov.sh`다. 분기는 LLVM이 세는 `if` 계열만이다.
 
 | 파일 | 줄 | 분기 |
 |---|---|---|
-| `kem.rs` | 310/316 | 22/22 |
-| `ntt.rs` | 235/237 | 11/14 |
-| `hazmat.rs` | 27/30 | — |
+| `kem.rs` | 326/331 | 28/30 |
+| `ntt.rs` | 246/248 | 11/14 |
+| `hazmat.rs` | 28/31 | — |
 | 나머지 7개 | 100% | 100% |
 
 실행 안 된 곳:
-- `ntt.rs` 186 `if P::D == 3`의 분기 3개: 파라미터마다 상수라 인스턴스마다 한쪽만 간다. 세 파라미터를 합치면 양쪽 다 실행된다.
-- `ntt.rs` 360: 크레이트 단위 시험 안의 줄 (가역이 아닌 무작위 입력이 나오지 않음).
+- `ntt.rs` 187 `if P::D == 3`의 분기 3개: 파라미터마다 상수라 인스턴스마다 한쪽만 간다. 세 파라미터를 합치면 양쪽 다 실행된다.
+- `ntt.rs` 378: 크레이트 단위 시험 안의 줄 (가역이 아닌 무작위 입력이 나오지 않음).
+- `kem.rs` 576·584 (2차에서 생김): `Generate`의 `if let Ok(dk) = &mut r`. 바로 앞에서 `r = Ok(..)`로 만들어 `else` 쪽은 실행될 수 없다.
 - `hazmat::zetas`: 어댑터가 쓰지 않는다 (zeta는 시험 입력으로 받음).
-- `kem.rs` 49~51 `From<TryFromSliceError>`: `kem` 크레이트의 `try_decapsulate_slice` 기본 구현이 이 변환을 쓰지 않는다. 길이 오류는 `static_api.rs`가 확인한다.
-- `kem.rs` 267~269: `ExpandedDecapsulationKey`의 `Decapsulator::encapsulation_key`. 시험은 같은 이름의 고유 메서드를 부른다.
+- `kem.rs` 272~274: `ExpandedDecapsulationKey`의 `Decapsulator::encapsulation_key`. 시험은 같은 이름의 고유 메서드를 부른다.
+- 1차의 `kem.rs` `From<TryFromSliceError>`(줄 49~51)은 2차 실행에서 실행됐다.
 - `llvm-cov`가 "1 functions have mismatched data"를 알렸다. 같은 제네릭 함수가 여러 실행 파일에 다르게 들어간 경우로 보이며, 위 수치는 그대로 적는다.
+- 1차 스크립트는 `cargo test --no-run`이 `ntrup-verify`를 다시 링크해 baseline 실행분이 빠졌다. 순서를 바꿔 고쳤다 (1차 값은 고친 뒤 값이다).
 
 ### 5.2 변이 시험
 
-**변이 점수 98.0% (727/742), 기준 80% 충족.** 살아남은 15개는 모두 동작이 같은 변이이거나, 기능 시험으로는 볼 수 없는 소거 코드다.
+**2차 (969ef1d): 변이 점수 97.9% (750/766), 기준 80% 충족.** 살아남은 16개는 모두 동작이 같은 변이이거나, 기능 시험으로는 볼 수 없는 소거 코드다.
 
-cargo-mutants 27.1.0, WSL, `-p ntru-plus`, `--profile mutants`(dev, opt-level 1), 변이마다 시간 제한 120초, 4개 동시 실행. 시험은 크레이트 자체 시험과 `ntru-plus-tests`(`baseline.rs`, `mutation_quick.rs`, `static_api.rs`)다. 903개, 12분.
+cargo-mutants 27.1.0, WSL, `-p ntru-plus`, `--profile mutants`(dev, opt-level 1), 변이마다 시간 제한 120초, 4개 동시 실행. 시험은 크레이트 자체 시험과 `ntru-plus-tests`(`baseline.rs`, `mutation_quick.rs`, `static_api.rs`)다. 911개, 15분.
 
-| 결과 | 수 |
-|---|---|
-| 잡힘 | 720 |
-| 시간 초과 (무한 반복, 잡힌 것으로 셈) | 7: 가역 판정이 늘 실패하는 변이(`is_zero`, `baseinv*` → 1, `gen_draw`·`gen_rederive`의 `==` → `!=`)와 `rederive` → `()` |
-| 놓침 | 15 |
-| 컴파일 안 됨 (점수에서 뺌) | 161 |
+| 결과 | 2차 | 1차 |
+|---|---|---|
+| 잡힘 | 742 | 720 |
+| 시간 초과 (무한 반복, 잡힌 것으로 셈) | 8 | 7 |
+| 놓침 | 16 | 15 |
+| 컴파일 안 됨 (점수에서 뺌) | 145 | 161 |
+| 점수 | 97.9% (750/766) | 98.0% (727/742) |
 
-- 잡힘 720은 `poly_baseinv`의 마스크 변이 1개를 포함한다. 시험을 고친 뒤 이 함수의 변이 15개만 다시 돌려 모두 잡혔다.
-- 시험을 고치기 전 실행은 잡힘 708, 놓침 27이었다 (96.4%).
+- 시간 초과는 가역 판정이 늘 실패하는 변이다: `is_zero`·`baseinv*`·`gen_secret` → 1, `RederiveCoins::next`의 `!=` → `==`, `DrawCoins::next`의 `==` → `!=`, `rederive` → `()`.
+- 2차의 잡힘 742는 `seed_of` 변이 1개를 포함한다. 시험을 더한 뒤 해당 함수의 변이 4개만 다시 돌려 모두 잡혔다.
+- 1차의 잡힘 720은 `poly_baseinv`의 마스크 변이 1개를 포함한다 (같은 방식으로 다시 확인). 시험을 고치기 전 1차 실행은 잡힘 708, 놓침 27이었다 (96.4%).
 
-놓친 15개:
+놓친 16개 (2차 줄 번호):
 
 | 묶음 | 수 | 위치 | 판단 |
 |---|---|---|---|
-| 소거 | 3 | `kem.rs` 233 (`Drop for ExpandedDecapsulationKey`), 318 (`Drop for SecretPoly`), 449 (`Drop for DecapsulationKey`) | 지운 뒤의 메모리는 안전한 Rust 시험으로 볼 수 없다. 6절 검토로 확인 |
-| 겹치지 않는 비트의 `\|` → `^` | 2 | `pack.rs` 40·41 (12비트 값을 두 바이트에서 모음) | 같은 동작 |
+| 소거 | 4 | `kem.rs` 238 (`Drop for ExpandedDecapsulationKey`), 342 (`Drop for Work`, 2차에서 생김), 411 (`Drop for RederiveCoins`, 2차에서 생김), 520 (`Drop for DecapsulationKey`) | 지운 뒤의 메모리는 안전한 Rust 시험으로 볼 수 없다. 6절 검토로 확인 |
+| 겹치지 않는 비트의 `\|` → `^` | 2 | `pack.rs` 60·61 `frombytes_into` (12비트 값을 두 바이트에서 모음) | 같은 동작 |
 | 같은 결과를 내는 상수식 | 3 | `poly.rs` 41 (`3 / 2` → `3 % 2`, 둘 다 1), 48 (`(q − 1) / 2` → `(q / 1) / 2`, 둘 다 1728), `reduce.rs` 29 (Barrett 상수, 나눗셈 결과가 같음) | 같은 동작 |
 | 쓰지 않는 표 값 | 3 | `params.rs` 128·155·194: `ZETAS[0]`의 부호. 정·역 NTT 모두 첨자 1부터 쓴다 | 같은 동작 |
-| 반복 조건 | 1 | `ntt.rs` 110 `n / 6` → `n * 6`: 반복이 더 돌지만 `chunks_exact_mut(3 · step)`에 들어갈 조각이 없다 | 같은 동작 |
+| 반복 조건 | 1 | `ntt.rs` 111 `n / 6` → `n * 6`: 반복이 더 돌지만 `chunks_exact_mut(3 · step)`에 들어갈 조각이 없다 | 같은 동작 |
 | 비트 자리가 다른 `^=` → `\|=` | 1 | `sotp.rs` 48 (`t1`의 비트 j) | 같은 동작 |
-| 다른 검사가 같은 키를 거부 | 1 | `kem.rs` 206 `fail_f \| fail_h \| fail_inv`의 두 번째 `\|` → `^`: h⁻¹가 비정규이면서 가역이 아닐 때만 다르다. 그때 h = 0이라 F(pk) 비교가 거부한다 | 같은 동작 |
+| 다른 검사가 같은 키를 거부 | 1 | `kem.rs` 211 `fail_f \| fail_h \| fail_inv`의 두 번째 `\|` → `^`: h⁻¹가 비정규이면서 가역이 아닐 때만 다르다. 그때 h = 0이라 F(pk) 비교가 거부한다 | 같은 동작 |
 | 단위 구조체 | 1 | `kem.rs` 50 `From` → `Default::default()` | 같은 동작 |
 
-첫 실행에서 찾은 검증 시험의 빈틈 (`static_api.rs`에 더함. 구현은 모두 이미 맞게 동작했다):
+변이 실행에서 찾은 검증 시험의 빈틈 (`static_api.rs`에 더함. 구현은 모두 이미 맞게 동작했다):
 
 | 빈틈 | 놓쳤던 변이 | 더한 시험 |
 |---|---|---|
@@ -170,6 +189,7 @@ cargo-mutants 27.1.0, WSL, `-p ntru-plus`, `--profile mutants`(dev, opt-level 1)
 | `DecapsulationKey`의 같음 비교가 시드를 보는지 | `s & k` → `s \| k` | 재유도로 같은 f가 되는 두 시드 (baseline의 비가역 coins) |
 | 오류 타입의 `Display` | 2개 | 빈 문자열이 아님 |
 | 공개 상수 `MSG_BYTES` (크레이트 안에서 쓰지 않음) | 2개 | n/8과 같은지 |
+| 2차: `keypair_derand`가 만든 키의 시드 (어댑터는 확장 키만 비교) | `seed_of` → `Default::default()` | 시드가 `coins_f ‖ coins_g`이고 `KeyInit::new(시드)`와 같은 키인지 (3개 파라미터) |
 
 ## 6. 정적 검사 (T8)
 
@@ -186,57 +206,96 @@ cargo-mutants 27.1.0, WSL, `-p ntru-plus`, `--profile mutants`(dev, opt-level 1)
 | 소거 | C `kem.c`의 `poly_clear`/`u8_clear` 지점(키 생성 h, h⁻¹, coins, buf, f, f⁻¹, g, g⁻¹, 캡슐화 msg, buf0, buf1, r, m, 역캡슐화 msg, buf0~2, c, f, h⁻¹, r0, r1, m0, m1, `poly_sotp_encode` tmp)과 Rust `zeroize` 39곳을 대조했다. 추가로 Rust는 `u`, `g`, `cm`, `m`, 시드 반쪽, `SecretPoly`(drop)를 지운다 | 모든 C 지점에 대응 |
 | 의존성 | `cargo tree -p ntru-plus -e normal --depth 1`: ctutils 0.4.9, hybrid-array 0.4.15, kem 0.3.0, rand_core 0.10.1, shake 0.1.0, zeroize 1.9.2 | 공통설계서 4절 안 (`sha3` 불필요) |
 | 정수 연산 | 3단계 10.1의 U-1~U-3 위치가 `as`·`wrapping_*`로 명시됨. `basemul`/`baseinv`의 `i32` 합도 `wrapping_add` | debug 실행 panic 0 |
+| 2차 변경분 (969ef1d, `kem.rs` `fill`·`Coins`, `ntt::basemul_assign`, `pack::tobytes_into`·`frombytes_into`, `poly::cbd1_into`) | 비밀값 분기: 새 분기는 `plus_one`(f/g 구분, 공개)과 가역 판정 재시도(위의 예외와 같음)뿐. 소거: `Work`(작업 다항식 3개, 조기 반환 포함 drop에서), `RederiveCoins`, `basemul_assign`의 블록 배열 `t`, `Generate`의 `seed` 임시값, `gen_secret`의 `buf`. 오류로 끝나면 반쯤 채운 키는 drop에서 지워짐. `frombytes_into`의 실패 비트를 버리는 곳은 키 생성의 f 다시 풀기뿐이고, 그 인코딩은 같은 함수가 방금 쓴 정규형이다 | 통과 |
 
 ## 7. 스택
 
-**캡슐화·역캡슐화는 충족, 키 생성은 미달이다.** 방법은 SMAUG-T와 같다 (ADR-0010 R-5 직접 경로, `ntrup-verify stack`, `src/stack_direct.rs`).
+**2차 (969ef1d): 기본 release에서 모든 공개 경로가 기준 안이다. 진입 함수의 인라인 여부와 무관하다.** 방법은 SMAUG-T와 같다 (ADR-0010 R-5 직접 경로, `ntrup-verify stack`, `src/stack_direct.rs`).
 
-- 연산 하나만 부르는 클로저를 정한 크기의 스레드 스택에서 돌린다. 넘치지 않는 최소 크기를 하위 프로세스로 이분 탐색한다 (WSL x86_64 release, C는 cc 크레이트 기본 `-O3`, KiB, 4 KiB 정밀도).
+- 연산 하나만 부르는 클로저를 정한 크기의 스레드 스택에서 돌린다. 넘치지 않는 최소 크기를 하위 프로세스로 찾는다 (WSL x86_64, C는 cc 크레이트 기본 `-O3`, KiB).
 - 입력은 스레드 밖 힙에 만든다. C 출력 버퍼는 힙이다. Rust는 키·암호문을 값으로 돌려주므로 그 크기도 포함된다.
 - glibc 최소 스레드 스택(16 KiB) 아래는 잴 수 없어 "≤ 16"으로 적는다. 아무것도 하지 않는 클로저도 ≤ 16이다.
-- 키 생성은 두 경로를 잰다. `keygen`은 `hazmat::keypair_derand`(C `crypto_kem_keypair_derand`)다. `keygen-seed`는 공개 API `KeyInit::new`(C는 같은 규칙의 조합 함수)다.
+- 2차에서 측정을 보강했다 (ADR-0017 "검증 창이 정한 것"):
+  - 넘침 지점이 실행마다 한 페이지쯤 흔들린다. 이분 탐색(4 KiB) 뒤 1 KiB씩 올리며 **5번 모두 통과하는 최소값**을 결과로 한다. 두 번 돌려 모든 값이 같았다.
+  - 클로저는 결과를 참조로 `black_box`에 넘긴다. 1차는 값으로 넘겨 결과가 한 번 더 복사됐다.
+  - **`-np` 연산:** 공개 함수를 `black_box`로 감춘 함수 포인터로 부른다. 진입 함수가 호출자에 인라인될 수 없다. 다른 크레이트, `dyn`, 다른 최적화에서 호출자가 받는 프레임이다. C는 FFI라 늘 인라인되지 않는다.
+  - 키 생성은 세 공개 경로를 잰다: `hazmat::keypair_derand`(C `crypto_kem_keypair_derand`), `KeyInit::new`(C는 같은 재유도 규칙의 조합 함수), `Generate::try_generate_from_rng`(같은 64바이트를 재생하는 RNG. C는 `keypair_derand`와 같은 코드).
 
-| 파라미터 | 연산 | C | Rust (직접) | 기준 2 × max(C, 16) | 판정 | 참고: Rust (어댑터 경로) |
-|---|---|---|---|---|---|---|
-| 768 | 키 생성 (`keypair_derand`) | ≤ 16 | 39 | 32 | **미달** | 59 |
-| 768 | 키 생성 (`KeyInit`) | ≤ 16 | 31 | 32 | 충족 (경계) | — |
-| 768 | 캡슐화 | ≤ 16 | ≤ 16 | 32 | 충족 | 43 |
-| 768 | 역캡슐화 | ≤ 16 | ≤ 16 | 32 | 충족 | 47 |
-| 864 | 키 생성 (`keypair_derand`) | ≤ 16 | 43 | 32 | **미달** | 67 |
-| 864 | 키 생성 (`KeyInit`) | ≤ 16 | 35 | 32 | **미달** | — |
-| 864 | 캡슐화 | ≤ 16 | ≤ 16 | 32 | 충족 | 47 |
-| 864 | 역캡슐화 | ≤ 16 | ≤ 16 | 32 | 충족 | 51 |
-| 1152 | 키 생성 (`keypair_derand`) | ≤ 16 | 59 | 32 | **미달** | 87 |
-| 1152 | 키 생성 (`KeyInit`) | ≤ 16 | 43 | 32 | **미달** | — |
-| 1152 | 캡슐화 | ≤ 16 | 27 | 32 | 충족 | 59 |
-| 1152 | 역캡슐화 | 31 | 31 | 62 | 충족 | 67 |
+### 7.1 기본 release (opt-level 3) — 기준 적용
 
-- 어댑터 경로 값은 실행기 `call_p`의 프레임이 더해진 참고값이다. C의 어댑터 경로는 직접 경로와 같았다.
-- `keypair_derand`는 `(DecapsulationKey, EncapsulationKey)`를 값으로 돌려준다. 1152에서 반환값만 약 7 KiB다 (시드 64 + 확장 키 3,488 + 공개키 1,728 × 2). 나머지는 키 생성 중의 다항식 임시값(1152에서 다항식 하나 2,304 B)이다. 어디를 줄일지는 구현 창이 정한다.
+| 파라미터 | 연산 | C | Rust | Rust `-np` (인라인 안 됨) | Rust, LTO fat / `-np` | 기준 2 × max(C, 16) | 판정 |
+|---|---|---|---|---|---|---|---|
+| 768 | 모든 연산 (키 생성 3경로, 캡슐화, 역캡슐화) | ≤ 16 | ≤ 16 | ≤ 16 | ≤ 16 / ≤ 16 | 32 | 충족 |
+| 864 | 키 생성 `keypair_derand` | ≤ 16 | 26 | 26 | ≤ 16 / 26 | 32 | 충족 |
+| 864 | 키 생성 `KeyInit`, `Generate` | ≤ 16 | ≤ 16 | ≤ 16 | ≤ 16 / ≤ 16 | 32 | 충족 |
+| 864 | 캡슐화, 역캡슐화 | ≤ 16 | ≤ 16 | ≤ 16 | ≤ 16 / ≤ 16 | 32 | 충족 |
+| 1152 | 키 생성 `keypair_derand` | ≤ 16 | 32 | 32 | 27 / 32 | 32 | 충족 (여유 없음) |
+| 1152 | 키 생성 `KeyInit` | ≤ 16 | ≤ 16 | ≤ 16 | ≤ 16 / ≤ 16 | 32 | 충족 |
+| 1152 | 키 생성 `Generate` | ≤ 16 | 29 | 29 | 29 / 29 | 32 | 충족 |
+| 1152 | 캡슐화 | ≤ 16 | ≤ 16 | ≤ 16 | ≤ 16 / ≤ 16 | 32 | 충족 |
+| 1152 | 역캡슐화 | 28 | 30 | 30 | 30 / 30 | 56 | 충족 |
+
+인라인 여부 (메인 창 R-1 질문):
+
+- **인라인과 무관하게 32 KiB 이하:** 세 파라미터의 모든 공개 경로. `-np`(진입 함수가 인라인될 수 없음)에서도 같은 값이다.
+- **인라인에 기대는 값:** 1152 `keypair_derand`의 27 KiB는 LTO로 호출자에 인라인될 때만이다. 인라인되지 않으면 32 KiB로, 기준과 같다. 864 `keypair_derand`도 LTO 인라인 때만 ≤ 16이고 아니면 26이다. LTO 없는 기본 release에서는 크레이트 밖 호출자에 인라인되지 않았다 (직접 호출과 `-np`가 같은 값).
+- 구현 창이 적은 "인라인되지 않으면 약 39 KiB"(`4-intervention-log.md` 9.3)는 1차 측정 클로저가 결과를 값으로 한 번 더 복사한 몫을 포함한 값으로 보인다. 결과를 참조로 넘기는 2차 클로저에서는 함수 포인터로 불러도 32 KiB다.
+- 1152 `keypair_derand`는 여유가 없다. 반환값 `(DecapsulationKey, EncapsulationKey)`만 약 7 KiB다 (시드 64 + 확장 키 3,488 + 공개키 1,728 × 2). 공개 API(`KeyInit`, `Generate`)는 공개키를 따로 돌려주지 않아 더 작다.
+
+### 7.2 다른 최적화 수준 — 참고값 (ADR-0017 V-5)
+
+Rust만 바꿨다 (`CARGO_PROFILE_RELEASE_OPT_LEVEL`). C는 늘 `-O3`이다. 모든 값에서 직접 호출과 `-np`가 같았다. 32 KiB를 넘는 값은 굵게 적었다.
+
+| 파라미터 | 연산 | opt-level s | z | 1 |
+|---|---|---|---|---|
+| 768 | 키 생성 `keypair_derand` | 27 | 28 | 28 |
+| 768 | 키 생성 `KeyInit` / `Generate` | ≤ 16 / ≤ 16 | ≤ 16 / ≤ 16 | ≤ 16 / 26 |
+| 768 | 캡슐화 / 역캡슐화 | ≤ 16 / ≤ 16 | ≤ 16 / ≤ 16 | ≤ 16 / ≤ 16 |
+| 864 | 키 생성 `keypair_derand` | 29 | 31 | 30 |
+| 864 | 키 생성 `KeyInit` / `Generate` | 26 / 27 | ≤ 16 / ≤ 16 | 27 / 28 |
+| 864 | 캡슐화 / 역캡슐화 | ≤ 16 / ≤ 16 | ≤ 16 / 26 | ≤ 16 / 25 |
+| 1152 | 키 생성 `keypair_derand` | **37** | **40** | **38** |
+| 1152 | 키 생성 `KeyInit` / `Generate` | 32 / **34** | 29 / 29 | **33** / **35** |
+| 1152 | 캡슐화 / 역캡슐화 | ≤ 16 / 31 | 26 / 33 | ≤ 16 / 31 |
+
+- 1152 역캡슐화의 기준은 56 KiB라 어느 수준에서도 안이다. 넘는 것은 1152 키 생성뿐이다.
+- 크레이트 안의 인라인(작업 다항식 프레임과 반환값 복사가 합쳐지는지)이 최적화 수준에 따라 달라진 결과다. 크기 최적화 빌드의 사용자에게 알릴지는 메인 창이 정한다 (9.3절).
+
+### 7.3 참고: 어댑터 경로와 1차
+
+| 파라미터 | Rust 어댑터 경로 (2차): 키 생성 / 캡슐화 / 역캡슐화 | 1차 직접 경로: `keypair_derand` / `KeyInit` / 캡슐화 / 역캡슐화 |
+|---|---|---|
+| 768 | 43 / 40 / 46 | 39 / 31 / ≤ 16 / ≤ 16 |
+| 864 | 48 / 45 / 51 | 43 / 35 / ≤ 16 / ≤ 16 |
+| 1152 | 61 / 57 / 66 | 59 / 43 / 27 / 31 |
+
+- 어댑터 경로는 실행기 `call_p`의 프레임(입력 해석, 출력 `Vec`)이 더해진 값이다. C의 어댑터 경로는 직접 경로와 같다 (1152 역캡슐화 29, 나머지 ≤ 16).
+- 1차 값은 4 KiB 이분 탐색 한 번, 결과를 값으로 복사한 클로저다.
 - 호스트 값이라 thumbv7em과 다르다.
 
 ## 8. 성능
 
-**기준(방법론 1.8: C 대비 +10% 이내) 충족. C의 0.77~1.02배다.**
+**기준(방법론 1.8: C 대비 +10% 이내) 충족. 2차는 C의 0.78~1.05배다** (1차 0.77~1.02배).
 
 - `ntrup-verify bench --iters 500 --rounds 5`, WSL x86_64. 1회 평균 µs, 라운드 5개 중 최소다.
 - 두 대상 모두 같은 `Target` 경로를 지난다 (입력 해석·출력 복사 포함).
 - 연산: 키 생성 `kem_keypair_derand`, 캡슐화 `kem_enc_derand`, 역캡슐화 `kem_dec`.
 - C는 gcc `-O3`(cc 크레이트 기본, `-march` 없음), Rust는 release(기본 target-cpu)다. 다른 작업이 없을 때 두 번 돌렸다.
 
-| 파라미터 | 연산 | C | Rust | 비율 (두 번째) | 비율 (첫 번째) |
-|---|---|---|---|---|---|
-| 768 | 키 생성 | 50.9 | 51.8 | 1.02 | 0.86 |
-| 768 | 캡슐화 | 33.2 | 25.5 | 0.77 | 1.02 |
-| 768 | 역캡슐화 | 33.6 | 32.4 | 0.96 | 0.99 |
-| 864 | 키 생성 | 65.2 | 54.2 | 0.83 | 0.83 |
-| 864 | 캡슐화 | 29.3 | 25.3 | 0.87 | 0.86 |
-| 864 | 역캡슐화 | 35.0 | 30.6 | 0.88 | 0.90 |
-| 1152 | 키 생성 | 69.8 | 66.3 | 0.95 | 0.92 |
-| 1152 | 캡슐화 | 36.5 | 32.5 | 0.89 | 1.01 |
-| 1152 | 역캡슐화 | 37.8 | 37.3 | 0.99 | 0.96 |
+| 파라미터 | 연산 | C (2차, 두 번째) | Rust (2차, 두 번째) | 비율 (2차, 두 번째) | 비율 (2차, 첫 번째) | 비율 (1차, 두 번) |
+|---|---|---|---|---|---|---|
+| 768 | 키 생성 | 39.0 | 36.6 | 0.94 | 0.94 | 1.02 / 0.86 |
+| 768 | 캡슐화 | 20.3 | 19.0 | 0.94 | 0.91 | 0.77 / 1.02 |
+| 768 | 역캡슐화 | 26.0 | 27.3 | 1.05 | 1.02 | 0.96 / 0.99 |
+| 864 | 키 생성 | 60.2 | 46.8 | 0.78 | 0.80 | 0.83 / 0.83 |
+| 864 | 캡슐화 | 26.8 | 22.5 | 0.84 | 0.82 | 0.87 / 0.86 |
+| 864 | 역캡슐화 | 31.9 | 27.9 | 0.87 | 0.87 | 0.88 / 0.90 |
+| 1152 | 키 생성 | 54.9 | 51.8 | 0.94 | 0.93 | 0.95 / 0.92 |
+| 1152 | 캡슐화 | 31.9 | 29.3 | 0.92 | 0.92 | 0.89 / 1.01 |
+| 1152 | 역캡슐화 | 36.4 | 36.3 | 1.00 | 0.99 | 0.99 / 0.96 |
 
-- 같은 연산의 두 실행 차이는 최대 ±25%다 (768 캡슐화의 C 값 27.1 / 33.2 µs). 가장 나쁜 비율(1.02)도 기준 안이다. 2차 검증에서 라운드를 늘려 다시 잰다.
+- 2차의 두 실행 차이는 비율로 ±0.03 안이다. 키 생성은 2차 작업 뒤에도 1차와 같은 범위다.
+- 가장 나쁜 비율은 768 역캡슐화 1.05로 기준 안이다. 역캡슐화 코드는 2차에서 바뀌지 않았다 (`#[inline(never)]` 3곳만).
 
 ## 9. 메인 창에 올릴 목록
 
@@ -244,22 +303,23 @@ cargo-mutants 27.1.0, WSL, `-p ntru-plus`, `--profile mutants`(dev, opt-level 1)
 
 | 번호 | 내용 | 상태 |
 |---|---|---|
-| S-1 | 스택: 키 생성 31~59 KiB > 32 KiB (7절) | ADR-0017 V-4: 구현 창 2차 작업 |
+| S-1 | 스택: 키 생성 31~59 KiB > 32 KiB (7절) | 해결: 2차 작업(969ef1d) 뒤 최대 32 KiB (7.1절) |
 | S-2 | 퍼징: 대상별 24시간 목표 중 1시간 | v0.1 전 최소 충족. 24시간은 2차 구현으로 (4.1절) |
 
 ### 9.2 구현 문제 (`crates/`는 고치지 않았다)
 
 | 번호 | 내용 | 제안 |
 |---|---|---|
-| I-1 | 키 생성 스택이 기준을 넘음 (S-1) | 구현 창이 줄인다. 출력과 ADR-0015의 상수 시간·소거 규칙은 그대로 |
+| I-1 | 키 생성 스택이 기준을 넘음 (S-1) | 해결 (969ef1d). 출력 그대로 (baseline 차이 0), 상수 시간·소거 검토 통과 (6절) |
 
 ### 9.3 결정 요청
 
 | 번호 | 결정할 것 | 상태 |
 |---|---|---|
 | V-1~V-4 | C 코드 받기, 상수 시간 범위, 말뭉치, 스택 | ADR-0017에서 결정 (2026-12-11) |
-| R-1 | C 등급 6묶음의 사람 검토 (`4-intervention-log.md` 4절) | 메인 창 결정 대기 |
-| E-5 | 5단계 통과와 `ntru-plus/stage-5` 태그 | 2차 검증, 24시간 퍼징, R-1 검토 뒤 |
+| V-5 | 스택 기준을 다른 최적화 수준에도 적용하는지 | ADR-0017: 기본 release만 (2026-12-11). 크기 최적화 빌드에서 1152 키 생성이 33~40 KiB라는 점(7.2절)을 크레이트 문서에 적을지는 메인 창이 정한다 |
+| R-1 | C 등급 6묶음의 사람 검토 (`4-intervention-log.md` 4절). 1152 `keypair_derand` 스택의 인라인 의존 여부는 7.1절 | 메인 창 결정 대기 |
+| E-5 | 5단계 통과와 `ntru-plus/stage-5` 태그 | 24시간 퍼징(4.1절), R-1 검토 뒤 |
 
 ## 10. 재현
 
@@ -269,7 +329,9 @@ cargo build --release -p ntru-plus-tests --features rust-impl
 target/release/ntrup-verify check --baseline ../baseline/ntru-plus --target rust --acc-max 30000
 cargo test --release -p ntru-plus-tests --features rust-impl     # T1·T3~T5, mutation_quick, static_api
 target/release/ntrup-verify diff --a c --b rust --seconds 3600 --seed 20261210
-target/release/ntrup-verify stack                                # 직접 경로. --ops keygen-seed, --path adapter
+target/release/ntrup-verify stack --ops none,keygen,keygen-np,keygen-seed,keygen-seed-np,keygen-rng,keygen-rng-np,encaps,encaps-np,decaps,decaps-np
+                                                                 # 직접 경로, 5번 통과 (--reps). --path adapter
+CARGO_PROFILE_RELEASE_OPT_LEVEL=s cargo build --release -p ntru-plus-tests --features rust-impl   # 7.2절 (s, z, 1; LTO는 CARGO_PROFILE_RELEASE_LTO=fat)
 target/release/ntrup-verify bench --iters 500 --rounds 5
 bash scripts/ntru-plus-rust-cov.sh                               # nightly. Rust 커버리지
 # verify/fuzz-ntru-plus/ 에서 (nightly, README.md)
@@ -286,7 +348,7 @@ cargo +nightly fuzz run --fuzz-dir . kem_dec corpus/kem_dec -- -max_total_time=3
 - [x] `verify/fuzz-ntru-plus/`: cargo-fuzz 대상 4개, 최소화한 말뭉치, `README.md`
 - [x] `verify/scripts/ntru-plus-fetch-ref.sh`, `ntru-plus-rust-cov.sh`
 - [x] ADR-0017
-- [ ] 2차 검증 (구현 2차 작업 뒤)
+- [x] 2차 검증 (969ef1d)
 - [ ] 24시간 퍼징 결과 (4.1절)
 - [ ] 메인 창 승인과 태그
 
@@ -296,11 +358,11 @@ cargo +nightly fuzz run --fuzz-dir . kem_dec corpus/kem_dec -- -max_total_time=3
 |---|---|---|
 | T1~T5 차이 0 | 예 | 2절 |
 | T6 panic 0 | 예 | 2절, 4절 |
-| T7 차이 0 | 예 (1시간) | 4절 |
+| T7 차이 0 | 예 (1차 1시간, 2차 30분) | 4절 |
 | T8 검토 | 예 | 6절 |
 | 강도 기준 (커버리지, 변이, 퍼징 최소 1시간) | 예 | 5절 |
 | 성능 (+10% 이내) | 예 | 8절 |
-| 스택 (2 × max(C, 16 KiB)) | **아니오** (키 생성) | 7절 |
+| 스택 (2 × max(C, 16 KiB), 기본 release) | 예 (2차. 1차는 키 생성 미달) | 7절 |
 | 원본과 다른 점 정리 | 예 | 3절 |
 | baseline 변경 없음 | 예 | 실행마다 `sha256sum -c` |
 | 24시간 퍼징 | 아니오 (대기) | 4.1절 |
