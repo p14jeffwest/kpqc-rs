@@ -364,6 +364,8 @@ fn gen_secret<P: ParameterSet>(a: &mut Poly<P>, inv: &mut Poly<P>, coins: &[u8; 
 
 /// `f` and `f^-1` from `coins_f`. C: `kem.c` `genf_derand`.
 ///
+/// The returned polynomials are secret: the caller must zeroize them after use.
+///
 /// # Errors
 /// [`NotInvertible`] if `f` is not invertible.
 pub fn genf_derand<P: ParameterSet>(coins: &[u8; 32]) -> Result<(Poly<P>, Poly<P>), NotInvertible> {
@@ -373,6 +375,8 @@ pub fn genf_derand<P: ParameterSet>(coins: &[u8; 32]) -> Result<(Poly<P>, Poly<P
 }
 
 /// `g` and `g^-1` from `coins_g`. C: `kem.c` `geng_derand`.
+///
+/// The returned polynomials are secret: the caller must zeroize them after use.
 ///
 /// # Errors
 /// [`NotInvertible`] if `g` is not invertible.
@@ -426,13 +430,12 @@ impl<P: ParameterSet> Coins<P> for RederiveCoins {
 
 /// [`Generate`]: draws 32 bytes into the seed half until the polynomial is invertible
 /// (C `crypto_kem_keypair` loop), so the accepted draws are the seed.
-struct DrawCoins<'a, R: ?Sized>(&'a mut R, &'a mut [u8]);
+struct DrawCoins<'a, R: ?Sized>(&'a mut R, &'a mut [u8; 32], &'a mut [u8; 32]);
 
 impl<P: ParameterSet, R: TryCryptoRng + ?Sized> Coins<P> for DrawCoins<'_, R> {
     type Error = R::Error;
     fn next(&mut self, a: &mut Poly<P>, inv: &mut Poly<P>, plus_one: bool) -> Result<(), R::Error> {
-        let half = if plus_one { &mut self.1[..32] } else { &mut self.1[32..] };
-        let coins: &mut [u8; 32] = half.try_into().expect("32-byte seed half");
+        let coins = if plus_one { &mut *self.1 } else { &mut *self.2 };
         loop {
             self.0.try_fill_bytes(coins)?;
             if gen_secret::<P>(a, inv, coins, plus_one) == 0 {
@@ -574,10 +577,12 @@ impl<P: ParameterSet> Generate for DecapsulationKey<P> {
         // key is dropped (zeroized).
         let mut r = Ok(Self::empty(Array::default()));
         if let Ok(dk) = &mut r {
-            let mut seed = Array::<u8, SeedSize>::default();
-            let res = dk.fill(&mut DrawCoins(rng, &mut seed));
-            dk.seed = seed;
-            seed.zeroize();
+            let mut cf = [0u8; 32];
+            let mut cg = [0u8; 32];
+            let res = dk.fill(&mut DrawCoins(rng, &mut cf, &mut cg));
+            dk.seed = seed_of(&cf, &cg);
+            cf.zeroize();
+            cg.zeroize();
             if let Err(e) = res {
                 r = Err(e);
             }

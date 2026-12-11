@@ -78,7 +78,7 @@
 
 | 번호 | 내용 | 선택지 | 지금 상태 |
 |---|---|---|---|
-| R-1 | **C 등급 6묶음에 사람이 개입하지 않았다.** 설계는 Jeff 검토 대상이다. 검토 순서 제안: `kem::decapsulate_c` → `sotp::poly_sotp_decode`(이진 검사) → `ntt::baseinv3/4`, `poly_baseinv` → `poly::poly_crepmod3` → `reduce::fqinv` → `ct.rs` | (a) Jeff가 검토하고 이 표의 "수행"을 고친다, (b) SMAUG-T R-1의 결론을 따른다 | 결정 대기. 코드는 그대로 |
+| R-1 | **C 등급 6묶음에 사람이 개입하지 않았다.** 설계는 Jeff 검토 대상이다. 검토 순서 제안: `kem::decapsulate_c` → `sotp::poly_sotp_decode`(이진 검사) → `ntt::baseinv3/4`, `poly_baseinv` → `poly::poly_crepmod3` → `reduce::fqinv` → `ct.rs` | (a) Jeff가 검토하고 이 표의 "수행"을 고친다, (b) SMAUG-T R-1의 결론을 따른다 | **완료 (a), 2026-12-11.** Jeff 검토, 이견 없음 (11절) |
 | R-2 | **검증 어댑터 연결.** `verify/ntru-plus-tests`의 연결(3-test-design 9절)은 검증 창이 한다. 구현 창의 어댑터 전체판이 공유 노트 폴더에 있다. 실행기 `target()`에 `"rust"` 갈래도 필요하다 | (a) 검증 창이 5절 표를 보고 직접 쓴다, (b) 전체판을 참고한다 | 검증 창 판단 |
 | R-3 | 성능(C 대비 +10%)과 스택은 재지 않았다 | 5단계에서 잼. 못 미치면 파라미터별 특수화 재검토 (ADR-0015 5) | 5단계 |
 
@@ -207,3 +207,38 @@
 
 - 실패 없음. `failures/`에 기록할 것이 없다. 처음 고친 판(작업 다항식 4개)은 `keypair_derand`가 31/35/43 KiB로 아직 넘었다. 결과를 값으로 옮기는 복사가 원인이라 위처럼 바꿨다.
 - 사람은 코드에 개입하지 않았다. Jeff 결정이 필요한 새 항목은 없다.
+
+## 10. R-1 사전 검토 반영 (2026-12-11)
+
+메인 창이 969ef1d를 R-1로 미리 검토해 작은 수정 3가지를 냈고, Jeff가 승인했다 ("네, 권장대로"). 출력은 바뀌지 않는다.
+
+1. **`kem::DrawCoins`의 `expect` 제거.** 공통설계의 "시험 밖 코드에 panic 없음" 규칙 때문이다. 시드 반쪽을 `[u8; 32]` 두 개로 받아 바뀔 수 없는 변환이 없다. `Generate`는 두 반쪽을 `seed_of`로 시드에 넣고 임시값을 지운다. `src/`에는 이제 시험 밖 `expect`/`unwrap`이 없다.
+2. **`genf_derand`, `geng_derand` 문서.** 돌려주는 다항식은 비밀이니 호출자가 지워야 한다는 줄을 더했다.
+3. **README "Stack use" 절.** 기본 release에서는 모든 공개 연산이 32 KiB 이하다. NTRU+1152 키 생성은 크기 최적화 빌드(opt-level s, z, 1)에서 40 KiB까지 쓴다 (5-conversion-certificate 7.2절, ADR-0017 V-5).
+
+확인 (5b157d6 위로 rebase한 뒤):
+
+| 확인 | 결과 |
+|---|---|
+| `cargo test -p ntru-plus` (KAT 300, release·hazmat), 워크스페이스 `cargo test` | 모두 통과 |
+| `cargo clippy --all-targets -- -D warnings`, `-p ntru-plus --features hazmat,getrandom` | 경고 0 |
+| rustc 1.87 thumbv7em no_std (기본·hazmat × debug·release), `cargo doc` (`-D warnings`) | 통과 |
+| `ntrup-verify check --target rust` | release (ACC 30,000)·debug (ACC 1,000) 모두 통과 157,676, 실패 0, 미지원 0, panic 0. 실행기 `cargo test` (C 있음·없음) 통과. 스택 도구 값은 증명서 2차와 같다 (1152 키 생성 32, 인라인되지 않는 경로) |
+| baseline 잠금 | 실행 전후 `sha256sum -c SHA256SUMS` OK |
+
+## 11. R-1 검토 결과 (2026-12-11, Jeff)
+
+4절 R-1에 따라 Jeff가 C 등급 6묶음을 2차 구현(커밋 969ef1d) 기준으로 검토했다.
+
+| 대상 | 위치 |
+|---|---|
+| 역캡슐화 | `kem.rs` `decapsulate_c` |
+| SOTP 복호 (이진 검사) | `sotp.rs` `poly_sotp_decode` |
+| 블록 역원 | `ntt.rs` `baseinv3`, `baseinv4`, `poly_baseinv` |
+| 중심 mod 3 | `poly.rs` `poly_crepmod3` |
+| 역원 (Fermat) | `reduce.rs` `fqinv` |
+| 값 장벽 | `ct.rs` |
+
+- 메인 창이 먼저 사전 검토했다. 상수 시간 문제는 없었다. 작은 지적 3가지(`DrawCoins`의 `expect`, hazmat 소거 안내, README 스택 줄)는 10절에서 고쳤다.
+- **결과: 로직에 이견 없음.** 위 함수들의 코드 변경은 없다.
+- 그래서 위 함수들의 "수행"은 "AI 작성 + 도구 검증 + Jeff 검토"다.
