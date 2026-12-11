@@ -37,6 +37,6 @@
 
 ## 외부 알림
 
-- NTRU+ 팀: GitHub issue(github.com/ntruplus/ntruplus)로 알린다 (Jeff 결정, 2026-12-10). 초안은 `../upstream-notice-draft.md`, 올리는 것은 Jeff. 알릴 내용: 명세 표지 해시가 가리키는 패키지가 2026-07-10 명세 6.3.1절을 따르지 않는다. 그리고 패키지와 표지 해시를 갱신해 달라고 제안한다. 원본 `main`에서는 이미 고쳐졌으므로 급하지 않다.
+- NTRU+ 팀: GitHub issue로 알린다 (Jeff 결정, 2026-12-10). 올린 곳은 github.com/ntruplus/reference이다. 처음 계획은 개발 저장소 github.com/ntruplus/ntruplus였다. 그러나 결함은 표지 해시가 가리키는 zip 패키지에만 있고, 그 패키지를 두는 곳이 `reference`이다. `ntruplus` `main` `0c64867`(2026-11-05)은 Reference, Optimized, AVX2, AArch64 구현 모두 `poly_frombytes`가 실패를 반환하고 `kem.c`가 pk, ct, sk를 거부한다 (2026-12-11 확인). 초안은 `../upstream-notice-draft.md`, 올리는 것은 Jeff. 알릴 내용: 명세 표지 해시가 가리키는 패키지가 2026-07-10 명세 6.3.1절을 따르지 않는다. 그리고 패키지와 표지 해시를 갱신해 달라고 제안한다. 원본 `main`에서는 이미 고쳐졌으므로 급하지 않다.
 - 한성대 구현팀: 알리지 않는다 (Jeff 결정, 2026-12-10). 한성대 구현은 v2.2.1을 따르고, 이 검사는 그 뒤 개정(2026-07-10 명세)에서 생겼다. 개정 전 판을 따르는 구현에 검사가 없는 것은 그 구현의 결함이 아니다.
 - 보냄: 2026-12-10, https://github.com/ntruplus/reference/issues/1 (Jeff). 회신은 `../upstream-notice-draft.md`의 "기록"에 적는다.
