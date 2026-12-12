@@ -1,0 +1,37 @@
+# NTRU+ baseline (C main 0c64867, ADR-0014). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/ntru-plus-tests (ntrup-verify gen). Format: src/baseline.rs
+suite T4
+param 864
+func kem_dec
+form digest
+cases 28
+inputs-sha256 4ea2a22e6b5f68c182f950dfefce47fe231b801c48f084e5e472b4b844d6f201
+outputs-sha256 9f8d45f56a987e6a4a359e4cf2fb59ca46a3ca565ffc3b4fa2ac6b04a9bfc9b1
+valid 2e595b4f3857f377
+ct-one@0=3457 1a7dfdeaffeedac4
+ct-one@0=4095 1a7dfdeaffeedac4
+ct-one@1=3457 1a7dfdeaffeedac4
+ct-one@1=4095 1a7dfdeaffeedac4
+ct-one@432=3457 1a7dfdeaffeedac4
+ct-one@432=4095 1a7dfdeaffeedac4
+ct-one@863=3457 1a7dfdeaffeedac4
+ct-one@863=4095 1a7dfdeaffeedac4
+ct-00 1a7dfdeaffeedac4
+ct-ff 1a7dfdeaffeedac4
+ct-all-q-1 1a7dfdeaffeedac4
+ct-random0 1a7dfdeaffeedac4
+ct-random1 1a7dfdeaffeedac4
+ct-random2 1a7dfdeaffeedac4
+ct-random3 1a7dfdeaffeedac4
+ct-random4 1a7dfdeaffeedac4
+ct-random5 1a7dfdeaffeedac4
+ct-random6 1a7dfdeaffeedac4
+ct-random7 1a7dfdeaffeedac4
+ct-random8 1a7dfdeaffeedac4
+ct-random9 1a7dfdeaffeedac4
+ct-random10 1a7dfdeaffeedac4
+ct-random11 1a7dfdeaffeedac4
+ct-random12 1a7dfdeaffeedac4
+ct-random13 1a7dfdeaffeedac4
+ct-random14 1a7dfdeaffeedac4
+ct-random15 1a7dfdeaffeedac4

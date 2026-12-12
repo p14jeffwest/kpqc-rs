@@ -3,7 +3,8 @@
 
 모드마다 같은 원본 파일이 따로 컴파일되므로, 한 줄(분기)이 어느 모드에서든 실행되면
 실행된 것으로 센다 (모드에 없는 #if 블록은 실행 가능한 줄이 아니다).
-사용: gcov-summary.py <gcov 폴더>
+사용: gcov-summary.py <gcov 폴더> [원본 경로 필터]
+필터를 주면 (NTRU+: "Reference_Implementation/") 필터 뒤의 상대 경로로 모은다 (매개변수마다 poly.c가 다르다).
 """
 import os
 import re
@@ -11,6 +12,7 @@ import sys
 from collections import defaultdict
 
 root = sys.argv[1]
+filt = sys.argv[2] if len(sys.argv) > 2 else None
 lines = defaultdict(dict)     # 파일 -> 줄 -> 실행됨
 branches = defaultdict(dict)  # 파일 -> (줄, 번호) -> 실행됨
 
@@ -26,9 +28,12 @@ for dirpath, _, files in os.walk(root):
                 if src is None:
                     m = re.match(r"\s*-:\s*0:Source:(.*)", raw)
                     if m:
-                        src = os.path.basename(m.group(1).strip())
-                        if "reference_implementation/src" not in m.group(1):
-                            src = None
+                        path = m.group(1).strip()
+                        if filt is not None:
+                            src = path.split(filt, 1)[1] if filt in path else None
+                        else:
+                            src = os.path.basename(path) if "reference_implementation/src" in path else None
+                        if src is None:
                             break
                     continue
                 m = re.match(r"\s*([^:]+):\s*(\d+):", raw)

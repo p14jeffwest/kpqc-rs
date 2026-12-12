@@ -1,0 +1,18 @@
+# NTRU+ baseline (C main 0c64867, ADR-0014). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/ntru-plus-tests (ntrup-verify gen). Format: src/baseline.rs
+suite T5
+param 1152
+func poly_baseinv
+form digest
+cases 9
+inputs-sha256 521fdbdb6c31b637fd779aa177ff31a2bcfa644a3ae53a989d510d4aebee0df7
+outputs-sha256 f56a554f9af521afd28317badbf411fea0fa0501896f1cb2c80bceab22cb4702
+f-good 868627e7a645ac4e
+f-bad0 4bf5122f344554c5
+f-bad1 4bf5122f344554c5
+f-bad2 4bf5122f344554c5
+f-bad3 4bf5122f344554c5
+g-bad0 4bf5122f344554c5
+g-bad1 4bf5122f344554c5
+g-bad2 4bf5122f344554c5
+g-bad3 4bf5122f344554c5
