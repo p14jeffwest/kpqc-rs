@@ -1,8 +1,8 @@
 # NTRU+ Stage 5: Conversion Certificate
 
 - 작성: 2026-12-11 (검증 창). 1차 검증(cb7b51b), 2차 검증(969ef1d)
-- 상태: 초안. 2차 검증 끝, 24시간 퍼징 결과 대기 (4.1절), 메인 창 R-1 검토 대기
-- 대상: `crates/ntru-plus` 커밋 969ef1d (4단계 2차 작업: 키 생성 스택, `4-intervention-log.md` 9절). 1차는 cb7b51b (태그 `ntru-plus/stage-4`)
+- 상태: 초안. 2차 검증 끝, 24시간 퍼징 끝 (4.1절), 최종 커밋 39994bb 확인 (4.2절). 메인 창 승인 대기
+- 대상: `crates/ntru-plus` 커밋 969ef1d (4단계 2차 작업: 키 생성 스택, `4-intervention-log.md` 9절). 최종 커밋 39994bb는 `Generate`의 시드 분할과 문서만 다르다 (4.2절). 1차는 cb7b51b (태그 `ntru-plus/stage-4`)
 - 기준: `3-test-design.md` (T1~T8, 강도 기준), baseline `baseline/ntru-plus/SHA256SUMS` (변경 없음), ADR-0014~0017, 공통 품질 기준 (ADR-0010 E-1 스택, 방법론 1.8 성능)
 
 ## 설명
@@ -13,7 +13,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ## 1. 결론
 
-**2차 검증 (969ef1d): 모든 기준을 충족한다. 24시간 퍼징 결과(4.1절)와 메인 창 R-1 검토가 남았다.**
+**2차 검증 (969ef1d): 모든 기준을 충족한다. 24시간 퍼징(4개 대상, 1억 3,681만 회)도 충돌·차이 0이다. 최종 커밋 39994bb에서도 같은 결과를 확인했다 (4.2절).**
 
 - **C와 같다.**
   - KAT 300/300, baseline T2~T5 157,676건, 누적 시험(ACC) 30,000회까지 모두 일치한다.
@@ -104,17 +104,44 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ### 4.1 24시간 퍼징
 
-ADR-0017 V-4에 따라 2차 구현 커밋(969ef1d)으로 돌린다. 메인 창이 Jeff의 Linux 노트북에서 돌리고 결과를 넘겨 준다. 방법은 `verify/fuzz-ntru-plus/README.md`에 있다.
+**대상마다 24시간, 합계 136,806,886회. 충돌·차이·타임아웃·메모리 초과·누수 0.** ADR-0017 V-4에 따라 2차 구현 커밋(969ef1d)으로 돌렸다. 메인 창이 Jeff의 Linux 노트북에서 돌리고 결과를 넘겨 주었다 (2026-12-12). 방법은 `verify/fuzz-ntru-plus/README.md`에 있다.
 
-| 대상 | 실행 수 (초당) | 충돌·차이 | 최대 RSS | 비고 |
-|---|---|---|---|---|
-| `kem_dec` | (대기) | | | |
-| `kem_enc` | (대기) | | | |
-| `keygen` | (대기) | | | |
-| `unpack` | (대기) | | | |
+| 대상 | 실행 수 (초당) | 충돌·차이 | 끝의 `cov` / `ft` | 말뭉치 | 최대 RSS |
+|---|---|---|---|---|---|
+| `kem_dec` | 17,144,136 (198/s) | 0 | 3,972 / 7,253 | 80 | 468 MB |
+| `kem_enc` | 23,219,731 (268/s) | 0 | 2,490 / 3,640 | 43 | 451 MB |
+| `keygen` | 46,385,464 (536/s) | 0 | 2,095 / 4,201 | 72 | 448 MB |
+| `unpack` | 50,057,555 (579/s) | 0 | 2,235 / 3,880 | 88 | 419 MB |
 
-- 대상 커밋, 기계(CPU, OS), 툴체인(`rustc +nightly`, `cargo fuzz`, `cc`), 시작·끝 시각: (대기)
-- `artifacts/` 확인: (대기)
+- 대상 커밋: 969ef1d. dev `ntru-plus`의 git bundle로 만든 깨끗한 체크아웃에서 돌렸다.
+- C 참조 코드: `verify/scripts/ntru-plus-fetch-ref.sh`로 받은 `0c64867`. 57개 파일이 `baseline/ntru-plus/ref-sources.sha256`과 일치.
+- 기계: Ubuntu 24.04, 4코어, 15 GB. 툴체인: rustc 1.102.0-nightly (3839a756d 2026-12-08), cargo-fuzz 0.13.2, cc 13.3.0.
+- 실행: 네 대상 동시, `-max_total_time=86400 -print_funcs=0 -print_final_stats=1`. 시작 말뭉치는 커밋된 `corpus/<대상>`의 복사본이다 (커밋된 말뭉치는 바뀌지 않음).
+- 시작 2026-12-11 12:02:23 KST, 끝 2026-12-12 12:02 KST경. 네 대상 모두 86,401초 뒤 종료 코드 0.
+- `artifacts/`는 비어 있다. 로그에서 leak, out-of-memory, timeout, deadly, panicked를 찾아 0건이다.
+
+### 4.2 퍼징한 커밋과 최종 커밋
+
+최종 커밋은 39994bb다 (dev `ntru-plus`, 2026-12-12). 969ef1d 뒤의 두 커밋은 **`Generate`의 시드 분할과 문서만** 바꿨다.
+
+| 커밋 | 바뀐 것 |
+|---|---|
+| c16e880 (R-1 수정) | `kem.rs` `DrawCoins`가 시드를 64바이트 조각 하나 대신 `[u8; 32]` 두 개로 받는다 (`expect` 제거). `Generate`는 두 반쪽을 `seed_of`로 합쳐 시드로 두고 둘 다 지운다. `genf_derand`·`geng_derand` 문서에 소거 책임 한 줄. `README.md`에 스택 절 |
+| 39994bb | BUG-NTRU-001 문서 한 줄 (코드 없음) |
+
+- 동작이 같은 이유: 뽑는 순서(f 반쪽을 가역이 될 때까지, 다음 g 반쪽)와 시드 배치(`coins_f ‖ coins_g`)가 그대로다. 임시값 소거도 그대로다 (`seed` 하나 → `cf`, `cg` 둘).
+- 39994bb에서 다시 확인했다 (2026-12-12, WSL, 출력은 메인 체크아웃 `reference/build/verify-ntru-plus/s5/r3/`). 모두 969ef1d와 같은 결과다:
+
+| 확인 | 결과 |
+|---|---|
+| 크레이트 시험 (`cargo test -p ntru-plus --release --all-features`, KAT 포함) | 모두 통과 |
+| `cargo clippy -p ntru-plus --all-features --all-targets -- -D warnings` | 경고 0 |
+| verify 시험 (`baseline.rs`, `mutation_quick.rs`, `static_api.rs` 8개) | 모두 통과 |
+| `ntrup-verify check --target rust`, release ACC 30,000 / debug ACC 1,000 | 통과 157,676, 실패·미지원·panic 0 (둘 다) |
+| T7 무작위 차등 10분 (`--seed 20261212`) | 12,725,084건, 차이 0, 미지원 0 |
+| `keygen` 퍼징 10분 (`Generate` 경로 `kem_keypair_rng` 포함, 기존 말뭉치에서) | 759,237회, 충돌 0 |
+| 스택 직접 경로 (키 생성 3경로, `-np`, 캡슐화, 역캡슐화) | 7.1절과 같은 값 (1152 `Generate` 29) |
+| baseline 잠금 | 실행 전후 `sha256sum -c` OK |
 
 ## 5. 강도 측정
 
@@ -125,7 +152,7 @@ ADR-0017 V-4에 따라 2차 구현 커밋(969ef1d)으로 돌린다. 메인 창�
 | 변이 점수 (Rust) | 80% | **97.9% (750/766)** | 98.0% (727/742) | 충족 |
 | 실행 시간 (방법론 1.8) | C 대비 +10% 이내 | 0.78~1.05배 (8절) | 0.77~1.02배 | 충족 |
 | 스택 (ADR-0010 E-1, 기본 release) | Rust ≤ 2 × max(C, 16 KiB) | 최대 32 KiB (1152 `keypair_derand`) (7절) | 31~59 KiB | 충족 |
-| 퍼징 시간 | 대상별 CPU 24시간 (v0.1 전 최소 1시간) | 1차 1시간 + 2차 30분 | 1시간 | 최소 충족. 24시간은 4.1절 |
+| 퍼징 시간 | 대상별 CPU 24시간 (v0.1 전 최소 1시간) | 대상별 24시간 (4.1절) + 30분 | 1시간 | 충족 |
 | 차이 | 0건 | 0건 | 0건 | 충족 |
 
 ### 5.1 Rust 커버리지
@@ -304,7 +331,7 @@ Rust만 바꿨다 (`CARGO_PROFILE_RELEASE_OPT_LEVEL`). C는 늘 `-O3`이다. 모
 | 번호 | 내용 | 상태 |
 |---|---|---|
 | S-1 | 스택: 키 생성 31~59 KiB > 32 KiB (7절) | 해결: 2차 작업(969ef1d) 뒤 최대 32 KiB (7.1절) |
-| S-2 | 퍼징: 대상별 24시간 목표 중 1시간 | v0.1 전 최소 충족. 24시간은 2차 구현으로 (4.1절) |
+| S-2 | 퍼징: 대상별 24시간 목표 중 1시간 | 해결: 969ef1d 대상별 24시간, 0건 (4.1절) |
 
 ### 9.2 구현 문제 (`crates/`는 고치지 않았다)
 
@@ -317,9 +344,9 @@ Rust만 바꿨다 (`CARGO_PROFILE_RELEASE_OPT_LEVEL`). C는 늘 `-O3`이다. 모
 | 번호 | 결정할 것 | 상태 |
 |---|---|---|
 | V-1~V-4 | C 코드 받기, 상수 시간 범위, 말뭉치, 스택 | ADR-0017에서 결정 (2026-12-11) |
-| V-5 | 스택 기준을 다른 최적화 수준에도 적용하는지 | ADR-0017: 기본 release만 (2026-12-11). 크기 최적화 빌드에서 1152 키 생성이 33~40 KiB라는 점(7.2절)을 크레이트 문서에 적을지는 메인 창이 정한다 |
-| R-1 | C 등급 6묶음의 사람 검토 (`4-intervention-log.md` 4절). 1152 `keypair_derand` 스택의 인라인 의존 여부는 7.1절 | 메인 창 결정 대기 |
-| E-5 | 5단계 통과와 `ntru-plus/stage-5` 태그 | 24시간 퍼징(4.1절), R-1 검토 뒤 |
+| V-5 | 스택 기준을 다른 최적화 수준에도 적용하는지 | ADR-0017: 기본 release만 (2026-12-11). 크기 최적화 빌드에서 1152 키 생성이 33~40 KiB라는 점(7.2절)은 c16e880에서 크레이트 `README.md` "Stack use" 절에 적었다 |
+| R-1 | C 등급 6묶음의 사람 검토 (`4-intervention-log.md` 4절). 1152 `keypair_derand` 스택의 인라인 의존 여부는 7.1절 | 완료 (2026-12-11): Jeff 검토, 이견 없음 (`4-intervention-log.md` 10·11절). 작은 수정은 c16e880 (4.2절) |
+| E-5 | 5단계 통과와 `ntru-plus/stage-5` 태그 | 메인 창 승인과 Jeff 승인 대기 |
 
 ## 10. 재현
 
@@ -349,7 +376,7 @@ cargo +nightly fuzz run --fuzz-dir . kem_dec corpus/kem_dec -- -max_total_time=3
 - [x] `verify/scripts/ntru-plus-fetch-ref.sh`, `ntru-plus-rust-cov.sh`
 - [x] ADR-0017
 - [x] 2차 검증 (969ef1d)
-- [ ] 24시간 퍼징 결과 (4.1절)
+- [x] 24시간 퍼징 결과 (4.1절), 최종 커밋 확인 (4.2절)
 - [ ] 메인 창 승인과 태그
 
 ## 완료 조건
@@ -365,5 +392,5 @@ cargo +nightly fuzz run --fuzz-dir . kem_dec corpus/kem_dec -- -max_total_time=3
 | 스택 (2 × max(C, 16 KiB), 기본 release) | 예 (2차. 1차는 키 생성 미달) | 7절 |
 | 원본과 다른 점 정리 | 예 | 3절 |
 | baseline 변경 없음 | 예 | 실행마다 `sha256sum -c` |
-| 24시간 퍼징 | 아니오 (대기) | 4.1절 |
+| 24시간 퍼징 | 예 (969ef1d, 최종 커밋과의 차이는 4.2절) | 4.1절 |
 | 메인 창 승인 | 아니오 | 9.3절 |
