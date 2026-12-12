@@ -11,4 +11,4 @@
 | 3 테스트 설계 | 완료 (2026-12-10, `3-test-design.md`, ADR-0016 승인, 태그 `ntru-plus/stage-3`). baseline `baseline/ntru-plus/` 잠금 |
 | 4 변환 | 완료 (2026-12-11, `4-intervention-log.md`, 태그 `ntru-plus/stage-4`. 2차 작업 969ef1d(키 생성 스택), R-1 검토 c16e880) |
 | 5 테스트 | 완료 (2026-12-12, 태그 `ntru-plus/stage-5` = a1084bf, `5-conversion-certificate.md`: 2차 검증 969ef1d, 24시간 퍼징 0건, 최종 커밋 39994bb 확인. ADR-0017) |
-| 6 릴리스 | 준비 끝, 공개 전 결정 끝 (2026-12-12, `6-release-record.md`). `cargo publish` 대기. 2027-02-28까지 릴리스하면 논문 실험에 포함 (ADR-0013) |
+| 6 릴리스 | 완료 (2026-12-12, `6-release-record.md`, crates.io `ntru-plus` 0.1.0, 태그 `ntru-plus/stage-6`, `ntru-plus-v0.1.0`). 2027-02-28까지 릴리스하면 논문 실험에 포함 (ADR-0013) |

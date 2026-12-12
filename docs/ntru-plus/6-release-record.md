@@ -1,7 +1,7 @@
 # NTRU+ Stage 6: Release Record
 
 - 작성: 2026-12-12 (메인 창)
-- 상태: 준비 끝, 결정 끝 (2026-12-12, Jeff). `cargo publish` 대기
+- 상태: 완료 (2026-12-12, 태그: ntru-plus/stage-6, ntru-plus-v0.1.0)
 
 ## 설명
 
@@ -46,7 +46,7 @@ README "How it was verified" 표의 출처 (`5-conversion-certificate.md`):
 
 | 점검 | 결과 |
 |---|---|
-| `DO-NOT-PUBLISH` 표시 | 없음 |
+| 공개 금지 표시 (ADR-0004) | 없음 |
 | 알리지 않은 결함 (`- 상태: 기록`) | 없음 |
 | 이메일 주소 | 없음 |
 | PDF, `reference/` | 추적되지 않음 |
@@ -67,8 +67,8 @@ README "How it was verified" 표의 출처 (`5-conversion-certificate.md`):
 - [x] 크레이트 README "How it was verified", 라이선스, NOTICE, 메타데이터
 - [x] 패키지 드라이런
 - [x] G-1~G-4 결정 (2026-12-12, Jeff)
-- [ ] `cargo publish` (Jeff)
-- [ ] `ntru-plus`를 `main`에 합치고 공개 저장소에 올림 (명시한 URL, ADR-0004)
-- [ ] 루트 README NTRU+ 줄
-- [ ] 태그 `ntru-plus/stage-6`, `ntru-plus-v0.1.0`
+- [x] `cargo publish` (2026-12-12, Jeff. https://crates.io/crates/ntru-plus 0.1.0)
+- [x] `ntru-plus`를 `main`에 합치고 공개 저장소에 올림 (2026-12-12, 명시한 URL, ADR-0004)
+- [x] 루트 README NTRU+ 줄
+- [x] 태그 `ntru-plus/stage-6`, `ntru-plus-v0.1.0`
 - 24시간 퍼징은 5단계에서 공개 전에 끝냈다 (증명서 4.1절). SMAUG-T와 달리 공개 뒤 퍼징은 없다
