@@ -41,6 +41,22 @@ The decapsulation key is created from a 64-byte seed `coins_f || coins_g` (`KeyI
 
 The secret key format of the C reference and the KAT files (`Encode(f) || Encode(h^-1) || F(pk)`) is `ExpandedDecapsulationKey` (`from_expanded_bytes`, `to_expanded_bytes`). That format does not contain the public key, so loading it computes `h` from `h^-1` and checks it against the stored hash `F(pk)`.
 
+## How it was verified
+
+The port follows a staged C-to-Rust conversion method. Building and checking were done in separate sessions. Results for this release:
+
+| Check | Result |
+|---|---|
+| Official KAT, all three parameter sets | 300 / 300 |
+| Function-level comparison with C (fixed and boundary inputs) | 157,676 cases, 0 differences |
+| Random differential testing against C | 86,243,756 cases, 0 differences |
+| Coverage-guided fuzzing against C | 4 targets x 24 h (136,806,886 runs), 0 crashes |
+| Mutation score (`cargo-mutants`) | 97.9% |
+| Run time vs. C reference (`gcc -O3`) | 0.78x to 1.05x |
+| Stack (default release profile) | 32 KiB or less per operation |
+
+These results say that no difference was found at this testing strength. They do not prove equivalence.
+
 ## Constant time
 
 Secret-dependent comparisons use [`ctutils`](https://crates.io/crates/ctutils). Masks go through value barriers that use `core::hint::black_box`, which is best effort only. Constant-time behaviour of the compiled binaries has not yet been checked with dedicated tools. That work is in progress.
