@@ -1,0 +1,37 @@
+# NTRU+ baseline (C main 0c64867, ADR-0014). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/ntru-plus-tests (ntrup-verify gen). Format: src/baseline.rs
+suite T3
+param 768
+func poly_frombytes
+form digest
+cases 28
+inputs-sha256 54f049c08e0e22e24cfe8af5930b119dc98bc5beeb820ddaca791ce07c0abeda
+outputs-sha256 e8950bb1adf446c733ea27c2868f548c2644855485a777e672b2eea3894f0bb9
+a0:all-0 d3acd21cd9f6500d
+a0:all-q-1 22781b36aab84975
+a0:all-q 4bf5122f344554c5
+a0:all-ff 4bf5122f344554c5
+a0:q-1+one@0=3457 4bf5122f344554c5
+a0:q-1+one@0=3458 4bf5122f344554c5
+a0:q-1+one@0=4095 4bf5122f344554c5
+a0:q-1+one@1=3457 4bf5122f344554c5
+a0:q-1+one@1=3458 4bf5122f344554c5
+a0:q-1+one@1=4095 4bf5122f344554c5
+a0:q-1+one@2=3457 4bf5122f344554c5
+a0:q-1+one@2=3458 4bf5122f344554c5
+a0:q-1+one@2=4095 4bf5122f344554c5
+a0:q-1+one@3=3457 4bf5122f344554c5
+a0:q-1+one@3=3458 4bf5122f344554c5
+a0:q-1+one@3=4095 4bf5122f344554c5
+a0:q-1+one@383=3457 4bf5122f344554c5
+a0:q-1+one@383=3458 4bf5122f344554c5
+a0:q-1+one@383=4095 4bf5122f344554c5
+a0:q-1+one@384=3457 4bf5122f344554c5
+a0:q-1+one@384=3458 4bf5122f344554c5
+a0:q-1+one@384=4095 4bf5122f344554c5
+a0:q-1+one@766=3457 4bf5122f344554c5
+a0:q-1+one@766=3458 4bf5122f344554c5
+a0:q-1+one@766=4095 4bf5122f344554c5
+a0:q-1+one@767=3457 4bf5122f344554c5
+a0:q-1+one@767=3458 4bf5122f344554c5
+a0:q-1+one@767=4095 4bf5122f344554c5

@@ -1,0 +1,2 @@
+# coins whose f (or g) is not invertible (kem.c genf_derand/geng_derand, searched with C)
+tries 3000000

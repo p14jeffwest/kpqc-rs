@@ -1,0 +1,4 @@
+# accumulated vector: iterations, SHA-256 (suites.rs accumulate)
+100 d633e064ac240a34e8a1f2633dbec1df3b69ece6bfb0c2d33b389e62bdb04f18
+1000 61524731405480bf7af471e7b128d4eded5866c5cccfe6a0a973a3d10b35fdeb
+30000 282a5ecdbbef302925fc83411e0e6ae1870849516916b40c900c1b1bdc97f4be

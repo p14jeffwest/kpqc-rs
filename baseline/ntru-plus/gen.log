@@ -1,0 +1,30 @@
+T1 768 KAT 100/100 (counts with a key generation retry: 0)
+T1 864 KAT 100/100 (counts with a key generation retry: 0)
+T1 1152 KAT 100/100 (counts with a key generation retry: 61)
+T5 768 non-invertible coins: f 4 g 4 f-twice 0 in 138209 tries (4.1s)
+T5 864 non-invertible coins: f 0 g 0 f-twice 0 in 3000000 tries (143.2s)
+T5 1152 non-invertible coins: f 4 g 4 f-twice 2 in 26 tries (0.0s)
+T2 768 groups 34 cases 32512 (1.0s)
+T2 864 groups 29 cases 29000 (1.3s)
+T2 1152 groups 29 cases 29000 (1.9s)
+T3 768 groups 34 cases 1903 (0.2s)
+T3 864 groups 29 cases 1822 (0.2s)
+T3 1152 groups 29 cases 1757 (0.2s)
+T4 768 groups 7 cases 9145 (0.3s)
+  768 kem_dec_api: rejected 32/33; differs from plain C kem_dec: []
+T4 864 groups 7 cases 9241 (0.1s)
+  864 kem_dec_api: rejected 32/33; differs from plain C kem_dec: []
+T4 1152 groups 7 cases 9529 (0.2s)
+  1152 kem_dec_api: rejected 32/33; differs from plain C kem_dec: []
+T5 768 groups 10 cases 9345 (0.4s)
+  768 ePrint 2023/1188 vectors: 32 (all rejected by C)
+  768 bitflip: rejected 9216/9216
+T5 864 groups 10 cases 10467 (0.7s)
+  864 ePrint 2023/1188 vectors: 32 (all rejected by C)
+  864 bitflip: rejected 10368/10368
+T5 1152 groups 10 cases 13955 (0.6s)
+  1152 ePrint 2023/1188 vectors: 32 (all rejected by C)
+  1152 bitflip: rejected 13824/13824
+ACC 768 (4.7s)
+ACC 864 (5.6s)
+ACC 1152 (6.1s)

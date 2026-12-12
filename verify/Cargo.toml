@@ -3,9 +3,9 @@
 # move these into its members (3-test-design.md section 10).
 [workspace]
 resolver = "3"
-members = ["smaug-t-ref", "smaug-t-tests"]
+members = ["smaug-t-ref", "smaug-t-tests", "ntru-plus-ref", "ntru-plus-tests"]
 # cargo-fuzz 대상은 nightly 전용이라 따로 둔다 (자체 워크스페이스)
-exclude = ["fuzz"]
+exclude = ["fuzz", "fuzz-ntru-plus"]
 
 [workspace.package]
 edition = "2024"

@@ -1,0 +1,6 @@
+date: 2026-12-10T11:34:19Z
+cc: cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+profile: release (cc 크레이트 기본 플래그, opt-level 3)
+reference: ntruplus/ntruplus main 0c64867 Reference_Implementation (ref-sources.sha256)
+verify: - + 작업 트리
