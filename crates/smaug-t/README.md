@@ -7,6 +7,7 @@ Pure Rust implementation of **SMAUG-T**, a lattice-based key encapsulation mecha
 - `no_std`, no allocation, `#![forbid(unsafe_code)]`
 - RustCrypto [`kem`](https://crates.io/crates/kem) 0.3 traits
 - Byte-identical to the official Known-Answer Tests and to the C reference implementation v1.2.1
+- Constant-time behaviour checked on the **compiled code**, not only in the source ([details](#constant-time))
 - Secrets are wiped with [`zeroize`](https://crates.io/crates/zeroize)
 - Parameter sets: `SmaugT1`, `SmaugT3`, `SmaugT5` and `SmaugTiMER`
 
@@ -50,7 +51,21 @@ These results say that no difference was found at this testing strength. They do
 
 ## Constant time
 
-Secret-dependent comparisons and selections use [`ctutils`](https://crates.io/crates/ctutils). Value barriers use `core::hint::black_box`, which is best effort only. Constant-time behaviour of the compiled binaries has not yet been checked with dedicated tools. That work is in progress.
+Secret-dependent comparisons and selections use [`ctutils`](https://crates.io/crates/ctutils). Value barriers use `core::hint::black_box`, which is best effort only.
+
+### Checks on the compiled code
+
+Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested; 0.1.1 changes only this README.
+
+- **Method:** secret inputs are marked as undefined, and Valgrind memcheck reports every branch and every memory address that depends on them. Key generation, encapsulation and decapsulation were run for all parameter sets.
+- **Compilers:** rustc 1.87.0, 1.100.0 and 1.102.0-nightly, each with `opt-level` 0, 1, 2, 3, `s`, `z`, and 3 with fat LTO (21 builds per target).
+- **Targets:** x86_64, x86_64-v3 (AVX2) and aarch64 (Cortex-A72, in a virtual machine).
+- **Division instructions:** the machine code for these targets and for thumbv7em (Cortex-M4) was searched for divisions, whose timing can depend on the operands. No division in the crate code has a secret operand.
+- **Test of the method:** deliberate leaks were added in every build, and all of them were found.
+
+**Result: in 756 combinations of parameter set, operation, build and target, no secret-dependent branch or memory address was found**, except for the following, which is public by design: key generation samples the sparse secret by rejection, so the number and positions of rejected candidates can be observed. They are independent of the accepted values.
+
+This is evidence for these compilers and options, not a proof. Power analysis, electromagnetic emission and speculative execution were not examined.
 
 The compiler may keep copies of secrets in registers or on the stack, and `zeroize` cannot clear them.
 

@@ -7,6 +7,7 @@ Pure Rust implementation of **NTRU+**, a lattice-based key encapsulation mechani
 - `no_std`, no allocation, `#![forbid(unsafe_code)]`
 - RustCrypto [`kem`](https://crates.io/crates/kem) 0.3 traits
 - Byte-identical to the official Known-Answer Tests and to the C reference implementation (`ntruplus/ntruplus` commit `0c64867`, specification revised 2026-07-10)
+- Constant-time behaviour checked on the **compiled code**, not only in the source ([details](#constant-time))
 - Secrets are wiped with [`zeroize`](https://crates.io/crates/zeroize)
 - Parameter sets: `NtruPlus768`, `NtruPlus864` and `NtruPlus1152`
 
@@ -59,7 +60,23 @@ These results say that no difference was found at this testing strength. They do
 
 ## Constant time
 
-Secret-dependent comparisons use [`ctutils`](https://crates.io/crates/ctutils). Masks go through value barriers that use `core::hint::black_box`, which is best effort only. Constant-time behaviour of the compiled binaries has not yet been checked with dedicated tools. That work is in progress.
+Secret-dependent comparisons use [`ctutils`](https://crates.io/crates/ctutils). Masks go through value barriers that use `core::hint::black_box`, which is best effort only.
+
+### Checks on the compiled code
+
+Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested; 0.1.1 changes only this README.
+
+- **Method:** secret inputs are marked as undefined, and Valgrind memcheck reports every branch and every memory address that depends on them. Key generation, encapsulation and decapsulation were run for all parameter sets.
+- **Compilers:** rustc 1.87.0, 1.100.0 and 1.102.0-nightly, each with `opt-level` 0, 1, 2, 3, `s`, `z`, and 3 with fat LTO (21 builds per target).
+- **Targets:** x86_64, x86_64-v3 (AVX2) and aarch64 (Cortex-A72, in a virtual machine).
+- **Division instructions:** the machine code for these targets and for thumbv7em (Cortex-M4) was searched for divisions, whose timing can depend on the operands. No division in the crate code has a secret operand.
+- **Test of the method:** deliberate leaks were added in every build, and all of them were found.
+
+**Result: in 567 combinations of parameter set, operation, build and target, no secret-dependent branch or memory address was found**, except for two places that are public by design: the number of key generation rounds (see below), and whether decapsulation returns `Ok` or `Err`.
+
+The running time of decapsulation was also measured with valid and random ciphertexts (rustc 1.100.0, `opt-level` 2). On two x86_64 machines (Intel and AMD) the statistical test (dudect) found no difference, and on a Cortex-M4 board (nRF52840) the cycle counts were identical.
+
+This is evidence for these compilers and options, not a proof. Power analysis, electromagnetic emission and speculative execution were not examined.
 
 Key generation repeats until `f` and `g` are invertible. The number of rounds depends on the random coins but not on the accepted key, as in the C reference.
 
