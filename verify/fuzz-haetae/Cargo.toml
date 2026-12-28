@@ -1,0 +1,56 @@
+# HAETAE T6/T7 coverage-guided fuzzing (docs/haetae/3-test-design.md 4). nightly + cargo-fuzz.
+# How to run: README.md in this folder. Needs the C reference code (haetae-ref/build.rs):
+# reference/haetae/v1.2.1 of the main checkout, or HAETAE_REF_DIR.
+[package]
+name = "haetae-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+haetae-tests = { path = "../haetae-tests", features = ["c-ref", "rust-impl"] }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "keygen"
+path = "fuzz_targets/keygen.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sign"
+path = "fuzz_targets/sign.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "verify"
+path = "fuzz_targets/verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "arith"
+path = "fuzz_targets/arith.rs"
+test = false
+doc = false
+bench = false

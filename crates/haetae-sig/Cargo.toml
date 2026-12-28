@@ -1,0 +1,51 @@
+[package]
+name = "haetae-sig"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+license = "MIT OR Apache-2.0"
+description = "Pure Rust implementation of the HAETAE post-quantum signature scheme (KpqC)"
+keywords = ["crypto", "signature", "post-quantum", "haetae", "kpqc"]
+categories = ["cryptography", "no-std"]
+repository = "https://github.com/p14jeffwest/kpqc-rs"
+readme = "README.md"
+include = ["src/**/*.rs", "README.md", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
+
+[dependencies]
+signature = { version = "3", default-features = false, features = ["rand_core"] }
+hybrid-array = { version = "0.4.8", features = ["extra-sizes", "zeroize", "ctutils"] }
+rand_core = "0.10"
+shake = { version = "0.1", default-features = false, features = ["zeroize"] }
+zeroize = { version = "1.9", default-features = false }
+ctutils = "0.4"
+getrandom = { version = "0.4", optional = true, default-features = false, features = ["sys_rng"] }
+
+[features]
+# Deterministic and internal functions for known-answer and function-level tests.
+# No semver guarantees.
+hazmat = []
+# Re-exports the system RNG as `haetae_sig::SysRng`. Off by default (no_std).
+getrandom = ["dep:getrandom"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unused_qualifications = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_sign_loss = "allow"
+cast_lossless = "allow"
+many_single_char_names = "allow"
+similar_names = "allow"
+module_name_repetitions = "allow"
+needless_range_loop = "allow"
+unwrap_used = "warn"
+panic = "warn"
+# project names (HAETAE, KpqC) in prose
+doc_markdown = "allow"
+# value barriers and small helpers must inline into the masking code
+inline_always = "allow"

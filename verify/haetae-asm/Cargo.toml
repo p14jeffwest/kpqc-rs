@@ -1,0 +1,20 @@
+# Entry points without generics, to look at the machine code of crates/haetae-sig on targets
+# where the verification runner cannot run (thumbv7em). See verify/scripts/haetae-ct.sh.
+[package]
+name = "haetae-asm"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+haetae-sig = { path = "../../crates/haetae-sig", features = ["hazmat"] }
+h_array = { package = "hybrid-array", version = "0.4.8" }
+
+[workspace]
+
+[profile.release]
+debug = true
+panic = "abort"

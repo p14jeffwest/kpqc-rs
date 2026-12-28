@@ -68,6 +68,17 @@ docs/
 - 결정적(deterministic) 내부 함수(시드를 직접 받는 keygen, encaps)와 함수 단위 비교에 필요한 내부 함수는 **`hazmat` 기능**으로만 노출한다 (`ml-kem`과 같은 이름). `#[doc(hidden)]`이 아니라 문서에 "semver 보장 없음"을 적는다.
 - 오류: RNG 실패는 `kem` 트레이트의 방식(`TryCryptoRng` 등)을 따른다. 그 밖의 오류는 `Result`로 돌려주고 `panic`하지 않는다. 디캡슐레이션의 재암호화 실패는 오류가 아니다 (암묵적 거부).
 
+**서명** (ADR-0022, HAETAE에서 정함. AIMer도 따른다)
+
+- RustCrypto `signature` 3.0 트레이트를 구현한다. 공통 크레이트나 공통 트레이트를 따로 만들지 않는다.
+- 타입 이름: `SigningKey<P>`, `VerifyingKey<P>`, `Signature<P>`. C 형식 비밀키가 따로 있으면 `ExpandedSigningKey<P>` (`from_expanded_bytes`, `to_expanded_bytes`, 오류 `InvalidKey`).
+- 키 생성은 고유 메서드 `from_seed`, `generate`, `to_seed`. RNG 호출 순서와 크기는 C와 같고 semver로 지킨다.
+- 트레이트 묶음: `Signer`, `RandomizedSigner`, `MultipartSigner`, `RandomizedMultipartSigner`, `Verifier`, `MultipartVerifier`, `Keypair`, `SignatureEncoding`. 알고리즘에 결정적 모드가 없으면 `Signer`는 구현하지 않는다.
+- 문맥 문자열이 있는 알고리즘만 `*_with_context` 고유 메서드를 둔다.
+- 검증 키 형식 검사는 `TryFrom`에서, 서명 형식 검사는 `verify` 안에서 한다.
+- `hazmat`의 결정적 진입점 이름: `keypair_internal`, `sign_internal`, `verify_internal`.
+- 계산기 어댑터는 `signature` 트레이트 위에 제네릭 하나로 만든다.
+
 ## 6. 상수 시간 설계
 
 ### 6.1 규칙
@@ -109,4 +120,4 @@ C v1.2.1은 `volatile` 0과 XOR하는 값 장벽(`ct.h`)을 쓴다. Rust에는 �
 
 - [ ] `kem` 0.3 트레이트 중 `FromSeed`(시드로 키 쌍 생성)를 지원할지: SMAUG-T의 키 생성 입력은 d(32바이트)와 seed(32바이트)다. 알고리즘별 설계서에서 정한다.
 - [ ] PKCS#8, PEM 인코딩: v0.1 범위 밖으로 둔다 (OID가 없음).
-- [x] 공통 크레이트 분리 시점: NTRU+는 `ct` 모듈을 복사하고, HAETAE 착수 때 다시 판단한다 (ADR-0015 결정 4)
+- [x] 공통 크레이트 분리 시점: NTRU+는 `ct` 모듈을 복사하고, HAETAE 착수 때 다시 판단한다 (ADR-0015 결정 4). HAETAE도 복사하고 동기 검사 스크립트를 둔다 (ADR-0022 결정 2). 장벽 구현을 바꿔야 하면 다시 판단한다

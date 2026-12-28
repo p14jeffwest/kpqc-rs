@@ -1,0 +1,12 @@
+[package]
+name = "haetae-ref"
+version = "0.0.0"
+description = "HAETAE C reference code (1.2.1), built with cc and called through FFI (verification only)"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+build = "build.rs"
+links = "haetae_ref"
+
+[build-dependencies]
+cc = "1"

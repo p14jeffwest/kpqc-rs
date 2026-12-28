@@ -1,0 +1,27 @@
+# HAETAE baseline (C 1.2.1, ADR-0019). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/haetae-tests (haetae-verify gen). Format: src/baseline.rs
+suite T3
+param 5
+func api_sign_det
+form digest
+cases 18
+inputs-sha256 78b1caf47a1da54ba7ddda7d4a47464324b8df4c394747dae2e9c7a8fb1af7f0
+outputs-sha256 ee7346952e4b2010d2fb53a01df74df1be0d49e41726b8c847e273f171ec7051
+0:a1:ctx0 5bb8ce74daf5c618
+1:a1:ctx1 9c09466402437839
+2:a1:ctx254 45757c6572b2c87d
+3:a1:ctx255 f27774c7c6b1ab1d
+4:a2:len0 97e3af5587cf13dc
+5:a2:len1 722eb967861340da
+6:a2:len31 7994fd89beb7a301
+7:a2:len32 b49f745066caf597
+8:a2:len33 ec732124bba599c8
+9:a2:len135 4afbd6b0bb166778
+10:a2:len136 3fc68194f925cbcb
+11:a2:len137 a7d1772d824b66b0
+12:a2:len167 73942855a0a0cf69
+13:a2:len168 81853d082d7b6eb3
+14:a2:len169 4d7ae1e35cc6b529
+15:a2:len271 fc9b20faabae5ef8
+16:a2:len272 a25e64bb89463a4c
+17:a2:len273 15247dfe37e1961b

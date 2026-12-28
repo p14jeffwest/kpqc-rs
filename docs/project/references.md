@@ -41,6 +41,33 @@
 | `git-kpqc-final/` | `ntruplus-git`의 `KpqC-Final` 브랜치 `f4507621e2111af52bb87b1950249baac683a37d`를 `git archive`로 푼 것 |
 | `reference-git/` | `git clone https://github.com/ntruplus/reference.git` (커밋 `7166f57807899de407458fa46ce8929ac6491903`) |
 
+## HAETAE (`reference/haetae/`)
+
+공식 사이트 https://kpqc.cryptolab.co.kr/haetae 의 구글 드라이브 링크에서 받았다 (`drive.usercontent.google.com/download?id=…&export=download`). zip 해시는 사이트에 적힌 SHA-256과 같다.
+
+| 파일 (`downloads/`) | 출처 (드라이브 id) | 받은 날 | SHA-256 | 비고 |
+|---|---|---|---|---|
+| `HAETAE-1.2.1.zip` | 사이트 "Version 1.2.1 [code]" (`1BtAKLJGRyk49aux6gXAV9mQXkIkQE8Ra`) | 2026-12-12 | `337dc78247124081efa27f23ae4fda2379c77367560430a7235f2beaffb83d29` | **기준 코드** (ADR-0019). 명세 261204 표지의 Integrity Hash와 일치 |
+| `HAETAE-spec-261204.pdf` | 사이트 "Version 261204 [spec]" (`1n4hQAVpUn5c3-wb3FbGoHJXUGvdZvjtm`) | 2026-12-12 | `cc8224e43c20d40f8fd0c9aadbdcdce4e9470d49883f69965856db7ab7a6a27a` | **기준 명세**, 2026-12-04, 54쪽. 부록 D에 판별 차이 |
+| `HAETAE-1.2.0.zip` | "Version 1.2.0 [code]" (`1pW6YS1wZ1gm8Neb8pY5EyYTkkdRIDmJ6`) | 2026-12-12 | `e54f8f962eefadbb2929bca292797bc7ca18769fb9a273c10204f3887fd83e84` | 비교용. 명세 260825/260904 표지 해시와 일치 |
+| `HAETAE-spec-260904.pdf` | "Version 260904 [spec]" (`1H2SFqZFG5BcWH--bJKssvXaSG0Sd3mUx`) | 2026-12-12 | `4ce676c483dd2797f4da01a1e8b65817cb6c9c3711a9cb23e50903e8e8576217` | 1.2.0 명세 재발행 (감사의 글만 추가) |
+| `HAETAE-spec-260825.pdf` | "Version 260825 [spec]" (`1cWFC5PrqK1GkZR6BMobQvF7-W-goa6kr`) | 2026-12-12 | `fe76b0cdecb0aa1eb5746a1629c0794f4dd7efaf4f08a308145eb9579469f064` | 1.2.0 명세 |
+| `HAETAE-1.1.2.zip` | "Version 1.1.2 [code]" (`1rgVckJYPws-dJSDSDC3jxK299p3FLHeI`) | 2026-12-12 | `9b69afb55ed96a20d9626b3ea729c291f9e4bfd8d880b740fcb30f6955c4ca72` | 비교용. github.com/CryptoLabInc/HAETAE `743c31d`의 `HAETAE.zip`과 같은 파일. KpqClean_ver2와 한성대 구현이 따르는 판 |
+| `HAETAE-spec-260204.pdf` | "Version 260204 [spec]" (`1IkjSlnc6P7VXZ8ssQ6zFaCQb-446C60I`) | 2026-12-12 | `80d28b3af9af2a27dba0eb4746f9b5755e05cb9a86bb6596f45fda06c605f3f6` | 1.1.2 명세. GitHub `18a469e`의 `haetae.pdf`와 같은 파일 |
+| `HAETAE-standard-1.2.0-preview.docx` | 사이트 "Standards (Version 1.2.0 Preview) [standard]" (`1xRzMD6vfXLeIIP39SLTOzM7fzgRu81tL`) | 2026-12-12 | `977019e05b6d4db84178e0b3a31af2c70fad3cf5971fe4efcc952b9f56f748bb` | 한국어 KS 표준 초안 "디지털 서명 알고리즘 HAETAE", 2026-08-31 배포. 코드 주석의 "Algorithm NN" 번호가 이 문서를 가리킨다 |
+| `kpqc-0.2.1.crate` | https://static.crates.io/crates/kpqc/kpqc-0.2.1.crate | 2026-12-12 | `fff59dbae283c7b084da9749db8e443408bb2c8b6747586e5dfa72ee6206862b` | crates.io `kpqc` 0.2.1 (C 래퍼). `others/kpqc-0.2.1/`에 풂 |
+
+- 명세 PDF의 `.txt`는 pypdf로 뽑은 텍스트다 (대조용).
+- 1.2.1 패키지 README는 "코드와 명세 모두 MIT"라고 쓴다. 그래도 PDF는 저장소에 넣지 않는다.
+
+| 폴더 | 내용 |
+|---|---|
+| `v1.2.1/`, `v1.2.0/`, `v1.1.2/` | 위 zip을 푼 것 (`HAETAE-<판>/`) |
+| `haetae-git/` | WSL에서 `git -c core.autocrlf=false clone https://github.com/CryptoLabInc/HAETAE.git`. 커밋 두 개뿐 (`18a469e` 2026-02-04 "HAETAE-1.1.2", `743c31d` 2026-02-05). 1.2.0 이후는 GitHub에 없다 |
+| `others/kpqc-haetae/` | `git clone https://github.com/f-hc/kpqc-haetae.git` (커밋 `7b3b4c3`, 2026-12-09). 순수 Rust, 1.2.1, Apache-2.0 / MIT |
+| `others/haetae_lowstack/` | `git clone https://github.com/smallhaetae/haetae_lowstack.git` (커밋 `a4e7ff3`, 2026-10-25). TCHES 2026 "Low-Stack HAETAE" 산출물, 1.2.0 기반 |
+| `others/kpqc-0.2.1/` | `kpqc-0.2.1.crate`를 푼 것 |
+
 ## 기존 Rust 구현 (`reference/kpqc-rust-hansung/`)
 
 | 폴더 | 출처 | 버전 | 비고 |

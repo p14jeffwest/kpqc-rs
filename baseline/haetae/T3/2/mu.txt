@@ -1,0 +1,34 @@
+# HAETAE baseline (C 1.2.1, ADR-0019). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/haetae-tests (haetae-verify gen). Format: src/baseline.rs
+suite T3
+param 2
+func mu
+form digest
+cases 25
+inputs-sha256 88f805352afd7ef5a80d2a4b6ce04fceab3e8eb11a1709c9a99f93848810891e
+outputs-sha256 a11e991e7dc4416073adcdfaa246ac001b3c57e4a26ae4d1d86b4275a5d18131
+0:a0:first=max+1 a8f56ebd040b7d05
+1:a0:last=max+1 61d89b375763d26e
+2:a0:first=all-ones c49e2310059d5408
+3:a0:last=all-ones a6f947d70c8e475c
+4:a0:random-over 745317a994b8efb4
+5:a1:ctx0 d3d317b7cd9a7b11
+6:a1:ctx1 66db564d7c0effd8
+7:a1:ctx254 511319e03bca9306
+8:a1:ctx255 e1a15cd897f70d3c
+9:a2:len0 87ae8dfff04eef3b
+10:a2:len1 df117e7ff672e017
+11:a2:len31 3f7b47499db94b9f
+12:a2:len32 5b6f80aa37c7f733
+13:a2:len33 bae993a6615a9898
+14:a2:len135 4f4ed6aa4c4ecfe7
+15:a2:len136 a97bc1ba702522c1
+16:a2:len137 f7e2ef2c6671c448
+17:a2:len167 ea08d2e0ad18be5b
+18:a2:len168 047462622a248771
+19:a2:len169 86eee4d1d41e02b2
+20:a2:len271 cfb691b725a9ef53
+21:a2:len272 a9939ebe073e4385
+22:a2:len273 d4f470bd29eb9384
+23:a2:len335 294d76d38656feba
+24:a2:len600 e4317ddcf7d7d150

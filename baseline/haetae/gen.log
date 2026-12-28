@@ -1,0 +1,145 @@
+T1 2 KAT 100/100
+T1 3 KAT 100/100
+T1 5 KAT 100/100
+T2 2 groups 78 cases 66601 (3.0s)
+T3 2 groups 69 cases 18037 (1.1s)
+  T4 2 sk_from_expanded-bad               120 cases, first output byte 0: 8
+  T4 2 unpack_sk-bad                       96 cases, first output byte 0: 24
+  T4 2 api_sign_rng-bad-sk                 30 cases, first output byte 0: 2
+  T4 2 api_sign_det-bad-sk                 30 cases, first output byte 0: 2
+  T4 2 vk_from_bytes-bad                   37 cases, first output byte 0: 0
+  T4 2 api_verify-bad-vk                   37 cases, first output byte 0: 0
+  T4 2 verify_internal-bad-vk              30 cases, first output byte 0: 0
+  T4 2 unpack_sig-bad                     228 cases, first output byte 0: 34
+  T4 2 verify_internal-bad-sig            234 cases, first output byte 0: 0
+  T4 2 api_verify-bad-sig                 234 cases, first output byte 0: 0
+  T4 2 decode_h-bad                      1151 cases, first output byte 0: 5
+  T4 2 decode_hb_z1-bad                  1267 cases, first output byte 0: 5
+  T4 2 api_sign_rng-ctx                     9 cases, first output byte 0: 4
+  T4 2 api_sign_det-ctx                     9 cases, first output byte 0: 4
+  T4 2 api_verify-ctx                      10 cases, first output byte 0: 4
+  T4 2 api_generate-rng                     5 cases, first output byte 0: 2
+  T4 2 api_sign_rng-rng                     5 cases, first output byte 0: 2
+T4 2 groups 17 cases 3532 (0.3s)
+T5 2 groups 4 cases 881 (0.3s)
+  CDT entries 166, output changes at 166
+  CDT entries 166, output changes at 166
+  2 keys: 144000 seeds (1440 chunks), 1434179 candidates, seeds with a tie 0/6400, candidates within 50 of the bound 463, 28s: bound 2, bound+1 2, bound-1 2, counter>=256 2, first-candidate 2, margin 0, tie-rule 0
+  2 signatures: 22400, attempts 134447, ball candidates 134493, reasons (bits: 1 z, 2 2z-y, 4 size) [22400, 90414, 17532, 3968, 133, 0, 0, 0], 23s: 2z-y-norm 2, ball-resampled 2, no-restart 2, nonce>=256 2, size 2, size-then-other 2, z-norm 2
+  2 all-low: ret 1, attempts 9357
+  2 s0-low: ret 0, attempts 2256
+  2 smallest codes: hb(z1) 178 (base 132), h 95 (base 7); room for both 416
+  2 pack_sig sizes hb=base-1: out of reach (no input has a code of this size)
+  2 pack_sig sizes h=base-1: out of reach (no input has a code of this size)
+  2 pack_sig sizes hb=base+0: out of reach (no input has a code of this size)
+  2 pack_sig sizes h=base+0: out of reach (no input has a code of this size)
+  2 sk_singular_value-ties: 50 cases where the 1.2.0 rule gives another value
+  2 norm B2-1: counter 1355075, verification returns 0, 12s
+  2 norm B2-1: counter 280938, verification returns 0, 2s
+  2 norm B2: counter 222731, verification returns 0, 2s
+  2 norm B2: counter 122035, verification returns 0, 2s
+  2 norm B2+1: counter 196540, verification returns 1, 4s
+  2 norm B2+1: counter 65273, verification returns 1, 4s
+  T5S 2 sample_gauss83-cdt                   8 cases, first output byte 0: 1
+  T5S 2 sample_gauss83_limb32-cdt            8 cases, first output byte 0: 1
+  T5S 2 sample_gauss_sigma76-threshold      60 cases, first output byte 0: 0
+  T5S 2 keypair_internal-paths              10 cases, first output byte 0: 0
+  T5S 2 sign_internal-paths                 14 cases, first output byte 0: 14
+  T5S 2 sign_internal-nonces                 2 cases, first output byte 0: 1
+  T5S 2 pack_sig-sizes                       8 cases, first output byte 0: 3
+  T5S 2 decode_h-final-state                30 cases, first output byte 0: 6
+  T5S 2 decode_hb_z1-final-state            30 cases, first output byte 0: 6
+  T5S 2 verify_internal-final-state         60 cases, first output byte 0: 12
+  T5S 2 verify_internal-norm                 6 cases, first output byte 0: 4
+T5S 2 groups 11 cases 236 (102.2s)
+T2 3 groups 33 cases 21601 (7.9s)
+T3 3 groups 25 cases 3670 (1.8s)
+  T4 3 sk_from_expanded-bad               120 cases, first output byte 0: 8
+  T4 3 unpack_sk-bad                       96 cases, first output byte 0: 26
+  T4 3 api_sign_rng-bad-sk                 30 cases, first output byte 0: 2
+  T4 3 api_sign_det-bad-sk                 30 cases, first output byte 0: 2
+  T4 3 vk_from_bytes-bad                   37 cases, first output byte 0: 0
+  T4 3 api_verify-bad-vk                   37 cases, first output byte 0: 0
+  T4 3 verify_internal-bad-vk              30 cases, first output byte 0: 0
+  T4 3 unpack_sig-bad                     228 cases, first output byte 0: 33
+  T4 3 verify_internal-bad-sig            234 cases, first output byte 0: 0
+  T4 3 api_verify-bad-sig                 234 cases, first output byte 0: 0
+  T4 3 decode_h-bad                      1239 cases, first output byte 0: 5
+  T4 3 decode_hb_z1-bad                  1443 cases, first output byte 0: 5
+  T4 3 api_sign_rng-ctx                     9 cases, first output byte 0: 4
+  T4 3 api_sign_det-ctx                     9 cases, first output byte 0: 4
+  T4 3 api_verify-ctx                      10 cases, first output byte 0: 4
+  T4 3 api_generate-rng                     5 cases, first output byte 0: 2
+  T4 3 api_sign_rng-rng                     5 cases, first output byte 0: 2
+T4 3 groups 17 cases 3796 (0.8s)
+T5 3 groups 4 cases 881 (1.0s)
+  3 keys: 153600 seeds (1536 chunks), 1504772 candidates, seeds with a tie 14/6400, candidates within 50 of the bound 380, 89s: bound 2, bound+1 2, bound-1 2, counter>=256 2, first-candidate 2, margin 0, tie-rule 2
+  3 signatures: 16000, attempts 80997, ball candidates 81031, reasons (bits: 1 z, 2 2z-y, 4 size) [16000, 51142, 12132, 1662, 61, 0, 0, 0], 35s: 2z-y-norm 2, ball-resampled 2, no-restart 2, nonce>=256 2, size 2, size-then-other 2, z-norm 2
+  3 all-low: ret 1, attempts 6553
+  3 s0-low: ret 1, attempts 6553
+  3 smallest codes: hb(z1) 374 (base 376), h 190 (base 127); room for both 779
+  3 pack_sig sizes h=base-1: out of reach (no input has a code of this size)
+  3 pack_sig sizes h=base+0: out of reach (no input has a code of this size)
+  3 sk_singular_value-ties: 55 cases where the 1.2.0 rule gives another value
+  3 norm B2-1: counter 555221, verification returns 0, 5s
+  3 norm B2-1: counter 9861, verification returns 0, 5s
+  3 norm B2: counter 7855, verification returns 0, 5s
+  3 norm B2: counter 205173, verification returns 0, 6s
+  3 norm B2+1: counter 286547, verification returns 1, 5s
+  3 norm B2+1: counter 351171, verification returns 1, 5s
+  T5S 3 keypair_internal-paths              12 cases, first output byte 0: 0
+  T5S 3 sign_internal-paths                 14 cases, first output byte 0: 14
+  T5S 3 sign_internal-nonces                 2 cases, first output byte 0: 0
+  T5S 3 pack_sig-sizes                      10 cases, first output byte 0: 4
+  T5S 3 decode_h-final-state                30 cases, first output byte 0: 6
+  T5S 3 decode_hb_z1-final-state            30 cases, first output byte 0: 6
+  T5S 3 verify_internal-final-state         60 cases, first output byte 0: 12
+  T5S 3 verify_internal-norm                 6 cases, first output byte 0: 4
+T5S 3 groups 8 cases 164 (216.0s)
+T2 5 groups 33 cases 21601 (10.9s)
+T3 5 groups 25 cases 3711 (1.6s)
+  T4 5 sk_from_expanded-bad               120 cases, first output byte 0: 8
+  T4 5 unpack_sk-bad                       96 cases, first output byte 0: 15
+  T4 5 api_sign_rng-bad-sk                 30 cases, first output byte 0: 2
+  T4 5 api_sign_det-bad-sk                 30 cases, first output byte 0: 2
+  T4 5 vk_from_bytes-bad                   37 cases, first output byte 0: 0
+  T4 5 api_verify-bad-vk                   37 cases, first output byte 0: 0
+  T4 5 verify_internal-bad-vk              30 cases, first output byte 0: 0
+  T4 5 unpack_sig-bad                     228 cases, first output byte 0: 33
+  T4 5 verify_internal-bad-sig            234 cases, first output byte 0: 0
+  T4 5 api_verify-bad-sig                 234 cases, first output byte 0: 0
+  T4 5 decode_h-bad                      1430 cases, first output byte 0: 5
+  T4 5 decode_hb_z1-bad                  1535 cases, first output byte 0: 5
+  T4 5 api_sign_rng-ctx                     9 cases, first output byte 0: 4
+  T4 5 api_sign_det-ctx                     9 cases, first output byte 0: 4
+  T4 5 api_verify-ctx                      10 cases, first output byte 0: 4
+  T4 5 api_generate-rng                     5 cases, first output byte 0: 2
+  T4 5 api_sign_rng-rng                     5 cases, first output byte 0: 2
+T4 5 groups 17 cases 4079 (1.0s)
+T5 5 groups 4 cases 881 (1.4s)
+  5 keys: 32000 seeds (320 chunks), 324091 candidates, seeds with a tie 0/6400, candidates within 50 of the bound 91, 19s: bound 0, bound+1 2, bound-1 2, counter>=256 2, first-candidate 2, margin 2, tie-rule 0
+  5 signatures: 9600, attempts 58754, ball candidates 58774, reasons (bits: 1 z, 2 2z-y, 4 size) [9600, 41277, 6938, 915, 24, 0, 0, 0], 38s: 2z-y-norm 2, ball-resampled 2, no-restart 2, nonce>=256 2, size 2, size-then-other 2, z-norm 2
+  5 all-low: ret 1, attempts 5458
+  5 s0-low: ret 1, attempts 5458
+  5 smallest codes: hb(z1) 466 (base 501), h 396 (base 358); room for both 1122
+  5 pack_sig sizes h=base-1: out of reach (no input has a code of this size)
+  5 pack_sig sizes h=base+0: out of reach (no input has a code of this size)
+  5 sk_singular_value-ties: 55 cases where the 1.2.0 rule gives another value
+  5 norm B2-1: counter 404207, verification returns 0, 3s
+  5 norm B2-1: counter 96735, verification returns 0, 2s
+  5 norm B2: counter 253377, verification returns 0, 3s
+  5 norm B2: counter 1336195, verification returns 0, 7s
+  5 norm B2+1: counter 1516164, verification returns 1, 7s
+  5 norm B2+1: counter 667552, verification returns 1, 5s
+  T5S 5 keypair_internal-paths              10 cases, first output byte 0: 0
+  T5S 5 sign_internal-paths                 14 cases, first output byte 0: 14
+  T5S 5 sign_internal-nonces                 2 cases, first output byte 0: 0
+  T5S 5 pack_sig-sizes                      10 cases, first output byte 0: 4
+  T5S 5 decode_h-final-state                30 cases, first output byte 0: 6
+  T5S 5 decode_hb_z1-final-state            30 cases, first output byte 0: 6
+  T5S 5 verify_internal-final-state         60 cases, first output byte 0: 12
+  T5S 5 verify_internal-norm                 6 cases, first output byte 0: 4
+T5S 5 groups 8 cases 162 (111.7s)
+ACC 2 done
+ACC 3 done
+ACC 5 done

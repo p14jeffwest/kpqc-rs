@@ -1,0 +1,18 @@
+# HAETAE baseline (C 1.2.1, ADR-0019). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/haetae-tests (haetae-verify gen). Format: src/baseline.rs
+suite T4
+param 5
+func api_sign_rng
+form digest
+cases 9
+inputs-sha256 8c83e1e640113164f091eed519cea88cac61e947dc2c8713c2e50541151cad05
+outputs-sha256 3e14a92aa0a40b2846fb3788c88ce29fdfc3ba2910dcaecd63993a7d0a829368
+ctx0 202c0bc17428e7f9
+ctx1 a75210213fe7f2ea
+ctx254 80841550e2c15fab
+ctx255 b9e93229d2f52714
+ctx256 957b88b12730e646
+ctx257 957b88b12730e646
+ctx511 957b88b12730e646
+ctx512 957b88b12730e646
+ctx1000 957b88b12730e646

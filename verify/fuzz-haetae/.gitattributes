@@ -1,0 +1,2 @@
+# Corpus files are raw bytes (text=auto would rewrite line ends).
+corpus/** -text
