@@ -2,8 +2,6 @@
 
 Pure Rust implementation of **HAETAE**, a lattice-based digital signature scheme from the Korean Post-Quantum Cryptography (KpqC) competition.
 
-> **This implementation has not been audited.** It has not been reviewed by a third party. Use it at your own risk.
-
 - `no_std`, no allocation, `#![forbid(unsafe_code)]`
 - RustCrypto [`signature`](https://crates.io/crates/signature) 3 traits
 - Follows the C reference implementation 1.2.1 and the specification of 2026-12-04
@@ -53,6 +51,7 @@ Verification keys are checked when they are loaded: a coefficient that key gener
 
 ## Security
 
+- **Audit status.** This crate has not been independently audited. The sections below describe how it was checked and what the checks do not cover. Get a review before using it in production.
 - **Constant time.** Secret values do not decide branches or memory addresses, with the exceptions below. Masks go through value barriers that use `core::hint::black_box`, which is best effort only. The compiled code was checked with tools, see [below](#constant-time-verification).
 - **What is public.** The number of rejected keys and signing attempts, the number of hyperball candidates, and the *order* in which candidates of the Gaussian sampler are accepted are treated as public, as in the C code. For the last one this is an assumption: the values are hidden, but the pattern of accepted and rejected candidates can show in the timing.
 - **Copies of secrets.** The compiler may keep copies in registers or on the stack, and `zeroize` cannot clear them. Values that are moved can leave copies behind, too.

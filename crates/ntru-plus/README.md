@@ -2,8 +2,6 @@
 
 Pure Rust implementation of **NTRU+**, a lattice-based key encapsulation mechanism (KEM) from the Korean Post-Quantum Cryptography (KpqC) competition.
 
-> **This implementation has not been audited.** It has not been reviewed by a third party. Use it at your own risk.
-
 - `no_std`, no allocation, `#![forbid(unsafe_code)]`
 - RustCrypto [`kem`](https://crates.io/crates/kem) 0.3 traits
 - Byte-identical to the official Known-Answer Tests and to the C reference implementation (`ntruplus/ntruplus` commit `0c64867`, specification revised 2026-07-10)
@@ -41,6 +39,10 @@ The decapsulation key is created from a 64-byte seed `coins_f || coins_g` (`KeyI
 - `KeyInit` never fails. If a seed half gives a polynomial that is not invertible, it is replaced by the first 32 bytes of `SHAKE256(0xFF || coins)` until the polynomial is invertible. **This rule is specific to this crate.** It changes the result only for seeds that the C reference rejects; seeds made by `Generate` never take this path.
 
 The secret key format of the C reference and the KAT files (`Encode(f) || Encode(h^-1) || F(pk)`) is `ExpandedDecapsulationKey` (`from_expanded_bytes`, `to_expanded_bytes`). That format does not contain the public key, so loading it computes `h` from `h^-1` and checks it against the stored hash `F(pk)`.
+
+## Security
+
+**Audit status.** This crate has not been independently audited. The sections below describe how it was checked and what the checks do not cover. Get a review before using it in production.
 
 ## How it was verified
 

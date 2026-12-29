@@ -2,8 +2,6 @@
 
 Pure Rust implementation of **AIMer** v3.0, a digital signature scheme from the Korean Post-Quantum Cryptography (KpqC) competition. Its security rests on the symmetric one-way function AIM3 and on hash functions, not on lattices.
 
-> **This implementation has not been audited.** It has not been reviewed by a third party. Use it at your own risk.
-
 - `no_std`, no allocation, `#![forbid(unsafe_code)]`
 - RustCrypto [`signature`](https://crates.io/crates/signature) 3 traits
 - Follows the C reference implementation v3.0 (commit `1453a7c` of 2026-12-05) and gives the same bytes as its known-answer tests
@@ -59,6 +57,7 @@ Every byte string of the right length is a well-formed verification key and a we
 
 ## Security
 
+- **Audit status.** This crate has not been independently audited. The sections below describe how it was checked and what the checks do not cover. Get a review before using it in production.
 - **The scheme is young.** AIM3 was published with AIMer v3.0 in August 2026. Its predecessors AIM and AIM2 were attacked below their security targets ([ePrint 2023/1397](https://eprint.iacr.org/2023/1397), [ePrint 2026/903](https://eprint.iacr.org/2026/903)). We know of no independent analysis of AIM3.
 - **Compatibility.** Signatures and keys of AIMer v1 and v2 are not compatible with v3.0. Where the text of the specification and the C code differ, this crate follows the C code and the KAT.
 - **Constant time.** Secret values do not decide branches or memory addresses, with one exception: key generation shows that a candidate was rejected, and loading a key shows whether it is valid. The compiled code was checked with tools, see [below](#constant-time-verification).

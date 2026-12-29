@@ -2,8 +2,6 @@
 
 Pure Rust implementation of **SMAUG-T**, a lattice-based key encapsulation mechanism (KEM) from the Korean Post-Quantum Cryptography (KpqC) competition.
 
-> **This implementation has not been audited.** It has not been reviewed by a third party. Use it at your own risk.
-
 - `no_std`, no allocation, `#![forbid(unsafe_code)]`
 - RustCrypto [`kem`](https://crates.io/crates/kem) 0.3 traits
 - Byte-identical to the official Known-Answer Tests and to the C reference implementation v1.2.1
@@ -32,6 +30,10 @@ fn exchange<R: rand_core::CryptoRng>(rng: &mut R) {
 Decapsulation never fails. An invalid ciphertext yields a pseudorandom key (implicit rejection).
 
 The decapsulation key is created from a 64-byte seed (`KeyInit`). The expanded key format of the C reference and the KAT files is available through `DecapsulationKey::from_expanded_bytes` and `to_expanded_bytes`.
+
+## Security
+
+**Audit status.** This crate has not been independently audited. The sections below describe how it was checked and what the checks do not cover. Get a review before using it in production.
 
 ## How it was verified
 
