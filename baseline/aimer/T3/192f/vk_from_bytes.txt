@@ -1,0 +1,11 @@
+# AIMer baseline (C v3.0 1453a7c, ADR-0024). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/aimer-tests (aimer-verify gen). Format: src/baseline.rs
+suite T3
+param 192f
+func vk_from_bytes
+form full
+cases 2
+inputs-sha256 88508dae1c7a79fe85dcdf773623c9e25b340f5f8ee36a4a7032a723fed106c1
+outputs-sha256 a2df2b5253c8c15bdf79efbe7fc0b7a7ec0e9dc2715b9fedb8d0766267a9ff3f
+vk=0 30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+vk=ff 30000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff

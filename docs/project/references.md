@@ -74,6 +74,43 @@
 |---|---|---|---|
 | `reference/kpqc-rust-hansung/` | WSL에서 `git -c core.autocrlf=false clone https://github.com/yulim4hyoung/kpqc-rust.git` | 커밋 `3748ed7` (2026-09-30) | MIT OR Apache-2.0. 읽기만 한다. 빌드 스크립트(`build.rs`)가 있어 이 창에서는 실행하지 않았다 |
 
+## AIMer (`reference/AIMer/`)
+
+공식 사이트는 https://aimer-signature.org 이고 코드는 https://github.com/samsungsds-opensource/AIMer 에 있다 (`AIMer.zip` 하나를 커밋마다 바꾼다. 태그 없음).
+
+| 파일 | 출처 | 받은 날 | SHA-256 | 비고 |
+|---|---|---|---|---|
+| `AIMer.zip` | 위 저장소, Jeff 제공 | 2026-12-26 | `e9a6ad1c16eaaaf7abe6ae9f953b40d9c4addf1adedaca00539077d409682139` | **기준 코드** (ADR-0024). 커밋 `1453a7c3a76d763b23f6459a50bf815d8eb32dc0` (2026-12-05)의 파일과 내용이 같다. 명세 표지 해시와는 다르다 |
+| `AIMer-specification-v3 (Eng).pdf` | aimer-signature.org `/docs/`, Jeff 제공 | 2026-12-26 | `66565068f6712dd44920523ee9221e4f528169cd544a6dd04ed72b42dc925549` | **기준 명세** v3.0, 표지 2026-07-31, 59쪽. 사이트 파일과 해시가 같다 (2026-12-26 확인) |
+| `AIMer-specification-v3 (Kor).pdf` | 같음 | 2026-12-26 | `8becb94c4fcbe5b71bf1c9f8fc688e4dab419f5ff4e84afa01811a30b370870a` | 보조 명세 v3.0, 32쪽, 표준 문서 양식. 사이트 파일과 해시가 같다 |
+
+논문 (`reference/papers/`, Jeff 제공, 2026-12-26). 요지는 `docs/aimer/1-analysis-report.md` 8.2절에 있다.
+
+| 파일 | 출처 | SHA-256 | 비고 |
+|---|---|---|---|
+| `2026-2795.pdf` | ePrint 2026/2795 | `229c1f504fd09de4a318fd93ad6f4c81fdb2d938cb585e398dbd08881d77e643` | 행렬·벡터 곱 단일 파형 공격 (키 생성, 서명) |
+| `2026-2859.pdf` | ePrint 2026/2859 | `766eac35fdfbf1829822111d93cce2a933086aa455b6ba1d652dd54359e01b00` | 같은 연산, 학습을 쓴 단일 파형 공격 (서명) |
+
+비교용으로 받은 이전 판과 작업 파일은 `reference/build/aimer-v3/`에 있다.
+
+| 폴더 | 내용 |
+|---|---|
+| `zip/` | 위 `AIMer.zip`을 푼 것 |
+| `aimer-git/` | 저장소 clone (커밋 3개) |
+| `up/734cc76/` | 커밋 `734cc76fa4695ca8c8eaa070508db8ff62205e68` (2026-08-25)의 `AIMer.zip`, SHA-256 `4b67f9bd41005de6789bc24b86279f1c0ecf685b9de80397d8cb459bcd1bee81`. **명세 표지의 Integrity Hash와 일치** |
+| `up/e47c497/` | 커밋 `e47c497f3552c234e0ca8368df9bb629af9608ce` (2026-01-30)의 `AIMer-package.zip`, SHA-256 `d7bbdb28e70dad021da2057bc0b4802585770cbc2d7449acfcd770d8bc624521`. 이전 설계(AIM2) |
+
+공식 KAT 해시 (`KAT/aimer-*/`, `734cc76`과 `1453a7c`가 같음). `.req`는 여섯 파라미터가 모두 `81ff60e3ef698751e5572f0bb7f831f069605229c220ee1cf27a92572d6ebc7e`다.
+
+| 파라미터 | `.rsp` SHA-256 |
+|---|---|
+| 128f | `be34ec6df94f4d6ebf7907bfb4931016ac61e66bffb044c28628aafcdc33ca2e` |
+| 128s | `bc342cd9bf8d772e23c44832d6149b55c2b23e4d2f2e764797a5205854682a99` |
+| 192f | `99bac16644518d92b5538ae04a31db106be20f05264f5393e31af661ac8f3f1a` |
+| 192s | `731a3fe5598c404d8e013d110a8b9e546857159b6ed10a4904734fd888af67ff` |
+| 256f | `98fc8688751b59eceb5253dcf6975b2b2b980f0abfb856fc36240a477c287215` |
+| 256s | `bf98e99b4539abbcd79af642acddd8783c2f55d1e5a3d89a5858145f92cf6693` |
+
 ## 여러 알고리즘 공통
 
 | 폴더 | 출처 | 버전 | 비고 |

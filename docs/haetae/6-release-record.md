@@ -1,7 +1,7 @@
 # HAETAE Stage 6: Release Record
 
 - 작성: 2026-12-27 (메인 창)
-- 상태: 공개 준비 완료. `cargo publish`를 기다린다 (2026-12-28)
+- 상태: 완료 (2026-12-28 공개)
 
 ## 설명
 
@@ -63,7 +63,7 @@
 | H-2 | 커밋 이력 | (a) 하나로 묶는다, (b) NTRU+처럼 모두 합친다 | (a) |
 | H-3 | 공개 시점 | (a) 5단계 승인 뒤 바로, (b) 원저자 회신(#1, #2)을 기다린다 | (a). NTRU+ G-1과 같다 |
 
-## 5. 남은 일
+## 5. 할 일
 
 - [x] C 등급 8개 묶음의 Jeff 검토 (`4-intervention-log.md` 4절 R-1). 2026-12-27, `ada78ef`, 문제 없음
 - [x] 5단계 증명서와 24시간 퍼징. Jeff 승인 2026-12-28 (`870a928`, 메인 창이 원자료와 6.4절 판정을 다시 확인)
@@ -71,5 +71,5 @@
 - [x] H-1~H-3 결정 (2026-12-27). BUG-HAETAE-006의 상태를 고쳤다
 - [x] README "How it was verified" 절, "Constant-time verification" 절 (3절), 루트 README의 HAETAE 줄. 2026-12-28
 - [x] `cargo publish --dry-run`, 크레이트 시험(모든 기능), clippy, fmt, MSRV 1.87, 문서 빌드, thumbv7em `no_std` 빌드 통과. `haetae-sig`는 crates.io에 아직 없음 (2026-12-28)
-- [ ] `cargo publish` (Jeff)
-- [ ] `main`에 합치고 공개 저장소에 올림, 태그 `haetae/stage-6`, `haetae-sig-v0.1.0`
+- [x] `cargo publish` (2026-12-28, Jeff. https://crates.io/crates/haetae-sig 0.1.0). 받은 파일이 커밋 `164e1dc`와 같음을 확인했다
+- [x] `main`에 합치고 공개 저장소에 올림 (2026-12-28), 태그 `haetae/stage-6`, `haetae-sig-v0.1.0`

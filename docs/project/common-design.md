@@ -41,7 +41,7 @@ docs/
 | 라이선스 | MIT OR Apache-2.0 | SMAUG-T 업스트림 MIT와 호환 (1-analysis-report 2절) |
 | 개발 도구 | Windows: rustc 1.98.1, WSL: rustc 1.100.0 | thumbv7em, wasm32 대상 설치됨 |
 | 실행 시간 | C 참조 코드(gcc -O3) 대비 +10% 이내 | 방법론 1.8 (ADR-0010) |
-| 스택 | 연산마다 2 × max(C, 16 KiB) 이내 | 임베디드 대상 (ADR-0010) |
+| 스택 | 연산마다 2 × max(C, 16 KiB) 이내. 예외: AIMer는 C가 힙을 쓰므로 절대 상한 (서명·검증 48 / 80 / 144 KiB, 키 생성·비밀키 읽기 16 / 16 / 24 KiB, λ = 128 / 192 / 256, 직접 호출 기준) | 임베디드 대상 (ADR-0010, AIMer는 ADR-0025) |
 
 빌드 확인 대상 (CI): `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc`, `thumbv7em-none-eabihf`(no_std 빌드만), `wasm32-unknown-unknown`(빌드만).
 
@@ -72,7 +72,7 @@ docs/
 
 - RustCrypto `signature` 3.0 트레이트를 구현한다. 공통 크레이트나 공통 트레이트를 따로 만들지 않는다.
 - 타입 이름: `SigningKey<P>`, `VerifyingKey<P>`, `Signature<P>`. C 형식 비밀키가 따로 있으면 `ExpandedSigningKey<P>` (`from_expanded_bytes`, `to_expanded_bytes`, 오류 `InvalidKey`).
-- 키 생성은 고유 메서드 `from_seed`, `generate`, `to_seed`. RNG 호출 순서와 크기는 C와 같고 semver로 지킨다.
+- 키 생성은 고유 메서드 `from_seed`, `generate`, `to_seed`. 알고리즘에 키 생성 시드가 없으면 `from_seed`, `to_seed`를 두지 않고 `from_bytes`, `to_bytes`를 둔다 (AIMer, ADR-0025). RNG 호출 순서와 크기는 C와 같고 semver로 지킨다.
 - 트레이트 묶음: `Signer`, `RandomizedSigner`, `MultipartSigner`, `RandomizedMultipartSigner`, `Verifier`, `MultipartVerifier`, `Keypair`, `SignatureEncoding`. 알고리즘에 결정적 모드가 없으면 `Signer`는 구현하지 않는다.
 - 문맥 문자열이 있는 알고리즘만 `*_with_context` 고유 메서드를 둔다.
 - 검증 키 형식 검사는 `TryFrom`에서, 서명 형식 검사는 `verify` 안에서 한다.

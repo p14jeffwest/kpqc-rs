@@ -1,0 +1,33 @@
+[package]
+name = "aimer-tests"
+version = "0.0.0"
+description = "AIMer verification runner: KAT, function-level vectors, differential tests against the C reference"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = ["c-ref"]
+# Links the C reference code (aimer-ref). Needed to generate the baseline, for the C self check
+# and for differential tests. The implementation can be tested against the baseline alone
+# (--no-default-features --features rust-impl).
+c-ref = ["dep:aimer-ref", "dep:aes"]
+# Tests the implementation crate (crates/aimer-sig, feature hazmat) through the adapter
+# src/target_rust.rs, which the verification window writes (docs/aimer/3-test-design.md section 9).
+rust-impl = ["dep:aimer-sig", "dep:hybrid-array", "dep:rand_core"]
+
+[dependencies]
+aimer-ref = { path = "../aimer-ref", optional = true }
+sha2 = "0.10"
+# AES-256 for the CTR DRBG of the KAT generator; only `gen` uses it, to derive the bytes drawn
+aes = { version = "0.8", optional = true }
+aimer-sig = { path = "../../crates/aimer-sig", features = ["hazmat"], optional = true }
+hybrid-array = { version = "0.4.8", optional = true }
+rand_core = { version = "0.10", optional = true }
+
+[dev-dependencies]
+zeroize = "1.9"
+
+[[bin]]
+name = "aimer-verify"
+path = "src/bin/aimer-verify.rs"

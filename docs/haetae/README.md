@@ -12,4 +12,4 @@
 | 3 테스트 설계 | 완료 (2026-12-26, `3-test-requirements.md`, `3-test-design.md`, ADR-0023 승인, 태그 `haetae/stage-3`). `baseline/haetae/` 잠금. `hazmat` 노출 목록은 설계서 10.1절 |
 | 4 구현 | 완료 (2026-12-26, `crates/haetae-sig`, `4-intervention-log.md`, 태그 `haetae/stage-4`). C 등급 8개 묶음의 Jeff 검토 완료 (2026-12-27, 4절 R-1) |
 | 5 검증 | 완료 (2026-12-28 승인, `5-conversion-certificate.md`, 태그 `haetae/stage-5`). I-1, I-2는 `b182cd9`에서 고치고 다시 확인함 |
-| 6 공개 | 준비 완료 (2026-12-28, `6-release-record.md`) |
+| 6 공개 | 완료 (2026-12-28, `haetae-sig` 0.1.0, `6-release-record.md`, 태그 `haetae/stage-6`) |

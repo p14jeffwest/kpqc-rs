@@ -21,6 +21,11 @@
 | `scripts/haetae-ct.sh` | HAETAE 상수 시간 확인: Valgrind(x86_64, i686), thumbv7em 분기 목록. `haetae-ct-sites.py`, `haetae-asm-branches.py`를 쓴다 |
 | `scripts/haetae-ct-matrix.sh` | 위 상수 시간 확인을 rustc 버전(1.87, 안정판, nightly)과 최적화 옵션(0~3, s, z, 3+LTO)마다 반복. aarch64 memcheck(qemu-system)와 aarch64 기계어도 본다. 결과 정리는 `haetae-ct-summary.py` |
 | `scripts/haetae-rust-cov.sh` | HAETAE Rust 커버리지 (5단계) |
+| `aimer-ref/` | AIMer v3.0 C 참조 코드를 6개 파라미터로 빌드해 FFI로 부르는 크레이트 |
+| `aimer-tests/` | AIMer 시험 실행기 `aimer-verify`와 `cargo test` |
+| `fuzz-aimer/` | AIMer cargo-fuzz 대상 5개 (C와 Rust 차등, 5단계). 사용법은 그 폴더의 `README.md` |
+| `aimer-asm/` | thumbv7em과 aarch64 기계어를 보기 위한 심볼 모음 (자체 워크스페이스, 5단계 상수 시간 확인) |
+| `scripts/aimer-*` | AIMer 5단계: 전체 시험(`rust-check`), 정적 검사(`static`), 상수 시간 조건 반복(`ct-matrix`), 스택, 변이 시험, 퍼징. 사용법은 `docs/aimer/5-verification-certificate.md` 11절 |
 
 WSL(Ubuntu)에서 실행한다. Windows와 target 폴더가 섞이지 않게 `CARGO_TARGET_DIR`을 WSL 홈에 둔다.
 

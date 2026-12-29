@@ -1,0 +1,22 @@
+# AIMer baseline (C v3.0 1453a7c, ADR-0024). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/aimer-tests (aimer-verify gen). Format: src/baseline.rs
+suite T3
+param 256f
+func gf_mul
+form digest
+cases 13
+inputs-sha256 c3e815730f272d37cf8fc7b6f9f8cfb2496007fa163b17ccbd32a18d1a4e5d21
+outputs-sha256 6e951c752dbb86aa2bd086cb8b8198e9232ba7cebb17528c4f567ef27a8d51d3
+0:zero*zero,zero*one,zero*bit255,zero*ones,zero*bit63,zero*bit64,zero*bit127,zero*bit128,zero*bit191,zero*bit192,zero*x55,zero*xaa,zero*reduction,zero*top+one,one*zero,one*one a8c2bb299bda3566
+1:one*bit255,one*ones,one*bit63,one*bit64,one*bit127,one*bit128,one*bit191,one*bit192,one*x55,one*xaa,one*reduction,one*top+one,bit255*zero,bit255*one,bit255*bit255,bit255*ones 29cd5372199282fe
+2:bit255*bit63,bit255*bit64,bit255*bit127,bit255*bit128,bit255*bit191,bit255*bit192,bit255*x55,bit255*xaa,bit255*reduction,bit255*top+one,ones*zero,ones*one,ones*bit255,ones*ones,ones*bit63,ones*bit64 ab9593b68e79f17d
+3:ones*bit127,ones*bit128,ones*bit191,ones*bit192,ones*x55,ones*xaa,ones*reduction,ones*top+one,bit63*zero,bit63*one,bit63*bit255,bit63*ones,bit63*bit63,bit63*bit64,bit63*bit127,bit63*bit128 4cb42ac43fef11a0
+4:bit63*bit191,bit63*bit192,bit63*x55,bit63*xaa,bit63*reduction,bit63*top+one,bit64*zero,bit64*one,bit64*bit255,bit64*ones,bit64*bit63,bit64*bit64,bit64*bit127,bit64*bit128,bit64*bit191,bit64*bit192 936dc3b02d6b9582
+5:bit64*x55,bit64*xaa,bit64*reduction,bit64*top+one,bit127*zero,bit127*one,bit127*bit255,bit127*ones,bit127*bit63,bit127*bit64,bit127*bit127,bit127*bit128,bit127*bit191,bit127*bit192,bit127*x55,bit127*xaa acbff8daeb7046dd
+6:bit127*reduction,bit127*top+one,bit128*zero,bit128*one,bit128*bit255,bit128*ones,bit128*bit63,bit128*bit64,bit128*bit127,bit128*bit128,bit128*bit191,bit128*bit192,bit128*x55,bit128*xaa,bit128*reduction,bit128*top+one bd15065197180e07
+7:bit191*zero,bit191*one,bit191*bit255,bit191*ones,bit191*bit63,bit191*bit64,bit191*bit127,bit191*bit128,bit191*bit191,bit191*bit192,bit191*x55,bit191*xaa,bit191*reduction,bit191*top+one,bit192*zero,bit192*one ab52551d40f3b31a
+8:bit192*bit255,bit192*ones,bit192*bit63,bit192*bit64,bit192*bit127,bit192*bit128,bit192*bit191,bit192*bit192,bit192*x55,bit192*xaa,bit192*reduction,bit192*top+one,x55*zero,x55*one,x55*bit255,x55*ones 62252919f42c3b51
+9:x55*bit63,x55*bit64,x55*bit127,x55*bit128,x55*bit191,x55*bit192,x55*x55,x55*xaa,x55*reduction,x55*top+one,xaa*zero,xaa*one,xaa*bit255,xaa*ones,xaa*bit63,xaa*bit64 1047c78749d48fcd
+10:xaa*bit127,xaa*bit128,xaa*bit191,xaa*bit192,xaa*x55,xaa*xaa,xaa*reduction,xaa*top+one,reduction*zero,reduction*one,reduction*bit255,reduction*ones,reduction*bit63,reduction*bit64,reduction*bit127,reduction*bit128 f37c40692a1fda47
+11:reduction*bit191,reduction*bit192,reduction*x55,reduction*xaa,reduction*reduction,reduction*top+one,top+one*zero,top+one*one,top+one*bit255,top+one*ones,top+one*bit63,top+one*bit64,top+one*bit127,top+one*bit128,top+one*bit191,top+one*bit192 0ea8a36343c682f8
+12:top+one*x55,top+one*xaa,top+one*reduction,top+one*top+one c4b82c64137a0f5b

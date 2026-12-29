@@ -1,0 +1,17 @@
+# AIMer baseline (C v3.0 1453a7c, ADR-0024). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/aimer-tests (aimer-verify gen). Format: src/baseline.rs
+suite T5
+param 128s
+func keypair_internal
+form full
+cases 8
+inputs-sha256 95db5a170656fc21c8abc847a7f9086b8e934685f35b3baf92ed08ce334a2b7e
+outputs-sha256 00c886544e8ab82e82e172e94090cbb53b3ae5d0ae221f0bc7c0e0e493bcea28
+j0:0 bf09a3119a01b199c27afa64041079f8920cb440359fac79690d171a1f807d14 01
+j0:1 0fbb6f919adf6da4b781d1ff96ed3fc9a1eed25a1654b12eaea68ec7f0ea11ed 01
+j1:0 99b006fa6f39b8dabb2f56e5e57a920c9b36fa6a3efb02675c19ebac4846bc64 01
+j1:1 bccc50ee6ee1ed383077b15e3643b785c63f7ac2d4493f909498f5863d0107c9 01
+j0:0:neighbour be09a3119a01b199c27afa64041079f8920cb440359fac79690d171a1f807d14 009cb3b006d16f052f1eb478e26feaba21
+j0:1:neighbour 0ebb6f919adf6da4b781d1ff96ed3fc9a1eed25a1654b12eaea68ec7f0ea11ed 00468b9d4130bb30eae98bc7fca75e452a
+j1:0:neighbour 98b006fa6f39b8dabb2f56e5e57a920c9b36fa6a3efb02675c19ebac4846bc64 00c35b7586c4ab43400d5cd4763507bd67
+j1:1:neighbour bdcc50ee6ee1ed383077b15e3643b785c63f7ac2d4493f909498f5863d0107c9 006dd73a2bb00d849a42977e6a897ab13b

@@ -2,7 +2,7 @@
 
 Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorithms: SMAUG-T, NTRU+, HAETAE and AIMer.
 
-> **Status:** `smaug-t` 0.1, `ntru-plus` 0.1 and `haetae-sig` 0.1 are released. AIMer is in progress.
+> **Status:** `smaug-t` 0.1, `ntru-plus` 0.1, `haetae-sig` 0.1 and `aimer-sig` 0.1 are released.
 >
 > **This implementation has not been audited.** Do not use it to protect real data.
 
@@ -21,7 +21,7 @@ Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorit
 | SMAUG-T | KEM | [`smaug-t`](crates/smaug-t) | 0.1 |
 | NTRU+ | KEM | [`ntru-plus`](crates/ntru-plus) | 0.1 |
 | HAETAE | signature | [`haetae-sig`](crates/haetae-sig) | 0.1 |
-| AIMer | signature | TBD | planned |
+| AIMer | signature | [`aimer-sig`](crates/aimer-sig) | 0.1 |
 
 ### SMAUG-T verification after release
 

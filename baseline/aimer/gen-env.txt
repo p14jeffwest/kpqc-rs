@@ -1,0 +1,6 @@
+date: 2026-12-27T04:23:19Z
+cc: cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+alt cc: Ubuntu clang version 21.1.8 (6ubuntu1)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+profile: release (cc 크레이트 기본 플래그, opt-level 3; 다른 컴파일러 형태는 clang -O1)
+reference: AIMer.zip (커밋 1453a7c) Reference_Implementation (ref-sources.sha256)

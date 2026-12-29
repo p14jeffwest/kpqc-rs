@@ -1,0 +1,18 @@
+# AIMer baseline (C v3.0 1453a7c, ADR-0024). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/aimer-tests (aimer-verify gen). Format: src/baseline.rs
+suite T4
+param 192s
+func api_sign_rng
+form digest
+cases 9
+inputs-sha256 cb73bb07840bd4f4c6760504a42c76a6950eda9f46d6dee6dcbefcf8c35cba60
+outputs-sha256 a133055fce249e6bbaabe892a75e1f30a7210c2b79bb6450bfcb4dd63a0e9efd
+ctx0 19727981ba3d3f93
+ctx1 81e243a76bce4ebf
+ctx254 c2ade9e841393d2d
+ctx255 2a2115e3c2d5ce98
+ctx256 4bf5122f344554c5
+ctx257 4bf5122f344554c5
+ctx511 4bf5122f344554c5
+ctx512 4bf5122f344554c5
+ctx1000 4bf5122f344554c5

@@ -35,7 +35,7 @@
 | `4-intervention-log.md` | 4 | 함수마다 누가 어떻게 썼는지 |
 | `5-conversion-certificate.md` | 5 | KAT, 퍼징, 변이 점수, 커버리지, 상수 시간 결과 |
 | `6-release-record.md` | 6 | crates.io 공개 기록 (방법론의 "인수 인계"를 대신함) |
-| `bugs/BUG-<약어>-NNN.md` | 전 단계 | 원본 버그 기록 |
+| `bugs/BUG-<약어>-NNN.md` | 전 단계 | 원본 버그 기록. AIMer는 `comments/AIMER-COMMENT-NNN.md` |
 | `failures/FAIL-<약어>-NNN.md` | 4~5 | 원본과 결과가 달랐던 사례 |
 
 ## 운영 규칙

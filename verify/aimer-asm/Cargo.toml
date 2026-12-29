@@ -1,0 +1,20 @@
+# Entry points without generics, to look at the machine code of crates/aimer-sig on targets
+# where the verification runner cannot run (thumbv7em). See verify/scripts/aimer-ct-matrix.sh asm.
+[package]
+name = "aimer-asm"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+aimer-sig = { path = "../../crates/aimer-sig", default-features = false, features = ["hazmat"] }
+h_array = { package = "hybrid-array", version = "0.4.8" }
+
+[workspace]
+
+[profile.release]
+debug = true
+panic = "abort"

@@ -1,0 +1,21 @@
+# AIMer baseline (C v3.0 1453a7c, ADR-0024). Outputs of the C reference code. Do not edit by hand.
+# Made by verify/aimer-tests (aimer-verify gen). Format: src/baseline.rs
+suite T3
+param 128s
+func reconstruct_leaves
+form digest
+cases 12
+inputs-sha256 751ea4ba907f80559f716808895fca2d6c44c4c7187583d8f9c43fca687b8e00
+outputs-sha256 2ccec042945fa738ede1d9a2354e45922d1cd7871afb29a23a0c4cd3ccc9d776
+rep0,index0 314bbea9548ea0ec
+rep0,index1 1fbdef6d930b61da
+rep0,index127 c531d174de36214a
+rep0,index128 9997218f2094c6a7
+rep0,index254 5f716d21a81cfdf8
+rep0,index255 944a76cc3aed5759
+rep16,index0 972cf21a797194c7
+rep16,index1 00cac4bb2e530451
+rep16,index127 f7e7327e013e0184
+rep16,index128 0a4a50b5391f6409
+rep16,index254 e850d54a4093877d
+rep16,index255 e8afc5dcb400e0db
