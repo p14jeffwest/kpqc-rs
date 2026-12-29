@@ -1,7 +1,7 @@
 # AIMer Stage 6: Release Record
 
 - 작성: 2026-12-29 (메인 창)
-- 상태: 공개 준비 완료. `cargo publish`를 기다린다 (2026-12-29)
+- 상태: 완료 (2026-12-30 공개)
 
 ## 설명
 
@@ -36,5 +36,5 @@ HAETAE와 같이 `aimer` 브랜치의 변경을 커밋 하나로 묶어 `main`�
 - [x] A-1 결정
 - [x] 메일 보냄 (2026-12-29, Jeff). 7건의 상태를 "원본에 알림"으로 바꿨다
 - [x] 루트 README의 AIMer 줄 (`main`에 합칠 때)
-- [ ] `cargo publish` (Jeff)
-- [ ] `main`에 합치고 공개 저장소에 올림, 태그 `aimer/stage-6`, `aimer-sig-v0.1.0`
+- [x] `cargo publish` (2026-12-30, Jeff. https://crates.io/crates/aimer-sig 0.1.0). 받은 파일이 커밋 `1984b26`과 같음을 확인했다
+- [x] `main`에 합치고 공개 저장소에 올림 (2026-12-30), 태그 `aimer/stage-6`, `aimer-sig-v0.1.0`

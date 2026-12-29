@@ -11,4 +11,4 @@
 | 3 시험 설계 | 완료 (2026-12-27, `3-test-design.md`, ADR-0026 승인, 태그 `aimer/stage-3`). 기대 결과 `baseline/aimer/` 잠금 (파일 555개, 사례 148,992건, KAT 600건). C 자체 검사 통과. 원본에 대한 새 기록 없음 |
 | 4 구현 | 코드 완료 (2026-12-27, `4-intervention-log.md`, `crates/aimer-sig`). C 등급 5개 묶음은 Jeff가 검토했다 (2026-12-29, 문제 없음). `tests/kat.rs`는 잠긴 KAT 600건을 확인한다 (ADR-0026) |
 | 5 검증 | 완료 (2026-12-29, `5-verification-certificate.md`, 태그 `aimer/stage-5`). C와 차이 0, 퍼징 5개 대상 24시간씩 충돌 0, 변이 점수 97.6%, 컴파일된 코드의 상수 시간 확인에서 새 보고 0 |
-| 6 공개 | 준비 완료 (2026-12-29, `6-release-record.md`). 원저자에게 메일로 알림 |
+| 6 공개 | 완료 (2026-12-30, `aimer-sig` 0.1.0, `6-release-record.md`, 태그 `aimer/stage-6`). 원저자에게 메일로 알림 (2026-12-29) |
