@@ -7,8 +7,8 @@
 //! (e.g. in the published crate).
 
 use smaug_t::{
-    Decapsulate, DecapsulationKey, Encapsulate, EncapsulationKey, KeyExport, KeyInit,
-    ParameterSet, SmaugT1, SmaugT3, SmaugT5, SmaugTiMER, TryKeyInit,
+    Decapsulate, DecapsulationKey, Encapsulate, EncapsulationKey, ExpandedDecapsulationKey, KeyExport,
+    KeyInit, ParameterSet, SmaugT1, SmaugT3, SmaugT5, SmaugTiMER, TryKeyInit,
 };
 use std::path::PathBuf;
 
@@ -74,6 +74,7 @@ where
     P: ParameterSet + smaug_t::Kem<EncapsulationKey = EncapsulationKey<P>, DecapsulationKey = DecapsulationKey<P>>,
     EncapsulationKey<P>: Encapsulate<Kem = P>,
     DecapsulationKey<P>: Decapsulate<Kem = P>,
+    ExpandedDecapsulationKey<P>: Decapsulate<Kem = P>,
 {
     let dir = kat_dir();
     let Ok(rsp) = std::fs::read_to_string(dir.join(format!("PQCkemKAT_smaugt_{mode}.rsp"))) else {
@@ -96,7 +97,7 @@ where
         let ek = dk.encapsulation_key().clone();
         assert_eq!(ek.to_bytes().as_slice(), e.pk.as_slice(), "{mode} count {} pk", e.count);
         assert_eq!(dk.to_expanded_bytes().as_slice(), e.sk.as_slice(), "{mode} count {} sk", e.count);
-        assert_eq!(dk.to_seed().unwrap().as_slice(), seed64.as_slice());
+        assert_eq!(KeyExport::to_bytes(&dk).as_slice(), seed64.as_slice());
 
         // encapsulation with mu as the RNG output
         let ek2 = <EncapsulationKey<P> as TryKeyInit>::new(e.pk.as_slice().try_into().unwrap()).unwrap();
@@ -107,9 +108,8 @@ where
 
         // decapsulation, from the seed and from the expanded key
         assert_eq!(dk.decapsulate(&ct).as_slice(), e.ss.as_slice());
-        let dk2 = DecapsulationKey::<P>::from_expanded_bytes(e.sk.as_slice().try_into().unwrap()).unwrap();
-        assert_eq!(dk2, dk);
-        assert!(dk2.to_seed().is_none());
+        let dk2 = ExpandedDecapsulationKey::<P>::from_expanded_bytes(e.sk.as_slice().try_into().unwrap()).unwrap();
+        assert_eq!(&dk2, dk.expanded());
         assert_eq!(dk2.decapsulate(&ct).as_slice(), e.ss.as_slice());
         let _ = ek2.to_bytes();
         n += 1;

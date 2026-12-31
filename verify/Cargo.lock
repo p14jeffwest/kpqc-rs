@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "smaug-t"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "ctutils",
  "hybrid-array",

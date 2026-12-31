@@ -48,3 +48,11 @@ SMAUG-T 4단계. 구현 창이 `docs/smaug-t/4-intervention-log.md` 4절에 결�
 - 검증 창: R-3 어댑터를 쓰고, 5단계를 한다.
 - Jeff: R-1 검토.
 - 변환설계서 4절의 등급 표는 이 결정으로 바뀐다 (C → B).
+
+## 추가 결정 (2026-12-31, Jeff): `smaug-t` 0.2에서 R-2를 바꾼다
+
+- **R-2를 (c)로 바꾼다.** C·KAT 형식(`s || d || pk`)은 새 타입 `ExpandedDecapsulationKey`가 맡는다. `DecapsulationKey`는 늘 64바이트 시드를 가지므로 `KeyExport`를 panic 없이 구현한다. `to_seed() -> Option`은 없앤다. NTRU+(ADR-0015)와 같은 모양이다.
+- **이유:** 계산기를 만들며 제네릭 코드가 `smaug-t`만 따로 다뤄야 했다 (`docs/calc/API-feedback.md` F-1). (b) panic은 원칙과 맞지 않는다.
+- **같이 한다:** `getrandom` 기능 추가 (F-2), `Generate`의 RNG 호출 순서를 semver 약속으로 문서화 (F-4).
+- **호환:** 타입과 메서드가 바뀌므로 0.2.0이다. 같은 시드와 RNG 출력에 대한 키, 암호문, 공유 키는 0.1과 같다 (공식 KAT 400건 통과).
+- 5-conversion-certificate의 X-3은 0.1.x에 대한 기록으로 둔다.

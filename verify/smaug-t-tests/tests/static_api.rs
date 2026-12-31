@@ -2,7 +2,7 @@
 #![cfg(feature = "rust-impl")]
 
 use smaug_t::hazmat;
-use smaug_t::{DecapsulationKey, ParameterSet, SmaugT1, SmaugT3, SmaugT5, SmaugTiMER};
+use smaug_t::{DecapsulationKey, ExpandedDecapsulationKey, ParameterSet, SmaugT1, SmaugT3, SmaugT5, SmaugTiMER};
 use zeroize_check::assert_zeroize_on_drop;
 
 mod zeroize_check {
@@ -32,6 +32,8 @@ fn secret_types_zeroize_on_drop() {
     assert_zeroize_on_drop::<DecapsulationKey<SmaugT3>>();
     assert_zeroize_on_drop::<DecapsulationKey<SmaugT5>>();
     assert_zeroize_on_drop::<DecapsulationKey<SmaugTiMER>>();
+    assert_zeroize_on_drop::<ExpandedDecapsulationKey<SmaugT1>>();
+    assert_zeroize_on_drop::<ExpandedDecapsulationKey<SmaugTiMER>>();
 }
 
 #[test]
@@ -58,9 +60,11 @@ fn api_props<P: ParameterSet>() {
     // Debug는 타입과 파라미터 이름을 보여 준다
     let s = format!("{ek1:?} {dk1:?}");
     assert!(s.contains("EncapsulationKey") && s.contains("DecapsulationKey") && s.contains(P::NAME), "{s}");
-    // 확장 형식 왕복
-    let dk1c = DecapsulationKey::<P>::from_expanded_bytes(&dk1.to_expanded_bytes()).unwrap();
-    assert!(dk1c == dk1 && dk1c.to_seed().is_none() && dk1.to_seed().is_some());
+    // 확장 형식 왕복 (0.2: 확장 형식은 별도 타입, 시드 키는 KeyExport로 시드를 낸다)
+    let dk1c = ExpandedDecapsulationKey::<P>::from_expanded_bytes(&dk1.to_expanded_bytes()).unwrap();
+    assert!(&dk1c == dk1.expanded());
+    assert_eq!(KeyExport::to_bytes(&dk1)[..32], [1u8; 32]);
+    assert_eq!(KeyExport::to_bytes(&dk1)[32..], [2u8; 32]);
 }
 
 #[test]

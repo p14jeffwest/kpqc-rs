@@ -440,7 +440,7 @@ fn call_p<P: ParameterSet>(func: &str, input: &[u8]) -> Result<Vec<u8>, CallErro
             let sk = g!(Array::try_from(g!(i.bytes(P::SK_BYTES))).ok());
             let ct = g!(Array::try_from(g!(i.bytes(P::CT_BYTES))).ok());
             // ADR-0008 D-1: reject pattern 11 in s. The exception table (exceptions.rs) sets the expected result
-            let dk = smaug_t::DecapsulationKey::<P>::from_expanded_bytes(&sk).map_err(|_| CallError::Rejected)?;
+            let dk = smaug_t::ExpandedDecapsulationKey::<P>::from_expanded_bytes(&sk).map_err(|_| CallError::Rejected)?;
             o.bytes(&hazmat::decapsulate(&dk, &ct));
         }
         "kem_keypair_rng" => {

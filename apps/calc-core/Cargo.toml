@@ -12,7 +12,7 @@ publish = false
 # next to it, and with the published version, so a release that breaks semver shows up
 # here. A registry-only dependency would put two packages of the same name in the
 # workspace (docs/calc/1-plan.md 5.2).
-smaug-t = { path = "../../crates/smaug-t", version = "0.1.1" }
+smaug-t = { path = "../../crates/smaug-t", version = "0.2.0" }
 ntru-plus = { path = "../../crates/ntru-plus", version = "0.1.1" }
 haetae-sig = { path = "../../crates/haetae-sig", version = "0.1.0" }
 aimer-sig = { path = "../../crates/aimer-sig", version = "0.1.0" }

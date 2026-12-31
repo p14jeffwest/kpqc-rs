@@ -28,7 +28,7 @@ mod sample;
 #[cfg(feature = "hazmat")]
 pub mod hazmat;
 
-pub use crate::kem::{CtAndKey, DecapsulationKey, EncapsulationKey};
+pub use crate::kem::{CtAndKey, DecapsulationKey, EncapsulationKey, ExpandedDecapsulationKey};
 pub use crate::params::{
     ParameterSet, RSampler, SeedSize, SharedKeySize, SmaugT1, SmaugT3, SmaugT5, SmaugTiMER,
 };

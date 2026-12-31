@@ -29,7 +29,19 @@ fn exchange<R: rand_core::CryptoRng>(rng: &mut R) {
 
 Decapsulation never fails. An invalid ciphertext yields a pseudorandom key (implicit rejection).
 
-The decapsulation key is created from a 64-byte seed (`KeyInit`). The expanded key format of the C reference and the KAT files is available through `DecapsulationKey::from_expanded_bytes` and `to_expanded_bytes`.
+With the `getrandom` feature, the system RNG can be used directly:
+
+```rust,ignore
+let (dk, ek) = SmaugT3::generate_keypair();
+let (ct, k_send) = ek.encapsulate();
+```
+
+## Keys and seeds
+
+The decapsulation key is created from a 64-byte seed `d || seed` (`KeyInit`) and exports it (`KeyExport`).
+
+- `Generate` draws `d` (32 bytes), then the key generation seed (32 bytes), with two RNG calls, as the C reference does. This order is part of the semver contract: a NIST CTR_DRBG passed as the RNG reproduces the official KAT.
+- The secret key format of the C reference and the KAT files (`s || d || pk`) is `ExpandedDecapsulationKey` (`from_expanded_bytes`, `to_expanded_bytes`). It holds no seed. `DecapsulationKey::expanded` and `to_expanded_bytes` give this form of a seed key.
 
 ## Security
 
@@ -37,7 +49,7 @@ The decapsulation key is created from a 64-byte seed (`KeyInit`). The expanded k
 
 ## How it was verified
 
-The port follows a staged C-to-Rust conversion method. Building and checking were done in separate sessions. Results for this release:
+The port follows a staged C-to-Rust conversion method. Building and checking were done in separate sessions. Results for version 0.1.0 (0.2.0 passes the same official KAT):
 
 | Check | Result |
 |---|---|
@@ -57,7 +69,7 @@ Secret-dependent comparisons and selections use [`ctutils`](https://crates.io/cr
 
 ### Checks on the compiled code
 
-Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested; 0.1.1 changes only this README.
+Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested. Version 0.2.0 changes the key types and adds the `getrandom` feature; the arithmetic and the encapsulation and decapsulation code are the same as in 0.1.0, and this check was not repeated for 0.2.0.
 
 - **Method:** secret inputs are marked as undefined, and Valgrind memcheck reports every branch and every memory address that depends on them. Key generation, encapsulation and decapsulation were run for all parameter sets.
 - **Compilers:** rustc 1.87.0, 1.100.0 and 1.102.0-nightly, each with `opt-level` 0, 1, 2, 3, `s`, `z`, and 3 with fat LTO (21 builds per target).

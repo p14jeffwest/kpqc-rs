@@ -2,8 +2,8 @@
 //! Public API behavior: round trips, RNG failure, expanded-key checks (ADR-0008 D-1).
 
 use smaug_t::{
-    Decapsulate, FromSeed, DecapsulationKey, Encapsulate, Generate, Kem, KeyInit, ParameterSet, SmaugT1,
-    SmaugT3, SmaugT5, SmaugTiMER,
+    Decapsulate, DecapsulationKey, Encapsulate, ExpandedDecapsulationKey, FromSeed, Generate, Kem, KeyExport,
+    KeyInit, ParameterSet, SmaugT1, SmaugT3, SmaugT5, SmaugTiMER,
 };
 
 /// Counter RNG that fails on call number `fail` (0-based), like the C KAT shim.
@@ -62,6 +62,7 @@ fn run<P>()
 where
     P: ParameterSet + Kem<DecapsulationKey = DecapsulationKey<P>, EncapsulationKey = smaug_t::EncapsulationKey<P>>,
     DecapsulationKey<P>: Decapsulate<Kem = P>,
+    ExpandedDecapsulationKey<P>: Decapsulate<Kem = P>,
     smaug_t::EncapsulationKey<P>: Encapsulate<Kem = P>,
 {
     let mut rng = Ok64(Rng { state: 1, call: 0, fail: None });
@@ -76,7 +77,7 @@ where
     }
 
     // seed round trip and FromSeed
-    let seed = dk.to_seed().unwrap();
+    let seed = dk.to_bytes();
     let (dk2, ek2) = P::from_seed(&seed);
     assert_eq!(dk2, dk);
     assert_eq!(ek2, ek);
@@ -91,24 +92,32 @@ where
     let mut r = Rng { state: 9, call: 0, fail: Some(0) };
     assert!(ek.try_encapsulate_with_rng(&mut r).is_err());
 
-    // expanded key: the pattern 11 in s is rejected (ADR-0008 D-1)
+    // expanded key: same key without the seed; the pattern 11 in s is rejected (ADR-0008 D-1)
     let sk = dk.to_expanded_bytes();
-    assert!(DecapsulationKey::<P>::from_expanded_bytes(&sk).is_ok());
+    let ex = ExpandedDecapsulationKey::<P>::from_expanded_bytes(&sk).unwrap();
+    assert_eq!(&ex, dk.expanded());
+    assert_eq!(ex.encapsulation_key(), &ek);
+    assert_eq!(ex.to_expanded_bytes(), sk);
+    let (ct, k1) = ek.encapsulate_with_rng(&mut rng);
+    assert_eq!(ex.decapsulate(&ct), k1);
     for pos in [0, P::PKE_SK_BYTES / 2, P::PKE_SK_BYTES - 1] {
         let mut bad = sk.clone();
         bad[pos] |= 0x0c; // field 1 of the byte becomes 11
-        assert!(DecapsulationKey::<P>::from_expanded_bytes(&bad).is_err());
+        assert!(ExpandedDecapsulationKey::<P>::from_expanded_bytes(&bad).is_err());
     }
     // the embedded public key and d are not checked
     let mut other = sk.clone();
     other[P::PKE_SK_BYTES] ^= 0xff;
     other[P::SK_BYTES - 1] ^= 0xff;
-    assert!(DecapsulationKey::<P>::from_expanded_bytes(&other).is_ok());
+    assert!(ExpandedDecapsulationKey::<P>::from_expanded_bytes(&other).is_ok());
 
     // Debug shows no secret
     let dbg = format!("{dk:?}");
     assert!(dbg.starts_with("DecapsulationKey"));
     assert!(!dbg.contains(" s:") && !dbg.contains(" d:") && !dbg.contains("seed"));
+    let dbg = format!("{ex:?}");
+    assert!(dbg.starts_with("ExpandedDecapsulationKey"));
+    assert!(!dbg.contains(" s:") && !dbg.contains(" d:"));
 }
 
 #[test]

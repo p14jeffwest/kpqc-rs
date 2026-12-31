@@ -213,7 +213,7 @@ cargo run
 
 기대 출력은 `pk  1088 bytes`, `ct  992 bytes`, `match: true`다. `ss`는 실행할 때마다 다르다.
 
-- `getrandom`을 따로 추가해야 하는 것이 API-feedback F-2의 불편이다. 0.2에서 `getrandom` 기능이 생기면 `SmaugT3::generate_keypair()`, `ek.encapsulate()`로 줄어든다.
+- `getrandom`을 따로 추가해야 하는 것이 API-feedback F-2의 불편이었다. `smaug-t` 0.2부터는 `cargo add smaug-t --features getrandom`으로 받으면 `SmaugT3::generate_keypair()`, `ek.encapsulate()`로 줄어든다. 위 예제는 0.2에서도 그대로 돈다.
 
 ### 8.2 calc-core (이름 기반 API, 하이브리드)
 

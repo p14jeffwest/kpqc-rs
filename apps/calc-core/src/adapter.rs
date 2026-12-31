@@ -197,12 +197,10 @@ macro_rules! smaug_spec {
         impl KemSpec for $p {
             const NAME: &'static str = $name;
             const MSG_LEN: usize = <$p as smaug_t::ParameterSet>::MSG_BYTES;
-            type Expanded = Self::DecapsulationKey;
+            type Expanded = smaug_t::ExpandedDecapsulationKey<$p>;
 
             fn export_seed(dk: &Self::DecapsulationKey) -> Option<Zeroizing<SeedOf<Self>>> {
-                // `smaug-t` 0.1 has no `KeyExport` on the decapsulation key
-                // (docs/calc/API-feedback.md F-1).
-                dk.to_seed().map(Zeroizing::new)
+                Some(Zeroizing::new(KeyExport::to_bytes(dk)))
             }
 
             fn expanded_len() -> Option<usize> {
@@ -213,12 +211,12 @@ macro_rules! smaug_spec {
                 Some(Zeroizing::new(dk.to_expanded_bytes().to_vec()))
             }
 
-            fn from_expanded(bytes: &[u8]) -> Result<Self::DecapsulationKey> {
+            fn from_expanded(bytes: &[u8]) -> Result<Self::Expanded> {
                 let arr = Zeroizing::new(
                     Array::<u8, <$p as smaug_t::ParameterSet>::SecretKeySize>::try_from(bytes)
                         .map_err(|_| Error::Invalid("expanded secret key".into()))?,
                 );
-                smaug_t::DecapsulationKey::<$p>::from_expanded_bytes(&arr)
+                smaug_t::ExpandedDecapsulationKey::<$p>::from_expanded_bytes(&arr)
                     .map_err(|_| Error::Invalid(format!("{}: expanded secret key rejected", $name)))
             }
         }

@@ -13,10 +13,10 @@
 
 | 번호 | 내용 | 심각도 | 추천 |
 |---|---|---|---|
-| F-1 | `DecapsulationKey`에 `KeyExport`(seed)가 없다 | 중 | 0.2에 추가. NTRU+도 처음부터 구현 |
-| F-2 | `getrandom` 기능이 없다 | 중 | 0.2에 `getrandom = ["kem/getrandom"]` 추가 |
+| F-1 | `DecapsulationKey`에 `KeyExport`(seed)가 없다 | 중 | 0.2에 추가. NTRU+도 처음부터 구현. **반영: `smaug-t` 0.2.0, (나)안 (ADR-0009 추가 결정)** |
+| F-2 | `getrandom` 기능이 없다 | 중 | 0.2에 `getrandom = ["kem/getrandom"]` 추가. **반영: `smaug-t` 0.2.0** |
 | F-3 | 확장 비밀키 형식이 trait 밖에 있다 | 하 | 지금 이름 유지. NTRU+도 같은 이름 |
-| F-4 | RNG 호출 순서가 KAT 재현의 전제다 | 하 (문서) | 문서에 "semver로 지키는 동작"이라고 적기 |
+| F-4 | RNG 호출 순서가 KAT 재현의 전제다 | 하 (문서) | 문서에 "semver로 지키는 동작"이라고 적기. **반영: `smaug-t` 0.2.0** |
 | F-5 | `ParameterSet::NAME`이 C의 KAT 이름이다 | 하 | 그대로 둠. 사람이 읽는 이름은 계산기가 정함 |
 | F-6 | Rust NIST CTR_DRBG가 저장소에 없었다 | 하 | 계산기 것을 시험 공용으로 쓸지 판단 |
 

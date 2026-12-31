@@ -117,38 +117,22 @@ where
     }
 }
 
-/// Decapsulation (secret) key: the secret vector `s` (packed, 2 bits per
-/// coefficient), the implicit rejection value `d` and the encapsulation key.
-/// Zeroized on drop; `Debug` shows no secret.
-///
-/// [`KeyInit`] takes the 64-byte seed `d || seed` (2-conversion-design section 2). The C and KAT
-/// format is handled by [`Self::from_expanded_bytes`] and [`Self::to_expanded_bytes`].
+// ---------------------------------------------------------------------------------------
+// Expanded decapsulation key (C and KAT format)
+// ---------------------------------------------------------------------------------------
+
+/// Decapsulation key in the C and KAT format `s || d || pk`: the secret vector `s`
+/// (packed, 2 bits per coefficient), the implicit rejection value `d` and the
+/// encapsulation key. It holds no seed. Zeroized on drop; `Debug` shows no secret.
 #[derive(Clone)]
-pub struct DecapsulationKey<P: ParameterSet> {
+pub struct ExpandedDecapsulationKey<P: ParameterSet> {
     /// `s` packed as in the C key (`pack_deck`).
     s: Array<u8, P::PkeSecretKeySize>,
     d: [u8; 32],
-    /// PKE key generation seed, if the key was made from a seed.
-    seed: Option<[u8; 32]>,
     ek: EncapsulationKey<P>,
 }
 
-impl<P: ParameterSet> DecapsulationKey<P> {
-    /// Deterministic key generation from `d` and the PKE seed.
-    ///
-    /// Spec: Figure 8 (KeyGen). C: `kem.c` `crypto_kem_keypair_internal`.
-    #[must_use]
-    pub(crate) fn from_d_seed(d: &[u8; 32], seed: &[u8; 32]) -> Self {
-        let mut dk = Self {
-            s: Array::default(),
-            d: *d,
-            seed: Some(*seed),
-            ek: EncapsulationKey { bytes: Array::default() },
-        };
-        pke::keypair_into::<P>(seed, &mut dk.ek.bytes, &mut dk.s);
-        dk
-    }
-
+impl<P: ParameterSet> ExpandedDecapsulationKey<P> {
     /// Loads a key in the C and KAT format `s || d || pk` (`P::SK_BYTES` bytes).
     ///
     /// # Errors
@@ -167,7 +151,7 @@ impl<P: ParameterSet> DecapsulationKey<P> {
         }
         let pk = <&Array<u8, P::PublicKeySize>>::try_from(pk_bytes).map_err(|_| InvalidKey)?;
         // `s` and `d` are copied straight into the key: no local copy is left behind
-        let mut dk = Self { s: Array::default(), d: [0; 32], seed: None, ek: EncapsulationKey::from_bytes(pk) };
+        let mut dk = Self { s: Array::default(), d: [0; 32], ek: EncapsulationKey::from_bytes(pk) };
         dk.s.copy_from_slice(s_bytes);
         dk.d.copy_from_slice(d_bytes);
         Ok(dk)
@@ -188,18 +172,6 @@ impl<P: ParameterSet> DecapsulationKey<P> {
         out
     }
 
-    /// The 64-byte seed `d || seed`, if the key was made from a seed (`None` for a key
-    /// loaded with [`Self::from_expanded_bytes`]).
-    #[must_use]
-    pub fn to_seed(&self) -> Option<Array<u8, SeedSize>> {
-        self.seed.map(|seed| {
-            let mut out = Array::<u8, SeedSize>::default();
-            out[..32].copy_from_slice(&self.d);
-            out[32..].copy_from_slice(&seed);
-            out
-        })
-    }
-
     /// The matching encapsulation key.
     #[must_use]
     pub fn encapsulation_key(&self) -> &EncapsulationKey<P> {
@@ -207,10 +179,129 @@ impl<P: ParameterSet> DecapsulationKey<P> {
     }
 }
 
-impl<P: ParameterSet> Drop for DecapsulationKey<P> {
+impl<P: ParameterSet> Drop for ExpandedDecapsulationKey<P> {
     fn drop(&mut self) {
         self.s.zeroize();
         self.d.zeroize();
+    }
+}
+
+impl<P: ParameterSet> ZeroizeOnDrop for ExpandedDecapsulationKey<P> {}
+
+impl<P: ParameterSet> PartialEq for ExpandedDecapsulationKey<P> {
+    /// Compares `s`, `d` and the public key in constant time.
+    fn eq(&self, other: &Self) -> bool {
+        let s = self.s.as_slice().ct_eq(other.s.as_slice());
+        let d = self.d.as_slice().ct_eq(other.d.as_slice());
+        let pk = self.ek.bytes.as_slice().ct_eq(other.ek.bytes.as_slice());
+        (s & d & pk).to_bool()
+    }
+}
+impl<P: ParameterSet> Eq for ExpandedDecapsulationKey<P> {}
+
+impl<P: ParameterSet> fmt::Debug for ExpandedDecapsulationKey<P> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ExpandedDecapsulationKey")
+            .field("params", &P::NAME)
+            .field("ek", &self.ek)
+            .finish_non_exhaustive()
+    }
+}
+
+impl<P> Decapsulator for ExpandedDecapsulationKey<P>
+where
+    P: ParameterSet
+        + Kem<
+            EncapsulationKey = EncapsulationKey<P>,
+            CiphertextSize = <P as ParameterSet>::CiphertextSize,
+            SharedKeySize = SharedKeySize,
+        >,
+{
+    type Kem = P;
+
+    fn encapsulation_key(&self) -> &EncapsulationKey<P> {
+        &self.ek
+    }
+}
+
+impl<P> Decapsulate for ExpandedDecapsulationKey<P>
+where
+    P: ParameterSet
+        + Kem<
+            EncapsulationKey = EncapsulationKey<P>,
+            CiphertextSize = <P as ParameterSet>::CiphertextSize,
+            SharedKeySize = SharedKeySize,
+        >,
+{
+    fn decapsulate(&self, ct: &Ciphertext<P>) -> SharedKey<P> {
+        decapsulate(self, ct)
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// Decapsulation key (seed)
+// ---------------------------------------------------------------------------------------
+
+/// Decapsulation (secret) key: the 64-byte seed `d || seed` and the expanded key.
+/// Zeroized on drop; `Debug` shows no secret.
+///
+/// - [`KeyInit`] / [`KeyExport`] take and give the seed (2-conversion-design section 2).
+///   Every key of this type has its seed, so [`KeyExport`] never fails.
+/// - [`Generate`] draws `d` (32 bytes), then the PKE seed (32 bytes), with two RNG calls,
+///   as C `crypto_kem_keypair` does. This order and these sizes are part of the semver
+///   contract, so a NIST CTR_DRBG as RNG reproduces the official KAT.
+/// - The C and KAT format `s || d || pk` is [`ExpandedDecapsulationKey`]: use
+///   [`Self::expanded`] or [`Self::to_expanded_bytes`] to get it.
+#[derive(Clone)]
+pub struct DecapsulationKey<P: ParameterSet> {
+    seed: Array<u8, SeedSize>,
+    inner: ExpandedDecapsulationKey<P>,
+}
+
+impl<P: ParameterSet> DecapsulationKey<P> {
+    /// Deterministic key generation from `d` and the PKE seed.
+    ///
+    /// Spec: Figure 8 (KeyGen). C: `kem.c` `crypto_kem_keypair_internal`.
+    #[must_use]
+    pub(crate) fn from_d_seed(d: &[u8; 32], seed: &[u8; 32]) -> Self {
+        let mut dk = Self {
+            seed: Array::default(),
+            inner: ExpandedDecapsulationKey {
+                s: Array::default(),
+                d: *d,
+                ek: EncapsulationKey { bytes: Array::default() },
+            },
+        };
+        dk.seed[..32].copy_from_slice(d);
+        dk.seed[32..].copy_from_slice(seed);
+        pke::keypair_into::<P>(seed, &mut dk.inner.ek.bytes, &mut dk.inner.s);
+        dk
+    }
+
+    /// Encodes the key in the C and KAT format `s || d || pk`. The result holds the
+    /// secret and is zeroized when dropped.
+    ///
+    /// C: `kem.c` `crypto_kem_keypair_internal` (output `sk`).
+    #[must_use]
+    pub fn to_expanded_bytes(&self) -> Zeroizing<Array<u8, P::SecretKeySize>> {
+        self.inner.to_expanded_bytes()
+    }
+
+    /// The key in the C and KAT format, without the seed.
+    #[must_use]
+    pub fn expanded(&self) -> &ExpandedDecapsulationKey<P> {
+        &self.inner
+    }
+
+    /// The matching encapsulation key.
+    #[must_use]
+    pub fn encapsulation_key(&self) -> &EncapsulationKey<P> {
+        &self.inner.ek
+    }
+}
+
+impl<P: ParameterSet> Drop for DecapsulationKey<P> {
+    fn drop(&mut self) {
         self.seed.zeroize();
     }
 }
@@ -218,13 +309,13 @@ impl<P: ParameterSet> Drop for DecapsulationKey<P> {
 impl<P: ParameterSet> ZeroizeOnDrop for DecapsulationKey<P> {}
 
 impl<P: ParameterSet> PartialEq for DecapsulationKey<P> {
-    /// Compares `s`, `d` and the public key in constant time (the seed is ignored, so a
-    /// key from a seed equals the same key loaded from the expanded form).
+    /// Compares the seeds and the expanded keys in constant time.
     fn eq(&self, other: &Self) -> bool {
-        let s = self.s.as_slice().ct_eq(other.s.as_slice());
-        let d = self.d.as_slice().ct_eq(other.d.as_slice());
-        let pk = self.ek.bytes.as_slice().ct_eq(other.ek.bytes.as_slice());
-        (s & d & pk).to_bool()
+        let seed = self.seed.as_slice().ct_eq(other.seed.as_slice());
+        let s = self.inner.s.as_slice().ct_eq(other.inner.s.as_slice());
+        let d = self.inner.d.as_slice().ct_eq(other.inner.d.as_slice());
+        let pk = self.inner.ek.bytes.as_slice().ct_eq(other.inner.ek.bytes.as_slice());
+        (seed & s & d & pk).to_bool()
     }
 }
 impl<P: ParameterSet> Eq for DecapsulationKey<P> {}
@@ -233,7 +324,7 @@ impl<P: ParameterSet> fmt::Debug for DecapsulationKey<P> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("DecapsulationKey")
             .field("params", &P::NAME)
-            .field("ek", &self.ek)
+            .field("ek", &self.inner.ek)
             .finish_non_exhaustive()
     }
 }
@@ -256,7 +347,15 @@ impl<P: ParameterSet> KeyInit for DecapsulationKey<P> {
     }
 }
 
-/// Draws `d`, then the PKE seed, with two RNG calls (C `crypto_kem_keypair`).
+/// The 64-byte seed `d || seed` given to [`KeyInit`] or drawn by [`Generate`].
+impl<P: ParameterSet> KeyExport for DecapsulationKey<P> {
+    fn to_bytes(&self) -> Array<u8, SeedSize> {
+        self.seed
+    }
+}
+
+/// Draws `d`, then the PKE seed, with two RNG calls of 32 bytes (C `crypto_kem_keypair`).
+/// The order and the sizes are part of the semver contract (KAT reproduction).
 impl<P: ParameterSet> Generate for DecapsulationKey<P> {
     fn try_generate_from_rng<R: TryCryptoRng + ?Sized>(rng: &mut R) -> Result<Self, <R as TryRng>::Error> {
         let mut d = [0u8; 32];
@@ -281,7 +380,7 @@ where
     type Kem = P;
 
     fn encapsulation_key(&self) -> &EncapsulationKey<P> {
-        &self.ek
+        &self.inner.ek
     }
 }
 
@@ -295,7 +394,7 @@ where
         >,
 {
     fn decapsulate(&self, ct: &Ciphertext<P>) -> SharedKey<P> {
-        decapsulate(self, ct)
+        decapsulate(&self.inner, ct)
     }
 }
 
@@ -331,7 +430,7 @@ pub fn encapsulate_internal<P: ParameterSet>(
 /// `verify`, `cmov`.
 #[must_use]
 pub fn decapsulate<P: ParameterSet>(
-    dk: &DecapsulationKey<P>,
+    dk: &ExpandedDecapsulationKey<P>,
     ct: &Array<u8, P::CiphertextSize>,
 ) -> Array<u8, SharedKeySize> {
     let mut mu = pke::decrypt::<P>(&dk.s, ct);

@@ -65,7 +65,7 @@ fn c_op(mode: Mode, op: &str, input: &[u8]) -> Op {
 fn rust_op<P: smaug_t::ParameterSet + 'static>(op: &str, input: &[u8]) -> Op {
     use hybrid_array::Array;
     use smaug_t::hazmat;
-    use smaug_t::{DecapsulationKey, EncapsulationKey, KeyInit};
+    use smaug_t::{DecapsulationKey, EncapsulationKey, ExpandedDecapsulationKey, KeyInit};
     match op {
         "keygen" => {
             let seed = Box::new(Array::try_from(&input[..64]).unwrap());
@@ -86,7 +86,7 @@ fn rust_op<P: smaug_t::ParameterSet + 'static>(op: &str, input: &[u8]) -> Op {
         }
         "decaps" => {
             let (sk, ct) = input.split_at(P::SK_BYTES);
-            let dk = Box::new(DecapsulationKey::<P>::from_expanded_bytes(&Array::try_from(sk).unwrap()).unwrap());
+            let dk = Box::new(ExpandedDecapsulationKey::<P>::from_expanded_bytes(&Array::try_from(sk).unwrap()).unwrap());
             let ct = Box::new(Array::try_from(ct).unwrap());
             Box::new(move || {
                 std::hint::black_box(hazmat::decapsulate::<P>(&dk, &ct));

@@ -1,6 +1,6 @@
 [package]
 name = "smaug-t"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.87"
 license = "MIT OR Apache-2.0"
@@ -9,7 +9,7 @@ keywords = ["crypto", "kem", "post-quantum", "smaug-t", "kpqc"]
 categories = ["cryptography", "no-std"]
 repository = "https://github.com/p14jeffwest/kpqc-rs"
 readme = "README.md"
-include = ["src/**/*.rs", "README.md", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
+include = ["src/**/*.rs", "README.md", "CHANGELOG.md", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 
 [dependencies]
 kem = "0.3"
@@ -24,6 +24,8 @@ ctutils = "0.4"
 # Deterministic and internal functions for known-answer and function-level tests.
 # No semver guarantees.
 hazmat = []
+# System RNG through the kem traits (generate_keypair, encapsulate). Off by default (no_std).
+getrandom = ["kem/getrandom"]
 
 [lints.rust]
 unsafe_code = "forbid"
