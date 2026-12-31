@@ -60,3 +60,20 @@ ADR-0004 "공개 전에 확인할 것"에 따른 항목이다. **2026-12-09 Jeff
 | 공개 전 확인 항목이 정리됨 | 예 | 3절, ADR-0012, CryptoLabInc/SMAUG-T#1 |
 | crates.io에 올라감 | 예 | 2026-12-09, `cargo search`로 확인 |
 | 저장소 공개 | 예 | 2026-12-09, ADR-0004 |
+
+## 추가 기록: 0.2.0 (2026-12-31)
+
+계산기를 만들며 나온 API 의견(`docs/calc/API-feedback.md` F-1, F-2, F-4)을 반영한 버전이다. 결정은 ADR-0009 추가 결정(2026-12-31)이다.
+
+- **바뀐 것:**
+  - C·KAT 형식 비밀키는 새 타입 `ExpandedDecapsulationKey`가 맡는다. `DecapsulationKey`는 늘 시드를 가지며 `KeyExport`를 구현하고, `to_seed()`는 없앴다.
+  - `getrandom` 선택 기능을 더했다.
+  - `Generate`의 RNG 호출 순서를 semver 약속으로 문서화했다.
+  - 크레이트에 `CHANGELOG.md`를 넣었다.
+- **출력:** 0.1과 같다. 공식 KAT 400건, verify의 C 비교 시험이 통과했다.
+- **컴파일된 코드의 상수 시간 검사:** 0.2.0에서는 다시 하지 않았다. 계산 코드는 0.1.0과 같고, README에 그렇게 적었다.
+- **확인:** 작업 공간 시험 194건, clippy, 문서 빌드, Rust 1.87, thumbv7em 빌드, `cargo publish --dry-run`.
+- **공개:**
+  - 커밋 `3e95e89` (Jeff), 태그 `smaug-t-v0.2.0`. 공개 저장소와 `dev`에 푸시했다 (Jeff).
+  - `cargo publish` (2026-12-31, Jeff): https://crates.io/crates/smaug-t 0.2.0
+  - 올라간 크레이트의 `.cargo_vcs_info.json`은 `3e95e89`를 가리킨다. `src/`, README, CHANGELOG, 라이선스, NOTICE, `Cargo.toml`이 커밋과 같다.
