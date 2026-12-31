@@ -1,0 +1,1 @@
+Official NTRU+ KAT, NTRU+768/PQCkemKAT_2336.rsp count = 0. sk is the expanded (C/KAT) form.

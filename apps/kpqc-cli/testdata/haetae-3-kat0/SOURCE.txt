@@ -1,0 +1,1 @@
+Official HAETAE KAT, PQCsignKAT_haetae_mode3.rsp count = 0. sk is the expanded (C/KAT) form. ctx.txt is the context the KAT generator drew from its DRBG; the .rsp file does not show it.

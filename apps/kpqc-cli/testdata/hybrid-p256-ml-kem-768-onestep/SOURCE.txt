@@ -1,0 +1,1 @@
+Calculator-made hybrid vector, copied from apps/calc-core/tests/vectors/hybrid-kem.txt (locked by tests). sk is the seed form.

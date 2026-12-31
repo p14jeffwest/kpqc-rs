@@ -2,7 +2,7 @@
 
 Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorithms: SMAUG-T, NTRU+, HAETAE and AIMer.
 
-> **Status:** `smaug-t` 0.1, `ntru-plus` 0.1, `haetae-sig` 0.1 and `aimer-sig` 0.1 are released.
+> **Status:** `smaug-t` 0.1, `ntru-plus` 0.1, `haetae-sig` 0.1 and `aimer-sig` 0.1 are released on crates.io. The [PQC calculator](apps) 0.1 is on GitHub.
 
 ## Goals
 
@@ -24,6 +24,16 @@ Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorit
 ### SMAUG-T verification after release
 
 After 0.1.0 was published, the four fuzz targets in [`verify/fuzz`](verify/fuzz) ran for 24 hours each against the C reference (246,298,869 runs in total). There were no crashes, timeouts, out-of-memory errors or leaks. Details: [conversion certificate](docs/smaug-t/5-conversion-certificate.md), [release record](docs/smaug-t/6-release-record.md).
+
+## PQC calculator
+
+[`apps/`](apps) has a calculator built on these crates: a desktop program and a command-line
+tool for testing and learning. It covers the four KpqC algorithms and ML-KEM, the hybrid KEM
+example of the KCMVP implementation guide (P-256 with a PQC KEM), and checks against the
+official KAT files. Windows builds are on the [Releases](https://github.com/p14jeffwest/kpqc-rs/releases)
+page; details are in [apps/README.md](apps/README.md).
+
+![PQC calculator, hybrid KEM](docs/calc/img/gui-hybrid.png)
 
 ## Security notes
 

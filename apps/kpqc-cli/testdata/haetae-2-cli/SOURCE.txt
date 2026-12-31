@@ -1,0 +1,1 @@
+Made with this CLI: kpqc-calc sig keygen --seed (seed.txt), then kpqc-calc sig sign --deterministic --msg "message to sign" --ctx "context". sk is the 32-byte seed form.

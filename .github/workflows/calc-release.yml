@@ -1,0 +1,88 @@
+# Builds the PQC calculator for Windows and attaches the zip to a draft release.
+# A tag calc-v<version> starts it; the release stays a draft until it is published by hand.
+# Run by hand (workflow_dispatch), it only builds and keeps the zip as a workflow artifact.
+name: calc-release
+
+on:
+  push:
+    tags: ["calc-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      CARGO_TERM_COLOR: never
+      # Link the C runtime statically: the programs then run without the Visual C++ runtime.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Test
+        run: cargo test --release --locked -p calc-core -p kpqc-cli -p kpqc-gui
+
+      - name: Build
+        run: cargo build --release --locked -p kpqc-gui -p kpqc-cli
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = (Select-String -Path apps/kpqc-gui/Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "calc-v$ver") {
+            throw "tag $env:GITHUB_REF_NAME does not match kpqc-gui version $ver"
+          }
+          $name = "kpqc-calc-$ver-windows-x64"
+          $dir = "dist/$name"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item target/release/kpqc-gui.exe, target/release/kpqc-calc.exe, LICENSE-MIT, LICENSE-APACHE, tools/calc-release/README.txt $dir
+          python tools/third-party-notices.py "$dir/THIRD-PARTY-NOTICES.txt"
+          foreach ($alg in 'smaug-t', 'ntru-plus', 'haetae', 'aimer') {
+            New-Item -ItemType Directory -Force "$dir/baseline/$alg" | Out-Null
+            Copy-Item -Recurse "baseline/$alg/kat" "$dir/baseline/$alg/kat"
+          }
+          New-Item -ItemType Directory -Force "$dir/apps/kpqc-cli" | Out-Null
+          Copy-Item -Recurse apps/kpqc-cli/testdata "$dir/apps/kpqc-cli/testdata"
+          # The packaged program must start and list its algorithms.
+          $list = & "$dir/kpqc-calc.exe" list
+          if ($LASTEXITCODE -ne 0) { throw "kpqc-calc list failed" }
+          $list | Select-Object -First 3
+          # Windows tar.exe (bsdtar) writes a standard zip with forward slashes.
+          & "$env:SystemRoot\System32\tar.exe" -a -c -f "dist/$name.zip" -C dist $name
+          if ($LASTEXITCODE -ne 0) { throw "zip failed" }
+          $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name.zip" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+          "NAME=$name" >> $env:GITHUB_ENV
+          "VER=$ver" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: |
+            dist/${{ env.NAME }}.zip
+            dist/SHA256SUMS.txt
+
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          PQC calculator $env:VER for Windows (x64), built by GitHub Actions from tag $env:GITHUB_REF_NAME.
+          For testing and learning. Not independently audited or KCMVP-validated.
+
+          Unzip and run kpqc-gui.exe; see README.txt in the zip and apps/README.md.
+          SHA-256: $((Get-Content dist/SHA256SUMS.txt).Split(' ')[0])
+          "@
+          gh release create $env:GITHUB_REF_NAME "dist/$env:NAME.zip" dist/SHA256SUMS.txt --draft --title "PQC calculator $env:VER" --notes $notes

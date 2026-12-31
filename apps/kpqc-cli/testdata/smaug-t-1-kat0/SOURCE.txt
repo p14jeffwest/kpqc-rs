@@ -1,0 +1,1 @@
+Official SMAUG-T KAT, PQCkemKAT_smaugt_mode1.rsp count = 0. sk is the expanded (C/KAT) form.

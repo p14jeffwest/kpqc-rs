@@ -1,0 +1,1 @@
+Official AIMer v3.0 KAT, aimer-128f count = 0. The signature was made by the calculator from the KAT seed; its SHA-256 is the one in baseline/aimer/kat/aimer-128f.txt. sk is pt|iv|ct, the only format. The KAT uses no context.
