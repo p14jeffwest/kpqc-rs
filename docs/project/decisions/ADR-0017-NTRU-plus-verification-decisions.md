@@ -6,7 +6,7 @@
 
 ## 배경
 
-NTRU+ 5단계. 검증 창이 4단계 구현(`crates/ntru-plus`, 커밋 cb7b51b, 태그 `ntru-plus/stage-4`)을 3단계 시험(T1~T8)과 잠긴 baseline으로 검증한다. 결과는 `docs/ntru-plus/5-conversion-certificate.md`에 있다. 진행 방식은 SMAUG-T 5단계(ADR-0010)와 같다.
+NTRU+ 5단계. 검증 창이 4단계 구현(`crates/ntru-plus`, 커밋 bb9ebcb, 태그 `ntru-plus/stage-4`)을 3단계 시험(T1~T8)과 잠긴 baseline으로 검증한다. 결과는 `docs/ntru-plus/5-conversion-certificate.md`에 있다. 진행 방식은 SMAUG-T 5단계(ADR-0010)와 같다.
 
 - 기능은 C와 같다. KAT 300/300, baseline 157,676건, 누적 시험 30,000회, 무작위 차등 1시간 5,830만 건, 퍼징 4개 대상 × 1시간 870만 회 모두 차이 0, 충돌 0이다.
 - 성능은 기준 안이다 (C의 0.77~1.02배).
@@ -33,7 +33,7 @@ NTRU+ 5단계. 검증 창이 4단계 구현(`crates/ntru-plus`, 커밋 cb7b51b, 
    - 기준과 측정 방법(증명서 7절, ADR-0010 R-5의 직접 경로)은 바꾸지 않는다.
    - 24시간 퍼징은 2차 구현을 대상으로 한다.
 5. **V-5: 스택 기준은 기본 release 빌드(opt-level 3)에만 적용한다** (2차 검증 뒤 결정, 2026-12-11).
-   - 2차 구현(969ef1d)은 기본 release에서 모든 공개 경로가 32 KiB 이하다. 진입 함수가 인라인되든 안 되든 같다 (증명서 7절).
+   - 2차 구현(d27383f)은 기본 release에서 모든 공개 경로가 32 KiB 이하다. 진입 함수가 인라인되든 안 되든 같다 (증명서 7절).
    - opt-level s / z / 1에서는 1152 키 생성이 32 KiB를 넘는다 (`keypair_derand` 37 / 40 / 38, `KeyInit` 32 / 29 / 33, `Generate` 34 / 29 / 35 KiB). 이 값은 증명서에 참고값으로 적는다.
    - 크기 최적화 빌드에서 1152 키 생성이 40 KiB까지 쓴다는 점은 메인 창(R-1)에 올리고, 크레이트 문서에 적을지는 메인 창이 정한다.
 

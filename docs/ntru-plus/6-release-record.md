@@ -5,7 +5,7 @@
 
 ## 설명
 
-5단계에서 통과한 구현(태그 `ntru-plus/stage-5` = a1084bf)을 crates.io에 `ntru-plus` 0.1.0으로 올리고, `ntru-plus` 브랜치를 `main`에 합쳐 공개 저장소에 올린다 (ADR-0004 추가 결정). 방법과 절차는 SMAUG-T 6단계(`../smaug-t/6-release-record.md`, ADR-0012)와 같고, 다른 점만 적는다.
+5단계에서 통과한 구현(태그 `ntru-plus/stage-5` = 485a9ae)을 crates.io에 `ntru-plus` 0.1.0으로 올리고, `ntru-plus` 브랜치를 `main`에 합쳐 공개 저장소에 올린다 (ADR-0004 추가 결정). 방법과 절차는 SMAUG-T 6단계(`../smaug-t/6-release-record.md`, ADR-0012)와 같고, 다른 점만 적는다.
 
 ## 1. 준비한 것 (2026-12-12)
 
@@ -28,7 +28,7 @@ README "How it was verified" 표의 출처 (`5-conversion-certificate.md`):
 | 실행 시간 | 0.78~1.05배 | 1절 |
 | 스택 | 기본 release에서 32 KiB 이하 | 1절, 7절 |
 
-## 2. 확인 결과 (a1084bf + README 절)
+## 2. 확인 결과 (485a9ae + README 절)
 
 | 확인 | 결과 |
 |---|---|

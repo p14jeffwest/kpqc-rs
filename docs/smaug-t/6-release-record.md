@@ -5,7 +5,7 @@
 
 ## 설명
 
-5단계에서 통과한 구현(9d9e0b7, 태그 `smaug-t/stage-5`)을 crates.io에 `smaug-t` 0.1.0으로 올리고, 같은 날 저장소를 공개한다 (ADR-0004). 방법론의 "인수 인계"를 이 기록이 대신한다 (methodology-deviations).
+5단계에서 통과한 구현(b292146, 태그 `smaug-t/stage-5`)을 crates.io에 `smaug-t` 0.1.0으로 올리고, 같은 날 저장소를 공개한다 (ADR-0004). 방법론의 "인수 인계"를 이 기록이 대신한다 (methodology-deviations).
 
 ## 1. 준비한 것 (2026-12-09)
 
@@ -50,7 +50,7 @@ ADR-0004 "공개 전에 확인할 것"에 따른 항목이다. **2026-12-09 Jeff
 - [x] `cargo publish` (2026-12-09, Jeff. https://crates.io/crates/smaug-t 0.1.0)
 - [x] 저장소 공개 전환 (2026-12-09, Jeff. https://github.com/p14jeffwest/kpqc-rs). 진행 중 작업은 비공개 `kpqc-rs-dev` (ADR-0004 추가 결정)
 - [x] 태그 `smaug-t/stage-6`, `smaug-t-v0.1.0`
-- [x] 24시간 퍼징 (ADR-0010 E-2, 공개 뒤). 2026-12-09 22:58 KST 시작, 커밋 5b0f3fc, 집 리눅스 랩탑(Ubuntu 24.04, 4코어)에서 대상 4개 동시 × 각 86,400초 (tmux `fuzz`, 로그 `~/fuzz-logs/`). WSL 대신 리눅스 랩탑을 쓴 것은 Windows 랩탑을 24시간 켜 둘 수 없어서다. 2026-12-10 22:58 KST 종료, 대상마다 86,401초 실행 후 정상 종료. 결과: kem_dec 37,844,738회, kem_enc 20,127,063회, keygen 23,677,659회, unpack 164,649,409회, 합계 246,298,869회. 크래시·타임아웃·메모리 초과·누수 없음(artifacts 비어 있음). 커버리지는 초기에 포화(cov 2484/2180/2754/1470). 상세 수치는 `5-conversion-certificate.md` 부록
+- [x] 24시간 퍼징 (ADR-0010 E-2, 공개 뒤). 2026-12-09 22:58 KST 시작, 커밋 9d2ccff, 집 리눅스 랩탑(Ubuntu 24.04, 4코어)에서 대상 4개 동시 × 각 86,400초 (tmux `fuzz`, 로그 `~/fuzz-logs/`). WSL 대신 리눅스 랩탑을 쓴 것은 Windows 랩탑을 24시간 켜 둘 수 없어서다. 2026-12-10 22:58 KST 종료, 대상마다 86,401초 실행 후 정상 종료. 결과: kem_dec 37,844,738회, kem_enc 20,127,063회, keygen 23,677,659회, unpack 164,649,409회, 합계 246,298,869회. 크래시·타임아웃·메모리 초과·누수 없음(artifacts 비어 있음). 커버리지는 초기에 포화(cov 2484/2180/2754/1470). 상세 수치는 `5-conversion-certificate.md` 부록
 
 ## 완료 조건
 
@@ -74,6 +74,6 @@ ADR-0004 "공개 전에 확인할 것"에 따른 항목이다. **2026-12-09 Jeff
 - **컴파일된 코드의 상수 시간 검사:** 0.2.0에서는 다시 하지 않았다. 계산 코드는 0.1.0과 같고, README에 그렇게 적었다.
 - **확인:** 작업 공간 시험 194건, clippy, 문서 빌드, Rust 1.87, thumbv7em 빌드, `cargo publish --dry-run`.
 - **공개:**
-  - 커밋 `3e95e89` (Jeff), 태그 `smaug-t-v0.2.0`. 공개 저장소와 `dev`에 푸시했다 (Jeff).
+  - 커밋 `5ab2d49` (Jeff), 태그 `smaug-t-v0.2.0`. 공개 저장소와 `dev`에 푸시했다 (Jeff).
   - `cargo publish` (2026-12-31, Jeff): https://crates.io/crates/smaug-t 0.2.0
-  - 올라간 크레이트의 `.cargo_vcs_info.json`은 `3e95e89`를 가리킨다. `src/`, README, CHANGELOG, 라이선스, NOTICE, `Cargo.toml`이 커밋과 같다.
+  - 올라간 크레이트의 `.cargo_vcs_info.json`은 `5ab2d49`를 가리킨다. `src/`, README, CHANGELOG, 라이선스, NOTICE, `Cargo.toml`이 커밋과 같다.

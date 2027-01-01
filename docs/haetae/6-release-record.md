@@ -71,5 +71,5 @@
 - [x] H-1~H-3 결정 (2026-12-27). BUG-HAETAE-006의 상태를 고쳤다
 - [x] README "How it was verified" 절, "Constant-time verification" 절 (3절), 루트 README의 HAETAE 줄. 2026-12-28
 - [x] `cargo publish --dry-run`, 크레이트 시험(모든 기능), clippy, fmt, MSRV 1.87, 문서 빌드, thumbv7em `no_std` 빌드 통과. `haetae-sig`는 crates.io에 아직 없음 (2026-12-28)
-- [x] `cargo publish` (2026-12-28, Jeff. https://crates.io/crates/haetae-sig 0.1.0). 받은 파일이 커밋 `164e1dc`와 같음을 확인했다
+- [x] `cargo publish` (2026-12-28, Jeff. https://crates.io/crates/haetae-sig 0.1.0). 받은 파일이 커밋 `ca81380`와 같음을 확인했다
 - [x] `main`에 합치고 공개 저장소에 올림 (2026-12-28), 태그 `haetae/stage-6`, `haetae-sig-v0.1.0`

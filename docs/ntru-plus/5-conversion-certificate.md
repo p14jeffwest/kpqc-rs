@@ -1,8 +1,8 @@
 # NTRU+ Stage 5: Conversion Certificate
 
-- 작성: 2026-12-11 (검증 창). 1차 검증(cb7b51b), 2차 검증(969ef1d)
-- 상태: 초안. 2차 검증 끝, 24시간 퍼징 끝 (4.1절), 최종 커밋 39994bb 확인 (4.2절). 메인 창 승인 대기
-- 대상: `crates/ntru-plus` 커밋 969ef1d (4단계 2차 작업: 키 생성 스택, `4-intervention-log.md` 9절). 최종 커밋 39994bb는 `Generate`의 시드 분할과 문서만 다르다 (4.2절). 1차는 cb7b51b (태그 `ntru-plus/stage-4`)
+- 작성: 2026-12-11 (검증 창). 1차 검증(bb9ebcb), 2차 검증(d27383f)
+- 상태: 초안. 2차 검증 끝, 24시간 퍼징 끝 (4.1절), 최종 커밋 747a8ed 확인 (4.2절). 메인 창 승인 대기
+- 대상: `crates/ntru-plus` 커밋 d27383f (4단계 2차 작업: 키 생성 스택, `4-intervention-log.md` 9절). 최종 커밋 39994bb는 `Generate`의 시드 분할과 문서만 다르다 (4.2절). 1차는 bb9ebcb (태그 `ntru-plus/stage-4`)
 - 기준: `3-test-design.md` (T1~T8, 강도 기준), baseline `baseline/ntru-plus/SHA256SUMS` (변경 없음), ADR-0014~0017, 공통 품질 기준 (ADR-0010 E-1 스택, 방법론 1.8 성능)
 
 ## 설명
@@ -13,7 +13,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ## 1. 결론
 
-**2차 검증 (969ef1d): 모든 기준을 충족한다. 24시간 퍼징(4개 대상, 1억 3,681만 회)도 충돌·차이 0이다. 최종 커밋 39994bb에서도 같은 결과를 확인했다 (4.2절).**
+**2차 검증 (d27383f): 모든 기준을 충족한다. 24시간 퍼징(4개 대상, 1억 3,681만 회)도 충돌·차이 0이다. 최종 커밋 39994bb에서도 같은 결과를 확인했다 (4.2절).**
 
 - **C와 같다.**
   - KAT 300/300, baseline T2~T5 157,676건, 누적 시험(ACC) 30,000회까지 모두 일치한다.
@@ -34,11 +34,11 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
   - 변이 실행에서 검증 시험의 빈틈 5가지를 찾아 `static_api.rs`에 시험을 더했다 (5.2절). 구현 문제는 아니다.
 - **성능 충족:** C 대비 0.78~1.05배. 기준은 +10% 이내.
 - **정적 검사 (T8) 통과.** 2차 작업의 바뀐 코드도 봤다 (6절). 새 분기는 f/g 구분과 공개된 가역 판정뿐이다. 작업 다항식, 블록 복사, 시드 임시값은 모두 지운다.
-- **1차 결과 (cb7b51b):** 기능·강도·성능은 같았고, 키 생성 스택만 31~59 KiB로 기준을 넘었다. 구현 창이 2차 작업으로 줄였다 (ADR-0017 V-4).
+- **1차 결과 (bb9ebcb):** 기능·강도·성능은 같았고, 키 생성 스택만 31~59 KiB로 기준을 넘었다. 구현 창이 2차 작업으로 줄였다 (ADR-0017 V-4).
 
 ## 2. 시험 결과
 
-| 시험 | 방법 | 결과 (2차, 969ef1d) |
+| 시험 | 방법 | 결과 (2차, d27383f) |
 |---|---|---|
 | T1 공식 KAT | `ntrup-verify check --target rust` | 3개 파라미터 100/100 (count마다 9가지 경로) |
 | T2~T5 합계 | release, baseline | **통과 157,676, 실패 0, 미지원 0, panic 0** |
@@ -56,7 +56,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 - 어댑터는 카탈로그의 함수 34개를 모두 연결한다 (`verify/ntru-plus-tests/src/target_rust.rs`).
 - API의 `Err`는 같은 함수의 C 실패 출력으로 옮긴다 (`3-test-design.md` 9절). 예외 표가 없으므로 모든 사례를 바이트 비교한다.
 - 실행 출력: 메인 체크아웃 `reference/build/verify-ntru-plus/s5/` (1차: check-release, check-debug, check-rustonly, t7-diff-3600, bench, stack) 과 `s5/r2/` (2차: stack-direct*, stack-adapter, bench-1·2). 2차 T7은 `s5/t7-diff-1800.txt`.
-- 1차 (cb7b51b)도 위 시험이 모두 같은 결과였다 (T1~T5 통과 157,676, panic 0).
+- 1차 (bb9ebcb)도 위 시험이 모두 같은 결과였다 (T1~T5 통과 157,676, panic 0).
 - baseline 잠금: 모든 실행 전후 `sha256sum -c SHA256SUMS` OK.
 
 ## 3. 원본과 다른 점
@@ -84,7 +84,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 | `unpack` | `poly_frombytes`→`poly_tobytes` 왕복, `ek_from_bytes` 왕복, `dk_from_expanded`(임의 바이트, 또는 올바른 키에 입력을 XOR) | 2,816,707 (782/s), 0 | 426 MB |
 | 무작위 차등 | 함수 34개 × 3개 파라미터, 새 시드로 T2 생성기 | 58,299,884건, 0 | 90 MB |
 
-- 위 표는 1차(cb7b51b)다. 2차(969ef1d)는 1차 말뭉치에서 이어서 대상별 30분 돌렸다 (같은 기계, 네 대상 동시):
+- 위 표는 1차(bb9ebcb)다. 2차(d27383f)는 1차 말뭉치에서 이어서 대상별 30분 돌렸다 (같은 기계, 네 대상 동시):
 
 | 대상 | 2차 30분: 실행 수 (초당), 충돌·차이 | 최대 RSS | 끝의 `cov` |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ### 4.1 24시간 퍼징
 
-**대상마다 24시간, 합계 136,806,886회. 충돌·차이·타임아웃·메모리 초과·누수 0.** ADR-0017 V-4에 따라 2차 구현 커밋(969ef1d)으로 돌렸다. 메인 창이 Jeff의 Linux 노트북에서 돌리고 결과를 넘겨 주었다 (2026-12-12). 방법은 `verify/fuzz-ntru-plus/README.md`에 있다.
+**대상마다 24시간, 합계 136,806,886회. 충돌·차이·타임아웃·메모리 초과·누수 0.** ADR-0017 V-4에 따라 2차 구현 커밋(d27383f)으로 돌렸다. 메인 창이 Jeff의 Linux 노트북에서 돌리고 결과를 넘겨 주었다 (2026-12-12). 방법은 `verify/fuzz-ntru-plus/README.md`에 있다.
 
 | 대상 | 실행 수 (초당) | 충돌·차이 | 끝의 `cov` / `ft` | 말뭉치 | 최대 RSS |
 |---|---|---|---|---|---|
@@ -113,7 +113,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 | `keygen` | 46,385,464 (536/s) | 0 | 2,095 / 4,201 | 72 | 448 MB |
 | `unpack` | 50,057,555 (579/s) | 0 | 2,235 / 3,880 | 88 | 419 MB |
 
-- 대상 커밋: 969ef1d. dev `ntru-plus`의 git bundle로 만든 깨끗한 체크아웃에서 돌렸다.
+- 대상 커밋: d27383f. dev `ntru-plus`의 git bundle로 만든 깨끗한 체크아웃에서 돌렸다.
 - C 참조 코드: `verify/scripts/ntru-plus-fetch-ref.sh`로 받은 `0c64867`. 57개 파일이 `baseline/ntru-plus/ref-sources.sha256`과 일치.
 - 기계: Ubuntu 24.04, 4코어, 15 GB. 툴체인: rustc 1.102.0-nightly (3839a756d 2026-12-08), cargo-fuzz 0.13.2, cc 13.3.0.
 - 실행: 네 대상 동시, `-max_total_time=86400 -print_funcs=0 -print_final_stats=1`. 시작 말뭉치는 커밋된 `corpus/<대상>`의 복사본이다 (커밋된 말뭉치는 바뀌지 않음).
@@ -122,12 +122,12 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ### 4.2 퍼징한 커밋과 최종 커밋
 
-최종 커밋은 39994bb다 (dev `ntru-plus`, 2026-12-12). 969ef1d 뒤의 두 커밋은 **`Generate`의 시드 분할과 문서만** 바꿨다.
+최종 커밋은 39994bb다 (dev `ntru-plus`, 2026-12-12). d27383f 뒤의 두 커밋은 **`Generate`의 시드 분할과 문서만** 바꿨다.
 
 | 커밋 | 바뀐 것 |
 |---|---|
-| c16e880 (R-1 수정) | `kem.rs` `DrawCoins`가 시드를 64바이트 조각 하나 대신 `[u8; 32]` 두 개로 받는다 (`expect` 제거). `Generate`는 두 반쪽을 `seed_of`로 합쳐 시드로 두고 둘 다 지운다. `genf_derand`·`geng_derand` 문서에 소거 책임 한 줄. `README.md`에 스택 절 |
-| 39994bb | BUG-NTRU-001 문서 한 줄 (코드 없음) |
+| cb0b478 (R-1 수정) | `kem.rs` `DrawCoins`가 시드를 64바이트 조각 하나 대신 `[u8; 32]` 두 개로 받는다 (`expect` 제거). `Generate`는 두 반쪽을 `seed_of`로 합쳐 시드로 두고 둘 다 지운다. `genf_derand`·`geng_derand` 문서에 소거 책임 한 줄. `README.md`에 스택 절 |
+| 747a8ed | BUG-NTRU-001 문서 한 줄 (코드 없음) |
 
 - 동작이 같은 이유: 뽑는 순서(f 반쪽을 가역이 될 때까지, 다음 g 반쪽)와 시드 배치(`coins_f ‖ coins_g`)가 그대로다. 임시값 소거도 그대로다 (`seed` 하나 → `cf`, `cg` 둘).
 - 39994bb에서 다시 확인했다 (2026-12-12, WSL, 출력은 메인 체크아웃 `reference/build/verify-ntru-plus/s5/r3/`). 모두 969ef1d와 같은 결과다:
@@ -145,7 +145,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ## 5. 강도 측정
 
-| 지표 | 목표 | 2차 (969ef1d) | 1차 (cb7b51b) | 판정 (2차) |
+| 지표 | 목표 | 2차 (d27383f) | 1차 (bb9ebcb) | 판정 (2차) |
 |---|---|---|---|---|
 | 원본(C) 커버리지 줄 / 분기 | 90% / 80% | 95.9% / 93.8% (3단계 8절) | 같음 | 충족 |
 | Rust 커버리지 줄 / 분기 (참고) | — | 98.9% (911/921) / 90.7% (49/54) | 98.75% / 93.5% | — |
@@ -157,7 +157,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ### 5.1 Rust 커버리지
 
-2차(969ef1d) 값이다. baseline 전체(T1~T5, ACC 1,000), verify의 `static_api.rs`, 크레이트 자체 시험(`cargo test -p ntru-plus --features hazmat`)을 합쳤다. nightly `-C instrument-coverage -Z coverage-options=branch`, `llvm-cov`. 스크립트는 `verify/scripts/ntru-plus-rust-cov.sh`다. 분기는 LLVM이 세는 `if` 계열만이다.
+2차(d27383f) 값이다. baseline 전체(T1~T5, ACC 1,000), verify의 `static_api.rs`, 크레이트 자체 시험(`cargo test -p ntru-plus --features hazmat`)을 합쳤다. nightly `-C instrument-coverage -Z coverage-options=branch`, `llvm-cov`. 스크립트는 `verify/scripts/ntru-plus-rust-cov.sh`다. 분기는 LLVM이 세는 `if` 계열만이다.
 
 | 파일 | 줄 | 분기 |
 |---|---|---|
@@ -178,7 +178,7 @@ Rust 어댑터는 검증 창이 직접 썼다 (ADR-0017, `4-intervention-log.md`
 
 ### 5.2 변이 시험
 
-**2차 (969ef1d): 변이 점수 97.9% (750/766), 기준 80% 충족.** 살아남은 16개는 모두 동작이 같은 변이이거나, 기능 시험으로는 볼 수 없는 소거 코드다.
+**2차 (d27383f): 변이 점수 97.9% (750/766), 기준 80% 충족.** 살아남은 16개는 모두 동작이 같은 변이이거나, 기능 시험으로는 볼 수 없는 소거 코드다.
 
 cargo-mutants 27.1.0, WSL, `-p ntru-plus`, `--profile mutants`(dev, opt-level 1), 변이마다 시간 제한 120초, 4개 동시 실행. 시험은 크레이트 자체 시험과 `ntru-plus-tests`(`baseline.rs`, `mutation_quick.rs`, `static_api.rs`)다. 911개, 15분.
 
@@ -233,11 +233,11 @@ cargo-mutants 27.1.0, WSL, `-p ntru-plus`, `--profile mutants`(dev, opt-level 1)
 | 소거 | C `kem.c`의 `poly_clear`/`u8_clear` 지점(키 생성 h, h⁻¹, coins, buf, f, f⁻¹, g, g⁻¹, 캡슐화 msg, buf0, buf1, r, m, 역캡슐화 msg, buf0~2, c, f, h⁻¹, r0, r1, m0, m1, `poly_sotp_encode` tmp)과 Rust `zeroize` 39곳을 대조했다. 추가로 Rust는 `u`, `g`, `cm`, `m`, 시드 반쪽, `SecretPoly`(drop)를 지운다 | 모든 C 지점에 대응 |
 | 의존성 | `cargo tree -p ntru-plus -e normal --depth 1`: ctutils 0.4.9, hybrid-array 0.4.15, kem 0.3.0, rand_core 0.10.1, shake 0.1.0, zeroize 1.9.2 | 공통설계서 4절 안 (`sha3` 불필요) |
 | 정수 연산 | 3단계 10.1의 U-1~U-3 위치가 `as`·`wrapping_*`로 명시됨. `basemul`/`baseinv`의 `i32` 합도 `wrapping_add` | debug 실행 panic 0 |
-| 2차 변경분 (969ef1d, `kem.rs` `fill`·`Coins`, `ntt::basemul_assign`, `pack::tobytes_into`·`frombytes_into`, `poly::cbd1_into`) | 비밀값 분기: 새 분기는 `plus_one`(f/g 구분, 공개)과 가역 판정 재시도(위의 예외와 같음)뿐. 소거: `Work`(작업 다항식 3개, 조기 반환 포함 drop에서), `RederiveCoins`, `basemul_assign`의 블록 배열 `t`, `Generate`의 `seed` 임시값, `gen_secret`의 `buf`. 오류로 끝나면 반쯤 채운 키는 drop에서 지워짐. `frombytes_into`의 실패 비트를 버리는 곳은 키 생성의 f 다시 풀기뿐이고, 그 인코딩은 같은 함수가 방금 쓴 정규형이다 | 통과 |
+| 2차 변경분 (d27383f, `kem.rs` `fill`·`Coins`, `ntt::basemul_assign`, `pack::tobytes_into`·`frombytes_into`, `poly::cbd1_into`) | 비밀값 분기: 새 분기는 `plus_one`(f/g 구분, 공개)과 가역 판정 재시도(위의 예외와 같음)뿐. 소거: `Work`(작업 다항식 3개, 조기 반환 포함 drop에서), `RederiveCoins`, `basemul_assign`의 블록 배열 `t`, `Generate`의 `seed` 임시값, `gen_secret`의 `buf`. 오류로 끝나면 반쯤 채운 키는 drop에서 지워짐. `frombytes_into`의 실패 비트를 버리는 곳은 키 생성의 f 다시 풀기뿐이고, 그 인코딩은 같은 함수가 방금 쓴 정규형이다 | 통과 |
 
 ## 7. 스택
 
-**2차 (969ef1d): 기본 release에서 모든 공개 경로가 기준 안이다. 진입 함수의 인라인 여부와 무관하다.** 방법은 SMAUG-T와 같다 (ADR-0010 R-5 직접 경로, `ntrup-verify stack`, `src/stack_direct.rs`).
+**2차 (d27383f): 기본 release에서 모든 공개 경로가 기준 안이다. 진입 함수의 인라인 여부와 무관하다.** 방법은 SMAUG-T와 같다 (ADR-0010 R-5 직접 경로, `ntrup-verify stack`, `src/stack_direct.rs`).
 
 - 연산 하나만 부르는 클로저를 정한 크기의 스레드 스택에서 돌린다. 넘치지 않는 최소 크기를 하위 프로세스로 찾는다 (WSL x86_64, C는 cc 크레이트 기본 `-O3`, KiB).
 - 입력은 스레드 밖 힙에 만든다. C 출력 버퍼는 힙이다. Rust는 키·암호문을 값으로 돌려주므로 그 크기도 포함된다.
@@ -330,14 +330,14 @@ Rust만 바꿨다 (`CARGO_PROFILE_RELEASE_OPT_LEVEL`). C는 늘 `-O3`이다. 모
 
 | 번호 | 내용 | 상태 |
 |---|---|---|
-| S-1 | 스택: 키 생성 31~59 KiB > 32 KiB (7절) | 해결: 2차 작업(969ef1d) 뒤 최대 32 KiB (7.1절) |
-| S-2 | 퍼징: 대상별 24시간 목표 중 1시간 | 해결: 969ef1d 대상별 24시간, 0건 (4.1절) |
+| S-1 | 스택: 키 생성 31~59 KiB > 32 KiB (7절) | 해결: 2차 작업(d27383f) 뒤 최대 32 KiB (7.1절) |
+| S-2 | 퍼징: 대상별 24시간 목표 중 1시간 | 해결: d27383f 대상별 24시간, 0건 (4.1절) |
 
 ### 9.2 구현 문제 (`crates/`는 고치지 않았다)
 
 | 번호 | 내용 | 제안 |
 |---|---|---|
-| I-1 | 키 생성 스택이 기준을 넘음 (S-1) | 해결 (969ef1d). 출력 그대로 (baseline 차이 0), 상수 시간·소거 검토 통과 (6절) |
+| I-1 | 키 생성 스택이 기준을 넘음 (S-1) | 해결 (d27383f). 출력 그대로 (baseline 차이 0), 상수 시간·소거 검토 통과 (6절) |
 
 ### 9.3 결정 요청
 
@@ -345,7 +345,7 @@ Rust만 바꿨다 (`CARGO_PROFILE_RELEASE_OPT_LEVEL`). C는 늘 `-O3`이다. 모
 |---|---|---|
 | V-1~V-4 | C 코드 받기, 상수 시간 범위, 말뭉치, 스택 | ADR-0017에서 결정 (2026-12-11) |
 | V-5 | 스택 기준을 다른 최적화 수준에도 적용하는지 | ADR-0017: 기본 release만 (2026-12-11). 크기 최적화 빌드에서 1152 키 생성이 33~40 KiB라는 점(7.2절)은 c16e880에서 크레이트 `README.md` "Stack use" 절에 적었다 |
-| R-1 | C 등급 6묶음의 사람 검토 (`4-intervention-log.md` 4절). 1152 `keypair_derand` 스택의 인라인 의존 여부는 7.1절 | 완료 (2026-12-11): Jeff 검토, 이견 없음 (`4-intervention-log.md` 10·11절). 작은 수정은 c16e880 (4.2절) |
+| R-1 | C 등급 6묶음의 사람 검토 (`4-intervention-log.md` 4절). 1152 `keypair_derand` 스택의 인라인 의존 여부는 7.1절 | 완료 (2026-12-11): Jeff 검토, 이견 없음 (`4-intervention-log.md` 10·11절). 작은 수정은 cb0b478 (4.2절) |
 | E-5 | 5단계 통과와 `ntru-plus/stage-5` 태그 | 메인 창 승인과 Jeff 승인 대기 |
 
 ## 10. 재현
@@ -375,7 +375,7 @@ cargo +nightly fuzz run --fuzz-dir . kem_dec corpus/kem_dec -- -max_total_time=3
 - [x] `verify/fuzz-ntru-plus/`: cargo-fuzz 대상 4개, 최소화한 말뭉치, `README.md`
 - [x] `verify/scripts/ntru-plus-fetch-ref.sh`, `ntru-plus-rust-cov.sh`
 - [x] ADR-0017
-- [x] 2차 검증 (969ef1d)
+- [x] 2차 검증 (d27383f)
 - [x] 24시간 퍼징 결과 (4.1절), 최종 커밋 확인 (4.2절)
 - [ ] 메인 창 승인과 태그
 
@@ -392,5 +392,5 @@ cargo +nightly fuzz run --fuzz-dir . kem_dec corpus/kem_dec -- -max_total_time=3
 | 스택 (2 × max(C, 16 KiB), 기본 release) | 예 (2차. 1차는 키 생성 미달) | 7절 |
 | 원본과 다른 점 정리 | 예 | 3절 |
 | baseline 변경 없음 | 예 | 실행마다 `sha256sum -c` |
-| 24시간 퍼징 | 예 (969ef1d, 최종 커밋과의 차이는 4.2절) | 4.1절 |
+| 24시간 퍼징 | 예 (d27383f, 최종 커밋과의 차이는 4.2절) | 4.1절 |
 | 메인 창 승인 | 아니오 | 9.3절 |
