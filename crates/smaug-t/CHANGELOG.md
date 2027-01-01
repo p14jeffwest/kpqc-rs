@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- README only: links to the related crates.
+
 ## 0.2.0
 
 ### Breaking changes

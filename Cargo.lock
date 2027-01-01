@@ -159,7 +159,7 @@ dependencies = [
 
 [[package]]
 name = "aimer-sig"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ctutils",
  "getrandom",
@@ -1730,7 +1730,7 @@ dependencies = [
 
 [[package]]
 name = "haetae-sig"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ctutils",
  "getrandom",
@@ -2420,7 +2420,7 @@ dependencies = [
 
 [[package]]
 name = "ntru-plus"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ctutils",
  "hybrid-array",
@@ -3641,7 +3641,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "smaug-t"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ctutils",
  "hybrid-array",

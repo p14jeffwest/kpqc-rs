@@ -85,7 +85,7 @@ These results say that no difference was found at this testing strength. They do
 
 ## Constant-time verification
 
-Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well.
+Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested; 0.1.1 changes only this README.
 
 - **Method:** secret inputs are marked as undefined, and Valgrind memcheck reports every branch and every memory address that depends on them. Key generation, loading of a key, signing and the functions inside them were run.
 - **Test of the method:** every run also contained two deliberate leaks, a branch and a memory address. The tool found both in every run.
@@ -122,6 +122,19 @@ Size-optimized builds need up to 141 KiB for signing, and builds without optimiz
 ## Minimum supported Rust version
 
 Rust 1.87.
+
+## Related crates
+
+This crate is part of [kpqc-rs](https://github.com/p14jeffwest/kpqc-rs), pure Rust implementations of the four KpqC algorithms. All four are built and checked the same way.
+
+| Crate | Algorithm | Type |
+|---|---|---|
+| [`smaug-t`](https://crates.io/crates/smaug-t) | SMAUG-T | KEM |
+| [`ntru-plus`](https://crates.io/crates/ntru-plus) | NTRU+ | KEM |
+| [`haetae-sig`](https://crates.io/crates/haetae-sig) | HAETAE | Signature |
+| `aimer-sig` (this crate) | AIMer | Signature |
+
+The repository also has a [PQC calculator](https://github.com/p14jeffwest/kpqc-rs/tree/main/apps) (desktop and command line) for trying all four.
 
 ## License
 

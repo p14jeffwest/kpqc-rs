@@ -69,7 +69,7 @@ Secret-dependent comparisons and selections use [`ctutils`](https://crates.io/cr
 
 ### Checks on the compiled code
 
-Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested. Version 0.2.0 changes the key types and adds the `getrandom` feature; the arithmetic and the encapsulation and decapsulation code are the same as in 0.1.0, and this check was not repeated for 0.2.0.
+Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested. Version 0.2.0 changes the key types and adds the `getrandom` feature; the arithmetic and the encapsulation and decapsulation code are the same as in 0.1.0, and this check was not repeated for 0.2.0. Version 0.2.1 changes only this README.
 
 - **Method:** secret inputs are marked as undefined, and Valgrind memcheck reports every branch and every memory address that depends on them. Key generation, encapsulation and decapsulation were run for all parameter sets.
 - **Compilers:** rustc 1.87.0, 1.100.0 and 1.102.0-nightly, each with `opt-level` 0, 1, 2, 3, `s`, `z`, and 3 with fat LTO (21 builds per target).
@@ -90,6 +90,19 @@ The `hazmat` feature exposes deterministic and internal functions for known-answ
 ## Minimum supported Rust version
 
 Rust 1.87.
+
+## Related crates
+
+This crate is part of [kpqc-rs](https://github.com/p14jeffwest/kpqc-rs), pure Rust implementations of the four KpqC algorithms. All four are built and checked the same way.
+
+| Crate | Algorithm | Type |
+|---|---|---|
+| `smaug-t` (this crate) | SMAUG-T | KEM |
+| [`ntru-plus`](https://crates.io/crates/ntru-plus) | NTRU+ | KEM |
+| [`haetae-sig`](https://crates.io/crates/haetae-sig) | HAETAE | Signature |
+| [`aimer-sig`](https://crates.io/crates/aimer-sig) | AIMer | Signature |
+
+The repository also has a [PQC calculator](https://github.com/p14jeffwest/kpqc-rs/tree/main/apps) (desktop and command line) for trying all four.
 
 ## License
 

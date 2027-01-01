@@ -2,7 +2,7 @@
 
 Pure-Rust implementations of the KpqC (Korean Post-Quantum Cryptography) algorithms: SMAUG-T, NTRU+, HAETAE and AIMer.
 
-> **Status:** `smaug-t` 0.1, `ntru-plus` 0.1, `haetae-sig` 0.1 and `aimer-sig` 0.1 are released on crates.io. The [PQC calculator](apps) 0.1 is on GitHub.
+> **Status:** `smaug-t` 0.2, `ntru-plus` 0.1, `haetae-sig` 0.1 and `aimer-sig` 0.1 are released on crates.io. The [PQC calculator](apps) 0.1 is on GitHub.
 
 ## Goals
 

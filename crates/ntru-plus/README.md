@@ -66,7 +66,7 @@ Secret-dependent comparisons use [`ctutils`](https://crates.io/crates/ctutils). 
 
 ### Checks on the compiled code
 
-Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested; 0.1.1 changes only this README.
+Compilers can turn branch-free source code into secret-dependent branches, so the compiled code was checked as well. Version 0.1.0 was tested; 0.1.1 and 0.1.2 change only this README.
 
 - **Method:** secret inputs are marked as undefined, and Valgrind memcheck reports every branch and every memory address that depends on them. Key generation, encapsulation and decapsulation were run for all parameter sets.
 - **Compilers:** rustc 1.87.0, 1.100.0 and 1.102.0-nightly, each with `opt-level` 0, 1, 2, 3, `s`, `z`, and 3 with fat LTO (21 builds per target).
@@ -96,6 +96,19 @@ Measured on x86_64: with the default release profile every public operation uses
 ## Minimum supported Rust version
 
 Rust 1.87.
+
+## Related crates
+
+This crate is part of [kpqc-rs](https://github.com/p14jeffwest/kpqc-rs), pure Rust implementations of the four KpqC algorithms. All four are built and checked the same way.
+
+| Crate | Algorithm | Type |
+|---|---|---|
+| [`smaug-t`](https://crates.io/crates/smaug-t) | SMAUG-T | KEM |
+| `ntru-plus` (this crate) | NTRU+ | KEM |
+| [`haetae-sig`](https://crates.io/crates/haetae-sig) | HAETAE | Signature |
+| [`aimer-sig`](https://crates.io/crates/aimer-sig) | AIMer | Signature |
+
+The repository also has a [PQC calculator](https://github.com/p14jeffwest/kpqc-rs/tree/main/apps) (desktop and command line) for trying all four.
 
 ## License
 
